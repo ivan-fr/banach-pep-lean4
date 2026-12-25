@@ -935,14 +935,15 @@ def checkDualMaxCert (cert : DualMaxCert) : Bool :=
   let hstar := match cert.gs, cert.fstar with
     | g0 :: _, f0 :: _ => g0.all (fun v => decide (Q.eqv v Q.zero)) && decide (Q.eqv f0 Q.zero)
     | _, _ => false
-  -- Check steepest-descent sign consistency: g_{k+1}[j] >= 0 for j <= k and == 0 for j > k
+  -- Check STRICT nonzero steepest-descent sign consistency (zero tie-breaking under sign(0)=0 / msign(0)=0!):
+  -- g_{k+1}[j] > 0 strictly for j <= k and g_{k+1}[j] < 0 strictly for j > k
   let hsigns := (List.range cert.steps).all (fun k =>
     match cert.gs[k + 1]? with
     | none => false
     | some gk => (List.range d).all (fun j =>
         match gk[j]? with
         | none => false
-        | some v => if j ≤ k then decide (Q.zero ≤ v) else decide (Q.eqv v Q.zero)))
+        | some v => if j ≤ k then decide (Q.zero < v) else decide (v < Q.zero)))
   -- Check all m*m pairwise interpolation inequalities phi_r(g_i) <= f*_i
   let hinterp := (List.range m).all (fun r =>
     (List.range m).all (fun i =>
@@ -1000,11 +1001,15 @@ private theorem evalDualMaxList_getElem (xs gs ps : List (List Q)) (fstar : List
 
 /-- THEOREM 5(f) — UNIVERSAL SOUNDNESS BRIDGE for `checkDualMaxCert`:
     Whenever `checkDualMaxCert cert = true`, the dual-max function `phi := evalDualMax cert`
-    genuinely satisfies ALL THREE properties on ALL length-d vectors:
+    genuinely satisfies ALL FIVE properties on ALL length-d vectors:
       1. Global 1-strong convexity of `phi` w.r.t. l_1 on Q^d (so f = phi* in F_{0,1}(R^d, l_inf)!);
       2. Exact dual interpolation `phi(g_i) <= f*_i` and global affine support
          `forall g, f*_r + <x_r, g - g_r> <= phi(g)` (hence `phi(g_i) == f*_i` and `x_i in dphi(g_i)`!);
-      3. Exact Fenchel conjugate lower bound `cert.fn_lb <= <x_N, gn_test> - phi(gn_test)`! -/
+      3. Exact upper interpolation `phi(g_i) <= f*_i` for every i <= steps;
+      4. Exact Fenchel conjugate lower bound `cert.fn_lb <= <x_N, gn_test> - phi(gn_test)`;
+      5. STRICT NONZERO steepest-descent sign consistency (`g_{k,j} > 0` for `j <= k` and
+         `g_{k,j} < 0` for `j > k`), eliminating ALL tie-breaking ambiguity under standard
+         SignGD (`sign(0) = 0`) and full-rank invertible Spectral Muon (`msign(0) = 0`)! -/
 theorem thm5_checkDualMaxCert_sound (cert : DualMaxCert) (hcheck : checkDualMaxCert cert = true) :
     let xs := buildTrajectory cert.dim cert.alpha cert.gs
     -- (1) Global 1-strong convexity of phi = evalDualMax cert w.r.t. l_1 on all length-d vectors
@@ -1021,12 +1026,17 @@ theorem thm5_checkDualMaxCert_sound (cert : DualMaxCert) (hcheck : checkDualMaxC
         evalDualMax cert (cert.gs[i]'hgs) ≤ cert.fstar[i]'hf)
     -- (4) Exact Fenchel conjugate lower bound at final iterate x_N
     ∧ (∀ (hN : cert.steps + 1 < xs.length),
-        cert.fn_lb ≤ listDot (xs[cert.steps + 1]'hN) cert.gn_test - evalDualMax cert cert.gn_test) := by
+        cert.fn_lb ≤ listDot (xs[cert.steps + 1]'hN) cert.gn_test - evalDualMax cert cert.gn_test)
+    -- (5) STRICT nonzero gradient signs at every step k < steps and coordinate j < dim (zero tie-breaking!)
+    ∧ (∀ (k j : Nat) (_hk : k < cert.steps) (_hj : j < cert.dim)
+          (hgk : k + 1 < cert.gs.length) (hgj : j < (cert.gs[k + 1]'hgk).length),
+        if j ≤ k then Q.zero < (cert.gs[k + 1]'hgk)[j]'hgj
+        else (cert.gs[k + 1]'hgk)[j]'hgj < Q.zero) := by
   unfold checkDualMaxCert at hcheck
   dsimp only at hcheck
   -- Unpack boolean conjunctions
   simp only [Bool.and_eq_true] at hcheck
-  rcases hcheck with ⟨⟨⟨⟨⟨hlenB, ⟨⟨hgsDim, hpsDim⟩, hxsDim⟩⟩, _hstar⟩, _hsigns⟩, hinterp⟩, hlb⟩
+  rcases hcheck with ⟨⟨⟨⟨⟨hlenB, ⟨⟨hgsDim, hpsDim⟩, hxsDim⟩⟩, _hstar⟩, hsigns⟩, hinterp⟩, hlb⟩
   have ⟨hglen, hplen, hflen, hxslen, _hgntlen, _hdm⟩ := of_decide_eq_true hlenB
   let xs := buildTrajectory cert.dim cert.alpha cert.gs
   have hxslen' : xs.length = cert.steps + 1 + 1 := hxslen
@@ -1044,7 +1054,7 @@ theorem thm5_checkDualMaxCert_sound (cert : DualMaxCert) (hcheck : checkDualMaxC
     have hmem := List.all_eq_true.mp hpsDim (cert.ps[r]'hr) (List.getElem_mem hr)
     simp only [Bool.and_eq_true] at hmem
     exact ⟨of_decide_eq_true hmem.1.1, allPos_of_bool hmem.1.2, of_decide_eq_true hmem.2⟩
-  refine ⟨?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · -- (1) Global 1-strong convexity of evalDualMax cert
     intro lam u v hulen hvlen hl0 hl1
     unfold evalDualMax
@@ -1135,96 +1145,120 @@ theorem thm5_checkDualMaxCert_sound (cert : DualMaxCert) (hcheck : checkDualMaxC
     have hget : xs[cert.steps + 1]? = some (xs[cert.steps + 1]'hN) := List.getElem?_eq_getElem hN
     rw [hget] at hlb
     exact of_decide_eq_true hlb
+  · -- (5) STRICT nonzero gradient signs at every step k < steps and coordinate j < dim
+    intro k j hk hj hgk hgj
+    have hrow := List.all_eq_true.mp hsigns k (List.mem_range.mpr hk)
+    have hgetk : cert.gs[k + 1]? = some (cert.gs[k + 1]'hgk) := List.getElem?_eq_getElem hgk
+    rw [hgetk] at hrow
+    have hcell := List.all_eq_true.mp hrow j (List.mem_range.mpr hj)
+    have hgetj : (cert.gs[k + 1]'hgk)[j]? = some ((cert.gs[k + 1]'hgk)[j]'hgj) := List.getElem?_eq_getElem hgj
+    rw [hgetj] at hcell
+    by_cases hjk : j ≤ k
+    · simp only [hjk, ↓reduceIte] at hcell ⊢; exact of_decide_eq_true hcell
+    · simp only [hjk, ↓reduceIte] at hcell ⊢; exact of_decide_eq_true hcell
 
-/-! ### Part 5: Exact Certified Instantiations (N = 1..6, alpha = 1 and N = 1, alpha = 3/2) -/
+/-! ### Part 5: Exact Certified STRICT-SIGN Instantiations (N = 1..6, alpha = 1 and N = 1, alpha = 3/2) -/
 
-/-- Exact rational certificate: N = 1, alpha = 1 (f(x_1) >= 46467/200000 = 0.232335 > 1/6, 1.394x!). -/
+/-- Exact rational strict-sign certificate: N = 1, alpha = 1 (f(x_1) >= 0.23233353 > 1/6, 1.3940x, ZERO tie-breaking!). -/
 def cert_n1_a1 : DualMaxCert :=
   { steps := 1, dim := 2, alpha := Q.one
-  , gs := [[0, 0], [Q.mk' 7 15, 0]]
+  , gs := [[0, 0], [Q.mk' 7 15, Q.mk' (-1) 1000000]]
   , ps := [[Q.mk' 20 23, Q.mk' 3 23], [Q.mk' 1 2, Q.mk' 1 2]]
-  , fstar := [0, Q.mk' 1127 9000]
+  , fstar := [0, Q.mk' 2254000000069 18000000000000]
   , gn_test := [Q.mk' 61 250, Q.mk' 223 1000]
-  , fn_lb := Q.mk' 46467 200000 }
+  , fn_lb := Q.mk' 1394001197971 6000000000000 }
 
-/-- Exact rational certificate: N = 1, alpha = 3/2 (f(x_1) >= 82656218033/320119800000 > 2*(1/8), 2.065x!). -/
+/-- Exact rational strict-sign certificate: N = 1, alpha = 3/2 (f(x_1) >= 0.25820261 > 2*(1/8), 2.0656x, ZERO tie-breaking!). -/
 def cert_n1_a32 : DualMaxCert :=
   { steps := 1, dim := 2, alpha := Q.mk' 3 2
-  , gs := [[0, 0], [Q.mk' 107 200, 0]]
+  , gs := [[0, 0], [Q.mk' 107 200, Q.mk' (-1) 1000000]]
   , ps := [[Q.mk' 169 200, Q.mk' 31 200], [Q.mk' 123 200, Q.mk' 77 200]]
-  , fstar := [0, Q.mk' 11449 67600]
+  , fstar := [0, Q.mk' 8872975000169 52390000000000]
   , gn_test := [Q.mk' 6 125, Q.mk' 151 500]
-  , fn_lb := Q.mk' 82656218033 320119800000 }
+  , fn_lb := Q.mk' 9151174399583921 35441835000000000 }
 
-/-- Exact rational certificate: N = 2, alpha = 1 (f(x_2) >= 43459288087/268231500000 > 1/10, 1.620x!). -/
+/-- Exact rational strict-sign certificate: N = 2, alpha = 1 (f(x_2) >= 0.16245762 > 1/10, 1.6246x, ZERO tie-breaking!). -/
 def cert_n2_a1 : DualMaxCert :=
   { steps := 2, dim := 3, alpha := Q.one
-  , gs := [[0, 0, 0], [Q.mk' 403 1000, 0, 0], [Q.mk' 41 250, Q.mk' 119 1000, 0]]
+  , gs := [[0, 0, 0], [Q.mk' 403 1000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 41 250, Q.mk' 119 1000, Q.mk' (-1) 1000000]]
   , ps := [[Q.mk' 37 50, Q.mk' 179 1000, Q.mk' 81 1000],
            [Q.mk' 153 250, Q.mk' 331 1000, Q.mk' 57 1000],
            [Q.mk' 11 20, Q.mk' 73 250, Q.mk' 79 500]]
-  , fstar := [0, Q.mk' 162409 1480000, Q.mk' 2165897521 37475820000]
-  , gn_test := [Q.mk' 17 500, Q.mk' 73 1000, Q.mk' 67 1000]
-  , fn_lb := Q.mk' 43459288087 268231500000 }
+  , fstar := [0, Q.mk' 5886920227981 53646300000000, Q.mk' 348934298580251611 6037354602000000000]
+  , gn_test := [Q.mk' 9 250, Q.mk' 73 1000, Q.mk' 67 1000]
+  , fn_lb := Q.mk' 7777489223963281114409669 47873957985884250000000000 }
 
-/-- Exact rational certificate: N = 3, alpha = 1 (f(x_3) >= 635925863/5023200000 > 1/14, 1.772x!). -/
+/-- Exact rational strict-sign certificate: N = 3, alpha = 1 (f(x_3) >= 0.12780353 > 1/14, 1.7892x, ZERO tie-breaking!). -/
 def cert_n3_a1 : DualMaxCert :=
   { steps := 3, dim := 4, alpha := Q.one
-  , gs := [[0, 0, 0, 0], [Q.mk' 371 1000, 0, 0, 0],
-           [Q.mk' 37 250, Q.mk' 51 500, 0, 0], [Q.mk' 11 125, Q.mk' 61 1000, Q.mk' 49 1000, 0]]
+  , gs := [[0, 0, 0, 0],
+           [Q.mk' 371 1000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 37 250, Q.mk' 51 500, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 11 125, Q.mk' 61 1000, Q.mk' 49 1000, Q.mk' (-1) 1000000]]
   , ps := [[Q.mk' 13 20, Q.mk' 21 100, Q.mk' 23 250, Q.mk' 6 125],
            [Q.mk' 77 125, Q.mk' 323 1000, Q.mk' 6 125, Q.mk' 13 1000],
            [Q.mk' 137 250, Q.mk' 141 500, Q.mk' 37 250, Q.mk' 11 500],
            [Q.mk' 49 100, Q.mk' 251 1000, Q.mk' 17 100, Q.mk' 89 1000]]
-  , fstar := [0, Q.mk' 137641 1300000, Q.mk' 94687 2275000, Q.mk' 1900824317837 65040339000000]
-  , gn_test := [Q.mk' 1 500, Q.mk' 19 500, Q.mk' 1 25, Q.mk' 31 1000]
-  , fn_lb := Q.mk' 635925863 5023200000 }
+  , fstar := [0, Q.mk' 106368964818317 1004640000000000,
+              Q.mk' 1672551168637 40185600000000,
+              Q.mk' 174887242812710968439 5983711188000000000000]
+  , gn_test := [Q.mk' 1 2000, Q.mk' 1 25, Q.mk' 1 25, Q.mk' 31 1000]
+  , fn_lb := Q.mk' 290419732314533257274461823 2272392111888444000000000000 }
 
-/-- Exact rational certificate: N = 4, alpha = 1 (f(x_4) >= 16978770331/162243412500 > 1/18, 1.883x!). -/
+/-- Exact rational strict-sign certificate: N = 4, alpha = 1 (f(x_4) >= 0.10490354 > 1/18, 1.8883x, ZERO tie-breaking!). -/
 def cert_n4_a1 : DualMaxCert :=
   { steps := 4, dim := 5, alpha := Q.one
-  , gs := [[0, 0, 0, 0, 0], [Q.mk' 89 250, 0, 0, 0, 0],
-           [Q.mk' 141 1000, Q.mk' 12 125, 0, 0, 0],
-           [Q.mk' 21 250, Q.mk' 57 1000, Q.mk' 23 500, 0, 0],
-           [Q.mk' 59 1000, Q.mk' 1 25, Q.mk' 4 125, Q.mk' 27 1000, 0]]
+  , gs := [[0, 0, 0, 0, 0],
+           [Q.mk' 89 250, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 141 1000, Q.mk' 12 125, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 21 250, Q.mk' 57 1000, Q.mk' 23 500, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 59 1000, Q.mk' 1 25, Q.mk' 4 125, Q.mk' 27 1000, Q.mk' (-1) 1000000]]
   , ps := [[Q.mk' 611 1000, Q.mk' 219 1000, Q.mk' 97 1000, Q.mk' 6 125, Q.mk' 1 40],
            [Q.mk' 129 200, Q.mk' 277 1000, Q.mk' 59 1000, Q.mk' 7 500, Q.mk' 1 200],
            [Q.mk' 543 1000, Q.mk' 37 125, Q.mk' 127 1000, Q.mk' 27 1000, Q.mk' 7 1000],
            [Q.mk' 471 1000, Q.mk' 32 125, Q.mk' 9 50, Q.mk' 77 1000, Q.mk' 2 125],
            [Q.mk' 17 40, Q.mk' 29 125, Q.mk' 163 1000, Q.mk' 63 500, Q.mk' 27 500]]
-  , fstar := [0, Q.mk' 494420961239 4766589750000, Q.mk' 14163 379600,
-              Q.mk' 41705929 1730596400, Q.mk' 666287028543946639 30126499026624000000]
-  , gn_test := [Q.mk' (-1) 200, Q.mk' 11 500, Q.mk' 13 500, Q.mk' 3 125, Q.mk' 17 1000]
-  , fn_lb := Q.mk' 16978770331 162243412500 }
+  , fstar := [0, Q.mk' 767324497215413537047 7397747292000000000000,
+              Q.mk' 8242866007858669 220927200000000000,
+              Q.mk' 250235574315833843 10383578400000000000,
+              Q.mk' 41647067919708405836053 1882906189164000000000000]
+  , gn_test := [Q.mk' (-1) 1000, Q.mk' 11 500, Q.mk' 13 500, Q.mk' 3 125, Q.mk' 17 1000]
+  , fn_lb := Q.mk' 15872792865026705750174949089 151308458455029876000000000000 }
 
-/-- Exact rational certificate: N = 5, alpha = 1 (f(x_5) >= 89087116211/1008504000000 > 1/22, 1.943x!). -/
+/-- Exact rational strict-sign certificate: N = 5, alpha = 1 (f(x_5) >= 0.08835844 > 1/22, 1.9439x, ZERO tie-breaking!). -/
 def cert_n5_a1 : DualMaxCert :=
   { steps := 5, dim := 6, alpha := Q.one
-  , gs := [[0, 0, 0, 0, 0, 0], [Q.mk' 351 1000, 0, 0, 0, 0, 0],
-           [Q.mk' 67 500, Q.mk' 89 1000, 0, 0, 0, 0],
-           [Q.mk' 39 500, Q.mk' 13 250, Q.mk' 41 1000, 0, 0, 0],
-           [Q.mk' 27 500, Q.mk' 9 250, Q.mk' 7 250, Q.mk' 3 125, 0, 0],
-           [Q.mk' 1 25, Q.mk' 27 1000, Q.mk' 21 1000, Q.mk' 9 500, Q.mk' 2 125, 0]]
+  , gs := [[0, 0, 0, 0, 0, 0],
+           [Q.mk' 351 1000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 67 500, Q.mk' 89 1000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 39 500, Q.mk' 13 250, Q.mk' 41 1000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 27 500, Q.mk' 9 250, Q.mk' 7 250, Q.mk' 3 125, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 1 25, Q.mk' 27 1000, Q.mk' 21 1000, Q.mk' 9 500, Q.mk' 2 125, Q.mk' (-1) 1000000]]
   , ps := [[Q.mk' 69 125, Q.mk' 28 125, Q.mk' 27 250, Q.mk' 29 500, Q.mk' 7 200, Q.mk' 23 1000],
            [Q.mk' 16 25, Q.mk' 27 100, Q.mk' 6 125, Q.mk' 17 1000, Q.mk' 13 1000, Q.mk' 3 250],
            [Q.mk' 561 1000, Q.mk' 71 250, Q.mk' 3 25, Q.mk' 21 1000, Q.mk' 1 125, Q.mk' 3 500],
            [Q.mk' 62 125, Q.mk' 249 1000, Q.mk' 167 1000, Q.mk' 71 1000, Q.mk' 3 250, Q.mk' 1 200],
            [Q.mk' 451 1000, Q.mk' 113 500, Q.mk' 19 125, Q.mk' 57 500, Q.mk' 6 125, Q.mk' 9 1000],
            [Q.mk' 421 1000, Q.mk' 211 1000, Q.mk' 141 1000, Q.mk' 53 500, Q.mk' 17 200, Q.mk' 9 250]]
-  , fstar := [0, Q.mk' 41067 368000, Q.mk' 27862061 794880000, Q.mk' 134437 6955200,
-              Q.mk' 1781183 126063000, Q.mk' 917297125601233 66309270583500000]
-  , gn_test := [Q.mk' (-1) 100, Q.mk' 13 1000, Q.mk' 2 125, Q.mk' 2 125, Q.mk' 3 200, Q.mk' 1 100]
-  , fn_lb := Q.mk' 89087116211 1008504000000 }
+  , fstar := [0, Q.mk' 4501764542077813 40340160000000000,
+              Q.mk' 1414053235374517 40340160000000000,
+              Q.mk' 6961916087509 360180000000000,
+              Q.mk' 8905915022707 630315000000000,
+              Q.mk' 7603306774110730913707 549419670549000000000000]
+  , gn_test := [Q.mk' (-3) 500, Q.mk' 13 1000, Q.mk' 2 125, Q.mk' 2 125, Q.mk' 3 200, Q.mk' 1 100]
+  , fn_lb := Q.mk' 11138730105781 126063000000000 }
 
-/-- Exact rational certificate: N = 6, alpha = 1 (f(x_6) > 2*(1/26), 2.015x Drori-Teboulle!). -/
+/-- Exact rational strict-sign certificate: N = 6, alpha = 1 (f(x_6) >= 0.07837804 > 2.0378*(1/26), ZERO tie-breaking!). -/
 def cert_n6_a1 : DualMaxCert :=
   { steps := 6, dim := 7, alpha := Q.one
-  , gs := [[0, 0, 0, 0, 0, 0, 0], [Q.mk' 71 200, 0, 0, 0, 0, 0, 0],
-           [Q.mk' 67 500, Q.mk' 11 125, 0, 0, 0, 0, 0],
-           [Q.mk' 77 1000, Q.mk' 51 1000, Q.mk' 1 25, 0, 0, 0, 0],
-           [Q.mk' 53 1000, Q.mk' 7 200, Q.mk' 27 1000, Q.mk' 23 1000, 0, 0, 0],
-           [Q.mk' 1 25, Q.mk' 13 500, Q.mk' 1 50, Q.mk' 17 1000, Q.mk' 3 200, 0, 0],
-           [Q.mk' 31 1000, Q.mk' 21 1000, Q.mk' 2 125, Q.mk' 7 500, Q.mk' 3 250, Q.mk' 11 1000, 0]]
+  , gs := [[0, 0, 0, 0, 0, 0, 0],
+           [Q.mk' 71 200, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 67 500, Q.mk' 11 125, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 77 1000, Q.mk' 51 1000, Q.mk' 1 25, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 53 1000, Q.mk' 7 200, Q.mk' 27 1000, Q.mk' 23 1000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 39 1000, Q.mk' 13 500, Q.mk' 1 50, Q.mk' 17 1000, Q.mk' 3 200, Q.mk' (-1) 1000000, Q.mk' (-1) 1000000],
+           [Q.mk' 3 100, Q.mk' 1 50, Q.mk' 3 200, Q.mk' 13 1000, Q.mk' 3 250, Q.mk' 11 1000, Q.mk' (-1) 1000000]]
   , ps := [[Q.mk' 527 1000, Q.mk' 27 125, Q.mk' 14 125, Q.mk' 8 125, Q.mk' 39 1000, Q.mk' 1 40, Q.mk' 17 1000],
            [Q.mk' 337 500, Q.mk' 29 125, Q.mk' 57 1000, Q.mk' 17 1000, Q.mk' 1 125, Q.mk' 3 500, Q.mk' 3 500],
            [Q.mk' 279 500, Q.mk' 299 1000, Q.mk' 103 1000, Q.mk' 1 40, Q.mk' 1 125, Q.mk' 1 250, Q.mk' 3 1000],
@@ -1232,13 +1266,14 @@ def cert_n6_a1 : DualMaxCert :=
            [Q.mk' 433 1000, Q.mk' 23 100, Q.mk' 159 1000, Q.mk' 123 1000, Q.mk' 21 500, Q.mk' 1 100, Q.mk' 3 1000],
            [Q.mk' 99 250, Q.mk' 53 250, Q.mk' 147 1000, Q.mk' 113 1000, Q.mk' 23 250, Q.mk' 4 125, Q.mk' 1 125],
            [Q.mk' 93 250, Q.mk' 199 1000, Q.mk' 69 500, Q.mk' 53 500, Q.mk' 87 1000, Q.mk' 73 1000, Q.mk' 1 40]]
-  , fstar := [0, Q.mk' 5041 42160, Q.mk' 162711189 4120296800,
-              Q.mk' 31338932845991 1586159756870000,
-              Q.mk' 35079043922703619790127 2666778461898826422550000,
-              Q.mk' 237034883214160630101560714663 22910049118235660990746546500000,
-              Q.mk' 305957069482717341948723048026957937 24452414718339600983739579334504000000]
-  , gn_test := [Q.mk' (-1) 100, Q.mk' 1 125, Q.mk' 11 1000, Q.mk' 11 1000, Q.mk' 11 1000, Q.mk' 11 1000, Q.mk' 3 500]
-  , fn_lb := Q.mk' 226293317518660494732117989031683928239 2919618317369748357458505772539777600000 }
+  , fstar := [0, Q.mk' 495429480318318571 4143484800000000000,
+              Q.mk' 1599181422865303542983 40494276950400000000000,
+              Q.mk' 9478563809923248786066563 479654710477488000000000000,
+              Q.mk' 2122515203884363570424637092556863 161286761375641022035824000000000000,
+              Q.mk' 66843482863695158648533434358052603509 6598094146051870365335005392000000000000,
+              Q.mk' 2292735529694438544327452564923735328413849 264086078958067690624387456812643200000000000]
+  , gn_test := [Q.mk' (-3) 400, Q.mk' 19 2000, Q.mk' 11 1000, Q.mk' 11 1000, Q.mk' 11 1000, Q.mk' 11 1000, Q.mk' 3 500]
+  , fn_lb := Q.mk' 4119011373557857210297379741152833546038501777 52553129712655470434253103905715996800000000000 }
 
 theorem cert_n1_a1_valid : checkDualMaxCert cert_n1_a1 = true := by decide
 theorem cert_n1_a32_valid : checkDualMaxCert cert_n1_a32 = true := by decide
@@ -1249,42 +1284,53 @@ theorem cert_n5_a1_valid : checkDualMaxCert cert_n5_a1 = true := by decide
 theorem cert_n6_a1_valid : checkDualMaxCert cert_n6_a1 = true := by decide
 
 /-- THEOREM 5(g) — Certified Breakdown of Drori-Teboulle 1/(4N+2), Over-Relaxation Failure,
-    and Loss of Fejer Monotonicity:
+    and Loss of Fejer Monotonicity (ALL under STRICTLY NONZERO gradients — zero tie-breaking!):
     1. N=1, alpha=1:   1/6 < fn_lb (ratio > 1394/1000);
     2. N=1, alpha=3/2: 2*(1/8) < fn_lb (ratio > 2065/1000), AND over-relaxation STRICTLY
        worsens worst-case error compared to alpha=1 (cert_n1_a1.fn_lb < cert_n1_a32.fn_lb)!
     3. N=2..5, alpha=1: strictly exceeds Drori-Teboulle 1/(4N+2) at every step;
-    4. N=6, alpha=1:   2*(1/26) < fn_lb (ratio > 2015/1000, exceeding 2x Drori-Teboulle!)
-       with Fejer norm growth ||x_6||_inf == 1053/500 > 2! -/
+    4. N=6, alpha=1:   2*(1/26) < fn_lb (ratio > 2037/1000, exceeding 2.037x Drori-Teboulle!)
+       with Fejer norm growth ||x_6||_inf == 2101021/1000000 > 2! -/
 theorem thm5_drori_teboulle_and_overrelaxation_breakdown :
     Q.mk' 1 6 < cert_n1_a1.fn_lb
     ∧ Q.mk' 1394 1000 * Q.mk' 1 6 < cert_n1_a1.fn_lb
     ∧ Q.ofNat 2 * Q.mk' 1 8 < cert_n1_a32.fn_lb
     ∧ cert_n1_a1.fn_lb < cert_n1_a32.fn_lb
-    ∧ Q.mk' 162 100 * Q.mk' 1 10 < cert_n2_a1.fn_lb
-    ∧ Q.mk' 177 100 * Q.mk' 1 14 < cert_n3_a1.fn_lb
-    ∧ Q.mk' 188 100 * Q.mk' 1 18 < cert_n4_a1.fn_lb
-    ∧ Q.mk' 194 100 * Q.mk' 1 22 < cert_n5_a1.fn_lb
+    ∧ Q.mk' 1624 1000 * Q.mk' 1 10 < cert_n2_a1.fn_lb
+    ∧ Q.mk' 1789 1000 * Q.mk' 1 14 < cert_n3_a1.fn_lb
+    ∧ Q.mk' 1888 1000 * Q.mk' 1 18 < cert_n4_a1.fn_lb
+    ∧ Q.mk' 1943 1000 * Q.mk' 1 22 < cert_n5_a1.fn_lb
     ∧ Q.ofNat 2 * Q.mk' 1 26 < cert_n6_a1.fn_lb
-    ∧ Q.mk' 2015 1000 * Q.mk' 1 26 < cert_n6_a1.fn_lb := by
+    ∧ Q.mk' 2037 1000 * Q.mk' 1 26 < cert_n6_a1.fn_lb := by
   decide
 
-/-- Loss of Fejer monotonicity: at N=1 (alpha=1) ||x_1||_inf == 22/15 > 1;
-    at N=1 (alpha=3/2) ||x_1||_inf == 721/400 > 1; at N=6 (alpha=1) ||x_6||_inf == 1053/500 > 2! -/
+/-- Strict unique-maximum coordinate under the 45-degree l_inf <-> l_1 isometry for both N=1
+    witnesses: |T*(g_0)_1| < |T*(g_0)_2| strictly, eliminating all tie-breaking for Gauss-Southwell
+    l_1 coordinate descent as well! -/
+theorem thm5_n1_gauss_southwell_unique_max :
+    let g1 := rot45Dual ⟨Q.mk' 7 15, Q.mk' (-1) 1000000⟩
+    let g2 := rot45Dual ⟨Q.mk' 107 200, Q.mk' (-1) 1000000⟩
+    Q.abs g1.x < Q.abs g1.y ∧ Q.zero < g1.y
+    ∧ Q.abs g2.x < Q.abs g2.y ∧ Q.zero < g2.y := by
+  decide
+
+/-- Loss of Fejer monotonicity: at N=1 (alpha=1) ||x_1||_inf == 4400003/3000000 > 1;
+    at N=1 (alpha=3/2) ||x_1||_inf == 3605003/2000000 > 1; at N=6 (alpha=1) ||x_6||_inf == 2101021/1000000 > 2! -/
 theorem thm5_fejer_monotonicity_failure :
     let x1_a1 := (buildTrajectory 2 Q.one cert_n1_a1.gs)[2]!
     let x1_a32 := (buildTrajectory 2 (Q.mk' 3 2) cert_n1_a32.gs)[2]!
     let x6_a1 := (buildTrajectory 7 Q.one cert_n6_a1.gs)[7]!
-    Q.eqv (listLInf x1_a1) (Q.mk' 22 15)
-    ∧ Q.eqv (listLInf x1_a32) (Q.mk' 721 400)
-    ∧ Q.eqv (listLInf x6_a1) (Q.mk' 1053 500)
+    Q.eqv (listLInf x1_a1) (Q.mk' 4400003 3000000)
+    ∧ Q.eqv (listLInf x1_a32) (Q.mk' 3605003 2000000)
+    ∧ Q.eqv (listLInf x6_a1) (Q.mk' 2101021 1000000)
     ∧ Q.ofNat 2 < listLInf x6_a1 := by
   decide
 
 /-- Certified global soundness proposition for a DualMaxCert:
     phi = evalDualMax cert is globally 1-strongly convex w.r.t. l_1 on Q^d,
     interpolates every trajectory point with global affine lower support,
-    and certifies f(x_N) >= cert.fn_lb. -/
+    certifies f(x_N) >= cert.fn_lb, and enforces STRICT NONZERO gradient signs at every step
+    and coordinate (zero tie-breaking ambiguity under sign(0)=0 SignGD and msign(0)=0 Muon!). -/
 def DualMaxWitnessSound (cert : DualMaxCert) : Prop :=
   let xs := buildTrajectory cert.dim cert.alpha cert.gs
   (∀ (lam : Q) (u v : List Q),
@@ -1298,6 +1344,10 @@ def DualMaxWitnessSound (cert : DualMaxCert) : Prop :=
       evalDualMax cert (cert.gs[i]'hgs) ≤ cert.fstar[i]'hf)
   ∧ (∀ (hN : cert.steps + 1 < xs.length),
       cert.fn_lb ≤ listDot (xs[cert.steps + 1]'hN) cert.gn_test - evalDualMax cert cert.gn_test)
+  ∧ (∀ (k j : Nat) (_hk : k < cert.steps) (_hj : j < cert.dim)
+        (hgk : k + 1 < cert.gs.length) (hgj : j < (cert.gs[k + 1]'hgk).length),
+      if j ≤ k then Q.zero < (cert.gs[k + 1]'hgk)[j]'hgj
+      else (cert.gs[k + 1]'hgk)[j]'hgj < Q.zero)
 
 /-- Instantiated global soundness corollaries for all 7 multi-step witnesses:
     each `evalDualMax cert` is globally 1-strongly convex w.r.t. l_1 on Q^d,

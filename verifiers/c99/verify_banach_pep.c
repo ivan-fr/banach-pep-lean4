@@ -2,7 +2,7 @@
  * Strict ISO C99 (-std=c99 -Wall -Wextra -Werror -pedantic-errors)
  * independent zero-float, zero-__int128 arbitrary-precision rational verifier
  * for Banach-Norm Smooth Interpolation and Non-Euclidean Performance Estimation
- * (schema: banach-pep-certificates-v1.0.0).
+ * (schema: banach-pep-certificates-v1.0.2).
  */
 
 #include <ctype.h>
@@ -12,7 +12,7 @@
 #include <string.h>
 
 #define BASE 1000000000ULL
-#define MAX_LIMBS 64
+#define MAX_LIMBS 96
 
 typedef struct {
     int sign; /* 0 if zero, +1 if positive, -1 if negative */
@@ -1024,15 +1024,15 @@ static void verify_theorem5(const JVal *arr) {
             if (!br_eq(s, br_i64(1, 1))) die("theorem5 probability vector sum != 1");
         }
 
-        /* Check origin and steepest-descent sign pattern */
+        /* Check origin and STRICT nonzero steepest-descent sign pattern (zero tie-breaking) */
         for (j = 0; j < d; j++) {
             if (gs[0][j].num.sign != 0) die("theorem5 g* != 0");
         }
         if (fstar[0].num.sign != 0) die("theorem5 f* != 0");
         for (k = 0; k < n; k++) {
             for (j = 0; j < d; j++) {
-                if (j <= k && gs[k + 1][j].num.sign < 0) die("theorem5 negative gradient entry");
-                if (j > k && gs[k + 1][j].num.sign != 0) die("theorem5 non-zero upper-triangular entry");
+                if (j <= k && gs[k + 1][j].num.sign <= 0) die("theorem5 non-positive lower-triangular gradient entry");
+                if (j > k && gs[k + 1][j].num.sign >= 0) die("theorem5 non-negative upper-triangular gradient entry");
             }
         }
 
@@ -1151,7 +1151,7 @@ int main(int argc, char **argv) {
     if (parser.pos != parser.len) die("Trailing garbage after JSON root");
 
     jcheck_keys(root, top_keys, 8);
-    if (strcmp(jstr(jget(root, "schema")), "banach-pep-certificates-v1.0.0") != 0) {
+    if (strcmp(jstr(jget(root, "schema")), "banach-pep-certificates-v1.0.2") != 0) {
         die("Unexpected schema version");
     }
     if (strcmp(jstr(jget(root, "affiliation")), "Independent Researcher") != 0) {

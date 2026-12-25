@@ -14,8 +14,8 @@
       obstruction |alpha| <= 1/2 attained by Witness B) & Soundness of Phi_{E, L}.
     - Theorem 5: Breakdown of Drori-Teboulle 1/(4N+2), Over-Relaxation Failure,
       and Fejer Monotonicity Loss for Convex SignGD-SD, Gauss-Southwell CD (via
-      45-degree isometry), and Spectral Muon-SD on certified explicit C^{1,1}
-      dual-max witnesses for N = 1..6 (exceeding 2.015x at N = 6 and 2.065x at alpha = 3/2).
+      45-degree isometry), and Spectral Muon-SD on certified STRICT-SIGN (zero tie-breaking!)
+      explicit C^{1,1} dual-max witnesses for N = 1..6 (exceeding 2.037x at N = 6 and 2.065x at alpha = 3/2).
     - Theorem 6: Exact 1D Nonconvex Minimax Rate (2N+1)m^2 <= 2L*Delta &
       Step-Size-Invariant 2D / 2x2 Matrix Dimension Jump to the Textbook Upper Bound
       (both exact and strictly-positive-gradient perturbation with zero tie-breaking!).
@@ -78,13 +78,13 @@ theorem banach_pep_master_theorem :
     ∧ (∀ (f : Vec2 → Q) (g : Vec2 → Vec2),
         NonconvexPhi.IsSmoothQuadBoundsLInf Q.one f g →
         ∀ alpha : Q, g ⟨0, 0⟩ = ⟨0, 0⟩ → g ⟨1, 0⟩ = ⟨0, alpha⟩ → Q.abs alpha ≤ Q.mk' 1 2)
-    -- Theorem 5: Certified C^{1,1} dual-max separation witnesses for N=1..6 (alpha=1) & N=1 (alpha=3/2)
+    -- Theorem 5: Certified STRICT-SIGN (zero tie-breaking!) C^{1,1} dual-max separation witnesses for N=1..6 (alpha=1) & N=1 (alpha=3/2)
     ∧ (ConvexSDSeparation.checkDualMaxCert ConvexSDSeparation.cert_n1_a1 = true
        ∧ ConvexSDSeparation.checkDualMaxCert ConvexSDSeparation.cert_n1_a32 = true
        ∧ ConvexSDSeparation.checkDualMaxCert ConvexSDSeparation.cert_n6_a1 = true
        ∧ Q.mk' 1 6 < ConvexSDSeparation.cert_n1_a1.fn_lb
        ∧ ConvexSDSeparation.cert_n1_a1.fn_lb < ConvexSDSeparation.cert_n1_a32.fn_lb
-       ∧ Q.ofNat 2 * Q.mk' 1 26 < ConvexSDSeparation.cert_n6_a1.fn_lb)
+       ∧ Q.mk' 2037 1000 * Q.mk' 1 26 < ConvexSDSeparation.cert_n6_a1.fn_lb)
     -- Theorem 6: Globally 1-smooth 2D / 2x2 Matrix step-size-invariant dimension jump (with zero tie-breaking!)
     ∧ (∀ p q : Vec2, Vec2.l1 (Vec2.sub (NonconvexMinimax.gradQuad2D p) (NonconvexMinimax.gradQuad2D q)) ≤ Vec2.linf (Vec2.sub p q))
     ∧ (∀ (delta eta : Q), Q.zero < delta → delta < Q.one →
@@ -105,7 +105,7 @@ theorem banach_pep_master_theorem :
            ConvexSDSeparation.cert_n6_a1_valid,
            ConvexSDSeparation.thm5_drori_teboulle_and_overrelaxation_breakdown.1,
            ConvexSDSeparation.thm5_drori_teboulle_and_overrelaxation_breakdown.2.2.2.1,
-           ConvexSDSeparation.thm5_drori_teboulle_and_overrelaxation_breakdown.2.2.2.2.2.2.2.2.1⟩
+           ConvexSDSeparation.thm5_drori_teboulle_and_overrelaxation_breakdown.2.2.2.2.2.2.2.2.2⟩
   · exact NonconvexMinimax.thm6_quad2D_globally_1_smooth
   · exact NonconvexMinimax.thm6_muon_2x2_dimension_jump
 

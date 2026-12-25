@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Dual 16-case negative tamper / falsifiability test suite for BOTH independent
+Dual 18-case negative tamper / falsifiability test suite for BOTH independent
 zero-float verifiers (Python stdlib Fraction AND strict ISO C99 BigRat).
 
-Every single one of the 16 adversarial mutations MUST be rejected (non-zero exit code)
+Every single one of the 18 adversarial mutations MUST be rejected (non-zero exit code)
 by BOTH verifiers, while the unmodified certificate MUST pass BOTH verifiers.
 """
 
@@ -81,6 +81,10 @@ def make_mutations(base: dict) -> list[tuple[str, dict]]:
     add("15_thm5_tamper_max_x_norm", lambda d: d["theorem5_convex_sd_witnesses"][1].__setitem__("max_x_norm", "1/1"))
     # 16. Theorem 6: tamper 1D exact minimax squared rate
     add("16_thm6_tamper_1d_minimax_sq", lambda d: d["theorem6_nonconvex_dimension_jump"].__setitem__("exact_1d_minimax_sq", "1/1"))
+    # 17. Theorem 5: zero out an upper-triangular gradient entry (tests strict-sign / zero-tie-breaking guard!)
+    add("17_thm5_zero_grad_upper_tie", lambda d: d["theorem5_convex_sd_witnesses"][0]["gs"][1].__setitem__(1, "0"))
+    # 18. Theorem 5: zero out a lower-triangular gradient entry (tests strict-sign / zero-tie-breaking guard!)
+    add("18_thm5_zero_grad_lower_tie", lambda d: d["theorem5_convex_sd_witnesses"][0]["gs"][1].__setitem__(0, "0"))
 
     return muts
 

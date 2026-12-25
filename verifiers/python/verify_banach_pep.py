@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Independent zero-float exact rational verifier for Banach-Norm Smooth Interpolation
-and Non-Euclidean Performance Estimation (banach-pep-certificates-v1.0.0).
+and Non-Euclidean Performance Estimation (banach-pep-certificates-v1.0.2).
 
 Uses ONLY Python standard library (`json`, `sys`, `fractions.Fraction`, `pathlib`).
 Zero floating-point operations anywhere.
@@ -385,15 +385,16 @@ def verify_theorem5(entries: list) -> None:
             if sum(ps[r], Fraction(0)) != Fraction(1):
                 raise ValueError(f"theorem5[{idx}]: ps[{r}] does not sum to 1")
 
-        # 3. Verify g* == 0, f* == 0, and steepest-descent sign pattern
+        # 3. Verify g* == 0, f* == 0, and STRICT nonzero steepest-descent sign pattern
+        #    (g_{k,j} > 0 for j <= k, g_{k,j} < 0 for j > k: zero tie-breaking under sign(0)=0 / msign(0)=0!)
         if any(v != 0 for v in gs[0]) or fstar[0] != 0:
             raise ValueError(f"theorem5[{idx}]: origin g*=0, f*=0 failed")
         for k in range(n):
             for j in range(d):
-                if j <= k and gs[k + 1][j] < 0:
-                    raise ValueError(f"theorem5[{idx}]: negative gradient entry gs[{k+1}][{j}]")
-                if j > k and gs[k + 1][j] != 0:
-                    raise ValueError(f"theorem5[{idx}]: non-zero upper-triangular entry gs[{k+1}][{j}]")
+                if j <= k and gs[k + 1][j] <= 0:
+                    raise ValueError(f"theorem5[{idx}]: non-positive lower-triangular gradient entry gs[{k+1}][{j}]")
+                if j > k and gs[k + 1][j] >= 0:
+                    raise ValueError(f"theorem5[{idx}]: non-negative upper-triangular gradient entry gs[{k+1}][{j}]")
 
         # 4. Reconstruct exact trajectory xs[0..m]
         xs = [[Fraction(0)] * d, [Fraction(1)] * d]
@@ -477,7 +478,7 @@ def verify_all(cert_path: Path) -> None:
         "theorem5_convex_sd_witnesses",
         "theorem6_nonconvex_dimension_jump",
     }, "root")
-    if data["schema"] != "banach-pep-certificates-v1.0.0":
+    if data["schema"] != "banach-pep-certificates-v1.0.2":
         raise ValueError(f"Unexpected schema: {data['schema']!r}")
     if data["affiliation"] != "Independent Researcher":
         raise ValueError(f"Unexpected affiliation: {data['affiliation']!r}")

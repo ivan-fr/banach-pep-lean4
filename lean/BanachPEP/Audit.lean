@@ -1,7 +1,7 @@
 /-
   BanachPEP/Audit.lean
-  Complete exact-set axiom audit covering ALL 113 public theorems
-  declared in BanachPEP (foundation: 33, domain: 80).
+  Complete exact-set axiom audit covering ALL 114 public theorems
+  declared in BanachPEP (foundation: 33, domain: 81).
 -/
 import BanachPEP.MainTheorem
 
@@ -25,6 +25,7 @@ import BanachPEP.MainTheorem
 #print axioms BanachPEP.ConvexSDSeparation.cert_n5_a1_valid
 #print axioms BanachPEP.ConvexSDSeparation.cert_n6_a1_valid
 #print axioms BanachPEP.ConvexSDSeparation.thm5_drori_teboulle_and_overrelaxation_breakdown
+#print axioms BanachPEP.ConvexSDSeparation.thm5_n1_gauss_southwell_unique_max
 #print axioms BanachPEP.ConvexSDSeparation.thm5_fejer_monotonicity_failure
 #print axioms BanachPEP.ConvexSDSeparation.thm5_cert_n1_a1_sound
 #print axioms BanachPEP.ConvexSDSeparation.thm5_cert_n1_a32_sound
