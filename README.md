@@ -1,13 +1,13 @@
 # Banach-Norm Smooth Interpolation and Non-Euclidean Performance Estimation
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25624115.svg)](https://doi.org/10.5281/zenodo.25624115)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25630673.svg)](https://doi.org/10.5281/zenodo.25630673)
 [![HexagonMath](https://img.shields.io/badge/HexagonMath-2612.07690-blue)](https://hexagonmath.org/abs/2612.07690)
 [![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0%20pure--kernel%20(117%2F117)-brightgreen)](lean/BanachPEP/Audit.lean)
 
 **Author:** Ivan Bešević (Independent Researcher)  
 **Version:** `1.0.4` (December 25, 2026)  
-**Preprint:** [paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf](paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf)  
-**Zenodo DOI:** [`10.5281/zenodo.25624115`](https://doi.org/10.5281/zenodo.25624115) (Concept DOI: [`10.5281/zenodo.25624114`](https://doi.org/10.5281/zenodo.25624114))  
+**Preprint:** [paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf](paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf) (30 pages)  
+**Zenodo DOI:** [`10.5281/zenodo.25630673`](https://doi.org/10.5281/zenodo.25630673) (Concept DOI: [`10.5281/zenodo.25624114`](https://doi.org/10.5281/zenodo.25624114))  
 **HexagonMath:** `hexagon:2612.07690` ([hexagonmath.org/abs/2612.07690](https://hexagonmath.org/abs/2612.07690))
 
 ---
@@ -150,8 +150,8 @@ banach-pep-lean4/
   month        = dec,
   version      = {1.0.4},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25624115},
-  url          = {https://doi.org/10.5281/zenodo.25624115},
+  doi          = {10.5281/zenodo.25630673},
+  url          = {https://doi.org/10.5281/zenodo.25630673},
   note         = {Preprint hexagon:2612.07690; Lean 4.37.0 verification archive at https://github.com/ivan-fr/banach-pep-lean4}
 }
 ```
