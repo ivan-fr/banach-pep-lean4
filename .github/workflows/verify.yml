@@ -1,0 +1,126 @@
+name: Verify Banach-Norm PEP v1.0.0
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lean4-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4.37.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install leanprover/lean4:v4.37.0
+
+      - name: Build pure-kernel Lean 4 library (zero Mathlib, zero warnings)
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd lean
+          lake build 2>&1 | tee /tmp/lean_build.log
+          if grep -E "^(warning|error):" /tmp/lean_build.log; then
+            echo "Compiler warnings or errors detected"
+            exit 1
+          fi
+
+      - name: Exact-set multi-line #print axioms audit & forbidden token scan
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd lean
+          lake env lean BanachPEP/Audit.lean > /tmp/audit.log 2>&1
+          python3 - <<'PY'
+          import glob, re, sys
+
+          # Strip nested Lean block comments /- ... -/ and line comments -- ...
+          def strip_comments(src: str) -> str:
+              out = []
+              i, n, depth = 0, len(src), 0
+              while i < n:
+                  if depth == 0 and src[i:i+2] == "--":
+                      while i < n and src[i] != "\n":
+                          i += 1
+                  elif src[i:i+2] == "/-":
+                      depth += 1
+                      i += 2
+                  elif depth > 0 and src[i:i+2] == "-/":
+                      depth -= 1
+                      i += 2
+                  elif depth == 0:
+                      out.append(src[i])
+                      i += 1
+                  else:
+                      i += 1
+              return "".join(out)
+
+          forbidden = ["sorry", "admit", "native_decide", "axiom ", "unsafe ", "implemented_by", "extern ", "partial "]
+          declared = set()
+          for p in sorted(glob.glob("BanachPEP/*.lean")):
+              if p.endswith("Audit.lean"):
+                  continue
+              raw = open(p, encoding="utf-8").read()
+              clean = strip_comments(raw)
+              for tok in forbidden:
+                  if re.search(r"\b" + re.escape(tok.strip()) + r"\b", clean):
+                      print(f"FORBIDDEN TOKEN {tok!r} in {p}", file=sys.stderr)
+                      sys.exit(1)
+              ns_stack = []
+              for line in clean.splitlines():
+                  m_ns = re.match(r"^namespace\s+([A-Za-z0-9_.]+)", line)
+                  if m_ns:
+                      ns_stack.append(m_ns.group(1))
+                      continue
+                  m_end = re.match(r"^end\s+([A-Za-z0-9_.]+)", line)
+                  if m_end and ns_stack and ns_stack[-1] == m_end.group(1):
+                      ns_stack.pop()
+                      continue
+                  m_thm = re.match(r"^(?!private\s+)theorem\s+([A-Za-z0-9_']+)", line)
+                  if m_thm:
+                      declared.add(".".join(ns_stack + [m_thm.group(1)]))
+
+          txt = open("/tmp/audit.log", encoding="utf-8").read()
+          audited = {}
+          for m in re.finditer(r"'([^']+)' does not depend on any axioms", txt):
+              audited[m.group(1)] = []
+          for m in re.finditer(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", txt, re.S):
+              audited[m.group(1)] = [a.strip() for a in m.group(2).split(",") if a.strip()]
+
+          if declared != set(audited.keys()):
+              print("DECLARED != AUDITED:", sorted(declared - set(audited)), sorted(set(audited) - declared), file=sys.stderr)
+              sys.exit(1)
+
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for k, v in audited.items():
+              if not set(v).issubset(allowed):
+                  print(f"FORBIDDEN AXIOM on {k}: {v}", file=sys.stderr)
+                  sys.exit(1)
+
+          print(f"PASS: Exact-set audit verified {len(declared)}/{len(audited)} public theorems; 0 forbidden axioms.")
+          PY
+
+  independent-verifiers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify SHA-256 certificate integrity
+        run: |
+          cd data
+          sha256sum -c SHA256SUMS
+
+      - name: Run zero-float Python verifier
+        run: python3 verifiers/python/verify_banach_pep.py data/banach_pep_certificates.json
+
+      - name: Compile and run strict ISO C99 verifier (zero float, zero __int128)
+        run: |
+          cc -std=c99 -Wall -Wextra -Werror -pedantic-errors -O2 \
+            verifiers/c99/verify_banach_pep.c -o verifiers/c99/verify_banach_pep
+          ./verifiers/c99/verify_banach_pep data/banach_pep_certificates.json
+
+      - name: Run 16-case dual negative tamper suite
+        run: python3 verifiers/python/test_tamper.py

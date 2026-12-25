@@ -1,0 +1,1068 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{array}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black,
+  pdftitle={Banach-Norm Smooth Interpolation and Non-Euclidean Performance Estimation},
+  pdfauthor={Ivan Besevic}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{corollary}[proposition]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{example}[proposition]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\dnorm}[1]{\left\|#1\right\|_*}
+\newcommand{\ip}[2]{\left\langle #1, #2 \right\rangle}
+\newcommand{\Fconv}{\mathcal{F}_{0,L}}
+\newcommand{\Fnc}{\mathcal{F}_{-L,L}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\nuc}{\mathrm{nuc}}
+
+\title{\textbf{Banach-Norm Smooth Interpolation and\\ Non-Euclidean Performance Estimation}}
+\author{Ivan Be\v{s}evi\'{c}\\
+\small Independent Researcher}
+\date{December 25, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Performance Estimation Problems (PEPs) provide tight worst-case analyses of first-order optimization methods in Euclidean spaces because the Taylor--Hendrickx--Glineur pairwise co-coercivity inequalities form an exact finite-point interpolation characterization for smooth convex functions in Hilbert spaces. Modern large-scale optimization increasingly operates under non-Euclidean norms---most notably coordinatewise SignGD ($\ell_\infty$), Gauss--Southwell coordinate descent ($\ell_1$), and spectral-norm matrix optimizers such as Muon ($\|\cdot\|_{\mathrm{op}}$)---where the squared norm is non-differentiable and Bregman-smooth PEP frameworks do not apply.
+
+We develop a foundational theory of smooth interpolation and performance estimation in general normed spaces $(E,\|\cdot\|)$ and establish six interlocking theorems:
+(1)~\emph{Hilbertian Rigidity}: pairwise Banach co-coercivity is necessary and sufficient for $N=2$ points in every normed space, yet for $N=3$ points it is sufficient if and only if $(E,\|\cdot\|)$ is a Hilbert space.
+(2)~\emph{Exact Banach Smooth Convex Interpolation}: finite-point $\mathcal{F}_{0,L}(E,\|\cdot\|)$-interpolability is characterized exactly by an infinite hierarchy $\mathcal{C}_0 \supseteq \mathcal{C}_1 \supseteq \cdots \supseteq \mathcal{C}_\infty$ of finite-depth dyadic martingale strong-convexity inequalities on the dual space $(E^*,\|\cdot\|_*)$, collapsing at depth~$0$ if and only if $E$ is Hilbert.
+(3)~\emph{Strict Infinitude of the Hierarchy}: $\mathcal{C}_m \supsetneq \mathcal{C}_{m+1}$ holds strictly at every depth $m \ge 0$, yielding $\Theta(\log d)$ separation in $(\R^d,\ell_\infty)$ and $(\R^{d\times d},\|\cdot\|_{\mathrm{op}})$, exact zero-gap $\Theta(d)$ separation in $(\R^d,\ell_1)$, and concrete Depth-2 versus Depth-1 separation already at $N=3, d=2$ on one-step SignGD steepest descent.
+(4)~\emph{Two-Sided Failure in Nonconvex Interpolation}: replacing the Euclidean norm in Taylor--Hendrickx--Glineur's nonconvex two-point inequality is both \emph{unsound} (refuted by an explicit globally $1$-smooth function) and \emph{loose} (missing a factor-of-$2$ Banach Schwarz obstruction); we introduce the exact \emph{Banach Midpoint Conjugate} $\Phi_{E,L}$, which resolves both defects and collapses to the Euclidean formula if and only if $E$ is Hilbert.
+(5)~\emph{Breakdown of Drori--Teboulle and Over-Relaxation in Convex Steepest Descent}: loss of Fej\'er monotonicity ($\|x_k-x^*\|_\infty$ exceeding $2.10R$) causes exact $\ell_\infty$-, $\ell_1$-, and spectral-norm steepest descent on explicit $C^{1,1}$ dual-max witnesses to exceed the Euclidean Drori--Teboulle rate $\frac{LR^2}{4N+2}$ by $1.394\times$ at $N=1$, by $2.065\times$ at the Euclidean-optimal over-relaxation step $\alpha = 3/(2L)$ (where over-relaxation strictly degrades worst-case error), and by $2.015\times$ at $N=6$.
+(6)~\emph{Nonconvex Exact 1D Rate and 2D/Matrix Dimension Jump}: constant-step nonconvex SignGD has exact zero-gap 1D minimax rate $\sqrt{2L\Delta/(2N+1)}$, whereas in dimension $d \ge 2$ (and on $2\times 2$ matrices under $\|\cdot\|_{\mathrm{op}}$) for $N=1$ an elementary quadratic achieves $\sqrt{L\Delta}$ for every step size $\eta > 0$---jumping by $\sqrt{3/2}$ to match the textbook descent-lemma upper bound with zero gap.
+
+All algebraic cores, global smoothness proofs, universal martingale soundness theorems, and exact rational multi-step $C^{1,1}$ separation certificates are formally machine-checked in pure-kernel Lean~4.37.0 (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_\allowbreak{}decide}, 110/110 audited public theorems comprising 77 domain theorems and 33 rational-arithmetic foundation lemmas), independently cross-checked by zero-float Python and strict ISO~C99 arbitrary-precision rational verifiers passing a 16-case dual tamper suite.
+\end{abstract}
+
+\tableofcontents
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================================
+
+Worst-case complexity analysis of first-order optimization methods underwent a paradigm shift with the introduction of the Performance Estimation Problem (PEP) framework by Drori and Teboulle~\cite{DroriTeboulle2014} and its exact convex interpolation foundation by Taylor, Hendrickx, and Glineur~\cite{TaylorHendrickxGlineur2017,TaylorHendrickxGlineur2017b}. In a Hilbert space $(H,\|\cdot\|_2)$, a finite dataset $\{(x_i, g_i, f_i)\}_{i=1}^N \subset H \times H \times \R$ is interpolable by an $L$-smooth convex function $f \in \mathcal{F}_{0,L}(H,\|\cdot\|_2)$ if and only if the $N(N-1)$ pairwise co-coercivity inequalities
+\begin{equation}
+\label{eq:eucl-coco}
+f_i - f_j - \ip{g_j}{x_i - x_j} \;\ge\; \frac{1}{2L}\norm{g_i - g_j}_2^2 \qquad \forall\, i,j \in \{1,\dots,N\}
+\end{equation}
+hold~\cite[Theorem~4]{TaylorHendrickxGlineur2017}. Because~\eqref{eq:eucl-coco} is linear in the function values $f_i$ and Gram-matrix entries $\ip{x_i}{x_j}, \ip{x_i}{g_j}, \ip{g_i}{g_j}$, finite-horizon worst-case algorithm analysis in Hilbert spaces reduces without loss of tightness to a finite-dimensional semidefinite program (SDP). This exact reduction yielded sharp rates such as Drori and Teboulle's $\frac{LR^2}{4N+2}$ for gradient descent with constant step $\alpha = 1/L$ (and $\frac{LR^2}{8}$ for one over-relaxed step $\alpha = 3/(2L)$), the exact characterization of optimal first-order methods~\cite{KimFessler2016,DroriTaylor2020}, and exact two-point interpolation conditions for $L$-smooth nonconvex functions~\cite{TaylorHendrickxGlineur2017b}.
+
+In contemporary optimization and deep learning, however, leading first-order algorithms are natively \emph{non-Euclidean}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{SignGD / $\ell_\infty$-steepest descent} (and its momentum variants such as Lion and Adam-family geometry) measures smoothness in $(\R^d,\|\cdot\|_\infty)$ with dual norm $\|\cdot\|_1$~\cite{BernsteinEtAl2018,Kovalev2025}.
+  \item \textbf{Gauss--Southwell steepest coordinate descent} measures smoothness in $(\R^d,\|\cdot\|_1)$ with dual norm $\|\cdot\|_\infty$~\cite{NutiniEtAl2015}.
+  \item \textbf{Spectral-norm matrix descent (Muon)} operates on matrix spaces $(\R^{m\times n},\|\cdot\|_{\op})$ with dual nuclear norm $\|\cdot\|_{\nuc}$ and polar-factor update $X_{k+1} = X_k - \eta\,\mathrm{msign}(\nabla f(X_k))$~\cite{JordanEtAl2024,Kovalev2025,TaoYuZouZhang2026}.
+\end{itemize}
+In all three geometries, the squared norm $\frac{1}{2}\|\cdot\|^2$ is \emph{non-differentiable} (its subdifferential is multi-valued at ties and singular-value degeneracies) and lacks a Hilbertian inner-product structure. Consequently, neither Hilbert-space PEP~\cite{TaylorHendrickxGlineur2017} nor smooth Bregman/relative-smoothness PEP~\cite{DragomirTaylorAspremontBolte2021}---which requires a differentiable Legendre kernel $h$---applies directly.
+
+A natural question therefore arises:
+\begin{quote}
+\emph{Does pairwise Banach co-coercivity, obtained by replacing $\|\cdot\|_2$ with the dual norm $\|\cdot\|_*$ in~\eqref{eq:eucl-coco}, characterize finite-point $\mathcal{F}_{0,L}(E,\|\cdot\|)$-interpolability? If not, what \emph{does} characterize exact Banach smooth interpolation, and how radically do finite-horizon worst-case rates of non-Euclidean steepest descent depart from Euclidean PEP?}
+\end{quote}
+
+\subsection{Summary of Main Contributions}
+
+This paper provides a complete mathematical answer through six tightly coupled theorems. Table~\ref{tab:eucl-vs-banach} summarizes the structural contrast between Euclidean and Banach-norm performance estimation uncovered by our analysis.
+
+\begin{table}[t]
+\centering
+\caption{Structural dichotomy between Euclidean ($\ell_2$) and Banach-norm ($\ell_\infty$, $\ell_1$, $\|\cdot\|_{\op}$) smooth interpolation and performance estimation.}
+\label{tab:eucl-vs-banach}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+\textbf{Property} & \textbf{Euclidean / Hilbert $(H,\|\cdot\|_2)$} & \textbf{Non-Hilbert Banach $(E,\|\cdot\|)$} \\
+\midrule
+Pairwise co-coercivity exactness & Exact for ALL $N \ge 1$ \cite{TaylorHendrickxGlineur2017} & Exact for $N=2$; \textbf{fails at $N=3$} iff $E$ is non-Hilbert (Thm.~\ref{thm:rigidity}) \\
+\addlinespace[3pt]
+Exact convex interpolation condition & Finite pairwise set ($N(N-1)$ inequalities, depth~$0$) & Infinite dyadic martingale hierarchy $\mathcal{C}_0 \supsetneq \mathcal{C}_1 \supsetneq \cdots \supsetneq \mathcal{C}_\infty$ (Thms.~\ref{thm:martingale-char}, \ref{thm:strict-infinitude}) \\
+\addlinespace[3pt]
+Depth-$0$ vs.\ exact gap across dim $d$ & $1\times$ (zero gap) & $\Theta(\log d)$ in $\ell_\infty,\|\cdot\|_{\op}$; \textbf{exact $\Theta(d)$} in $\ell_1$ (Thm.~\ref{thm:strict-infinitude}) \\
+\addlinespace[3pt]
+Nonconvex 2-point inequality & $\frac{L}{4}\|d\|_2^2 - \frac{1}{4L}\|v\|_2^2$ (exact) & Naive norm substitution is \textbf{both unsound and loose}; exact $\Phi_{E,L}$ collapses iff Hilbert (Thm.~\ref{thm:nonconvex-phi}) \\
+\addlinespace[3pt]
+Convex SD ($\alpha=1/L$) vs.\ $\frac{LR^2}{4N+2}$ & Exact $\frac{LR^2}{4N+2}$; Fej\'er monotone ($\|x_k-x^*\|_2 \le R$) & \textbf{Exceeds} $\frac{LR^2}{4N+2}$ by $1.394\times$ ($N=1$) to $>2.015\times$ ($N=6$); $\|x_6\|_\infty = 2.106R$ (Thm.~\ref{thm:convex-sd}) \\
+\addlinespace[3pt]
+Convex over-relaxation ($\alpha = 3/(2L)$, $N=1$) & Strictly improves $1/6 \to 1/8$ ($-25\%$) & \textbf{Strictly degrades} worst-case error ($0.2323 \to 0.2582$, $2.066\times$ Eucl; Thm.~\ref{thm:convex-sd}) \\
+\addlinespace[3pt]
+Nonconvex SignGD / Muon ($N=1$, $L=\Delta=1$) & Dimension-independent 1D reduction & Exact 1D rate $\sqrt{2/3} \approx 0.8165$ vs.\ \textbf{2D/Matrix jump to $1.0$} $\forall\,\eta>0$ (Thm.~\ref{thm:nonconvex-jump}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Theorem~\ref{thm:rigidity} (Hilbertian Rigidity Dichotomy, $N=2$ vs.\ $N=3$).}
+  Pairwise Banach co-coercivity is necessary and sufficient for $\mathcal{F}_{0,L}(E,\|\cdot\|)$-interpolability of $N=2$ points in \emph{every} normed space $(E,\|\cdot\|)$ (proved constructively via an explicit rank-$1$ piecewise-quadratic $C^{1,1}$ witness). For $N=3$ points, pairwise Banach co-coercivity is sufficient \emph{if and only if} $(E,\|\cdot\|)$ is a Hilbert space. Explicit exact rational $3$-point counterexamples in $(\R^2,\ell_\infty)$ (isometric to diagonal $2\times 2$ matrices under $\|\cdot\|_{\op}$) and $(\R^2,\ell_1)$ satisfy all $6$ pairwise inequalities while violating midpoint strong convexity by exactly $1/2$.
+
+  \item \textbf{Theorem~\ref{thm:martingale-char} (Exact Banach Smooth Convex Interpolation via Dyadic Martingales).}
+  Via Fenchel duality, a dataset $\{(x_i,g_i,f_i)\}_{i=1}^N$ is $\mathcal{F}_{0,L}(E,\|\cdot\|)$-interpolable if and only if its dual envelope $h_\infty$, obtained as the monotone limit of iterated strong-convexity midpoint contractions $\mathcal{T}^k(h_0)$, satisfies $h_\infty(g) \ge \psi(g) := \max_i (f_i^* + \ip{x_i}{g - g_i} + \frac{1}{2L}\|g - g_i\|_*^2)$ on $\conv\{g_i\}$. Equivalently, interpolability holds if and only if for every depth $k \ge 0$ and every finite-depth $E^*$-valued martingale $(M_0,\dots,M_k)$ supported on $\{g_1,\dots,g_N\}$ with $\E[M_k]=g$,
+  \begin{equation}
+  \label{eq:intro-martingale}
+  \psi(M_0) \;\le\; \E\!\left[f^*(M_k)\right] - \frac{1}{2L}\sum_{t=0}^{k-1} \E\!\left[\dnorm{M_{t+1} - M_t}^2\right].
+  \end{equation}
+  When~\eqref{eq:intro-martingale} holds for all $k \ge 0$, the Fenchel conjugate $f := (\overline{h_\infty})^*$ is a genuine globally $L$-smooth convex interpolant in $\mathcal{F}_{0,L}(E,\|\cdot\|)$. The hierarchy collapses at depth $0$ if and only if $E$ is a Hilbert space.
+
+  \item \textbf{Theorem~\ref{thm:strict-infinitude} (Strict Infinitude of the Hierarchy and Depth-2 Refutation at $N=3, d=2$).}
+  The nested hierarchy $\mathcal{C}_0 \supseteq \mathcal{C}_1 \supseteq \mathcal{C}_2 \supseteq \cdots \supseteq \mathcal{C}_\infty$ is \emph{strict at every level} $m \ge 0$. Using an elementary one-line sum-of-squares identity, we construct explicit datasets surviving all depth-$\le m$ martingale inequalities while failing at depth $m+1$ by exactly $1/2$. Across dimension $d$, this produces $\Theta(\log d)$ separation in $(\R^d,\ell_\infty)$ and $(\R^{d\times d},\|\cdot\|_{\op})$ (matching Ball--Carlen--Lieb $\ell_p$/Schatten-$p$ strong convexity up to constants) and an \emph{exact zero-gap $\Theta(d)$ separation} in $(\R^d,\ell_1)$ attained by $f(x)=\frac{1}{2}\|x\|_2^2$. Moreover, Depth-$2$ strictly refines Depth-$1$ even on $N=3$ points in $\R^2$: the Depth-$0$ candidate for $N=1$ SignGD steepest descent at $f(x_1)=1/4$ satisfies all $6$ pairwise inequalities and every Depth-$1$ edge inequality for all $\lambda \in [0,1]$, yet is refuted at Depth-$2$ by explicit rational binary martingale trees with exact violations $1/512$ and $1/384$.
+
+  \item \textbf{Theorem~\ref{thm:nonconvex-phi} (Two-Sided Failure in Nonconvex Interpolation and the Banach Midpoint Conjugate $\Phi_{E,L}$).}
+  For $L$-smooth nonconvex functions $\mathcal{F}_{-L,L}(E,\|\cdot\|)$, naively substituting $\|\cdot\|$ and $\|\cdot\|_*$ into Taylor--Hendrickx--Glineur's two-point inequality
+  $f(y)-f(x)-\frac{1}{2}\ip{g_x+g_y}{y-x} \le \frac{L}{4}\|y-x\|^2 - \frac{1}{4L}\|g_y-g_x\|_*^2$
+  fails in \emph{both directions}: it is \emph{unsound} (refuted by the explicit globally $1$-smooth function $f_A(x,y) = \psi_{\mathrm{roof}}(x+y) + \frac{1}{4}(x^2-y^2)$ with $\mathrm{LHS}=1/4 > 0 = \mathrm{RHS}$) and \emph{loose} (missing a universal factor-of-$2$ \emph{Banach Schwarz obstruction} $|\alpha| \le 1/2$ for $g(0,0)=(0,0), g(1,0)=(0,\alpha)$, attained sharply by $f_B(x,y)=\frac{1}{2}xy$). We introduce the exact \emph{Banach Midpoint Conjugate}
+  \begin{equation}
+  \label{eq:intro-phi}
+  \Phi_{E,L}(d,v) \;:=\; \inf_{w \in E}\left\{-\ip{v}{w} + \frac{L}{2}\norm{\tfrac{d}{2}+w}^2 + \frac{L}{2}\norm{\tfrac{d}{2}-w}^2\right\},
+  \end{equation}
+  prove its universal validity on $\mathcal{F}_{-L,L}(E,\|\cdot\|)$ and Fenchel dual representation, show it resolves both Witness~A and Witness~B tightly, and prove that $\Phi_{E,L}(d,v) = \frac{L}{4}\|d\|^2 - \frac{1}{4L}\|v\|_*^2$ identically if and only if $E$ is a Hilbert space.
+
+  \item \textbf{Theorem~\ref{thm:convex-sd} (Breakdown of Drori--Teboulle $\frac{1}{4N+2}$ and Over-Relaxation in Convex Steepest Descent).}
+  In non-Euclidean convex steepest descent ($\ell_\infty$-SD / SignGD-SD, $\ell_1$-SD / Gauss--Southwell CD, and spectral Muon-SD), the loss of Fej\'er monotonicity allows the iterate norm $\|x_k - x^*\|_\infty$ to grow well past $R$ (reaching $2.106R$ at $N=6$). Using an explicit constructive family of arbitrary-dimension weighted-quadratic dual-max $C^{1,1}$ witnesses $f = (\max_{0\le r\le N}\phi_r)^* \in \mathcal{F}_{0,1}(\R^{N+1},\ell_\infty)$ (lifted isometrically to $(\R^{(N+1)\times(N+1)},\|\cdot\|_{\op})$ and, for $N=1$, to $(\R^2,\ell_1)$ via a $45^\circ$ isometry), we certify exact rational lower bounds strictly exceeding Drori--Teboulle's $\frac{1}{4N+2}$ across $N=1,\dots,6$: $46467/200000 = 0.232335$ ($1.394\times$ at $N=1, \alpha=1$), rising monotonically past \textbf{$2.015\times$} at $N=6$. Remarkably, at the Euclidean-optimal over-relaxation step $\alpha = 3/2$ ($N=1$), our explicit witness achieves $0.258204$ ($2.066\times$ Euclidean $1/8$), proving that over-relaxation \emph{strictly degrades} worst-case performance in $\ell_\infty$/$\ell_1$/spectral geometry.
+
+  \item \textbf{Theorem~\ref{thm:nonconvex-jump} (Exact 1D Nonconvex SignGD Minimax Rate and 2D/Matrix Dimension Jump).}
+  Unlike Euclidean nonconvex gradient descent (whose worst-case behavior reduces to low-dimensional quadratic/1D constructions), constant-step nonconvex SignGD exhibits a strict \emph{dimension jump} already at $N=1$. In 1D, we prove the exact zero-gap minimax rate $m^*_{1\mathrm{D}}(N) = \sqrt{\frac{2L\Delta}{2N+1}}$ at $\eta^*_{1\mathrm{D}}(N) = \sqrt{\frac{8\Delta}{L(2N+1)}}$ (attained with zero gap for every $\eta > 0$ by the oscillator $\frac{L}{2}x^2$ and a globally monotone nondecreasing periodic V-sawtooth $f_{\mathrm{saw}} \in \mathcal{F}_{-L,L}(\R)$ with $f'_{\mathrm{saw}} \ge 0$ everywhere). In dimension $d \ge 2$ (and on $2\times 2$ matrices under $\|\cdot\|_{\op}$ for Muon), for $N=1$ the elementary quadratic $f(x,y) = \frac{L}{4}(x^2+y^2)$ (respectively $f(X) = \frac{L}{4}\|X\|_F^2$) achieves $\min(\|g_0\|_*,\|g_1\|_*) \ge \sqrt{L\Delta}$ for \emph{every} $\eta > 0$---proved both directly and via strictly-positive-gradient perturbations $x_0 = (2-\delta,\delta)$ eliminating any tie-breaking or polar-factor ambiguity---jumping by exactly $\sqrt{3/2} \approx 1.2247\times$ over 1D and matching the textbook descent-lemma upper bound with zero gap.
+\end{enumerate}
+
+\subsection{Relation to Prior Work}
+
+\textbf{Euclidean and Bregman PEP.}
+Taylor, Hendrickx, and Glineur~\cite{TaylorHendrickxGlineur2017,TaylorHendrickxGlineur2017b} established exact finite-point interpolation for $\mathcal{F}_{\mu,L}(H,\|\cdot\|_2)$ and $\mathcal{F}_{-L,L}(H,\|\cdot\|_2)$ in Hilbert spaces. Dragomir, Taylor, d'Aspremont, and Bolte~\cite{DragomirTaylorAspremontBolte2021} extended PEP to $L$-relative smoothness with respect to a differentiable Legendre reference kernel $h$, recovering exact pairwise Bregman interpolation when $h$ is smooth and convex; their framework does not apply to non-differentiable squared norms such as $\frac{1}{2}\|\cdot\|_\infty^2$, $\frac{1}{2}\|\cdot\|_1^2$, or $\frac{1}{2}\|\cdot\|_{\op}^2$. Rubbens, Hendrickx, and Taylor~\cite{RubbensHendrickxTaylor2025} recently proposed a general algorithmic constraint-strengthening framework for PEP when exact interpolation conditions are unknown, and He, Mo, and Wang~\cite{HeMoWang2026} introduced a relaxed non-Euclidean PEP yielding an upper bound $1.91LD^2/N$ for projection-free Frank--Wolfe. Our Theorems~\ref{thm:rigidity}--\ref{thm:nonconvex-phi} explain \emph{why} no finite set of pairwise conditions can be exact in any non-Hilbert Banach space, identify the exact martingale interpolation hierarchy $\mathcal{C}_k$ and nonconvex conjugate $\Phi_{E,L}$, and exhibit explicit $C^{1,1}$ witnesses proving strict separation from Euclidean rates.
+
+\textbf{$C^{1,1}$ Extension Theory and Banach Geometry.}
+Azagra, Le Gruyer, and Mudarra~\cite{AzagraLeGruyerMudarra2018} and Daniilidis, Haddou, Le Gruyer, and Ley~\cite{DaniilidisEtAl2018} derived explicit optimal $C^{1,1}$ extensions on Hilbert spaces and qualitative $C^{1,\omega}$ extensions on superreflexive Banach spaces via equivalent smooth renormings (which distort the norm and lose the exact smoothness constant $L$). Our Theorem~\ref{thm:martingale-char} gives an \emph{isometric} (constant-preserving) exact characterization for arbitrary normed spaces $(E,\|\cdot\|)$, directly mirroring Pisier's celebrated martingale characterization of uniformly smooth/convex Banach spaces~\cite{Pisier1975} and the optimal $2$-uniform convexity constants of Ball, Carlen, and Lieb~\cite{BallCarlenLieb1994}.
+
+\textbf{Complexity of SignGD and Muon.}
+Recent asymptotic lower-bound analyses for SignGD and Muon~\cite{Kovalev2025,TaoYuZouZhang2026} study dimension-dependent oracle complexity or stochastic/nonconvex asymptotics as $N\to\infty$. Our Theorems~\ref{thm:convex-sd} and~\ref{thm:nonconvex-jump} instead address exact \emph{finite-horizon} deterministic performance ($N=1,\dots,6$ convex; exact $N$-step 1D vs.\ 2D/Matrix nonconvex) with explicit machine-checked $C^{1,1}$ functions.
+
+\subsection{Scope of Pure Proofs vs.\ Formal Machine Verification}
+
+We deliberately structure this paper as a self-contained pure-mathematics contribution whose proofs are readable without a computer, reinforced by a pure-kernel Lean~4.37.0 formalization (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_\allowbreak{}decide}, zero custom axioms) and independent zero-float Python and strict ISO~C99 verifiers. To maintain complete transparency regarding formalization scope:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Formalized in Lean~4.37.0 (110 public theorems: 77 domain theorems [70.0\%] and 33 exact rational-arithmetic foundation lemmas in \texttt{RatArith} [30.0\%]):} all constructive $2$-point interpolation proofs, all $3$-point impossibility theorems (including the abstract Jordan--von Neumann obstruction and $2\times 2$ spectral lift), universal arbitrary-depth martingale soundness (Theorem~\ref{thm:martingale-char}, necessity direction), the exact SOS induction step and depth-$(m+1)$ violation $1/2$ for all $m \in \N$, universal Depth-$1$ survival and Depth-$2$ refutation of Candidate~A, universal soundness of $\Phi_{E,L}$, global $1$-smoothness of Witness~A and Witness~B (including non-vacuous habitation of quadratic smoothness bounds), universal Banach Schwarz obstruction $|\alpha|\le 1/2$, universal Depth-$0$ upper bound, the $45^\circ$ isometry between $(\R^2,\ell_\infty)$ and $(\R^2,\ell_1)$, arbitrary-dimension unnormalized $\ell_1$ Cauchy--Schwarz, universal $1$-strong convexity of weighted-quadratic dual-max potentials $\phi = \max_r \phi_r$, a universal soundness bridge certifying all $7$ multi-step $C^{1,1}$ witnesses ($N=1\dots 6$), the exact 1D nonconvex balance-point bound, and the universal global $1$-smoothness and step-size-invariant 2D/$2\times 2$ matrix dimension jump (including zero-tie-breaking perturbations).
+  \item \textbf{Proved analytically in prose (outside pure-kernel $\Q$-Lean):} standard real-analysis steps invoking completeness of $\R$ (Fenchel--Moreau biconjugation $f = \phi^*$ on infinite-dimensional Banach spaces, the Jordan--von Neumann theorem~\cite{JordanVonNeumann1935}, Ball--Carlen--Lieb $\ell_p$/Schatten-$p$ renorming upper bounds~\cite{BallCarlenLieb1994}, and completeness/compactness in the sufficiency direction of Theorem~\ref{thm:martingale-char}).
+  \item \textbf{Honest qualification on multi-step rates:} our multi-step convex witnesses for $N=1,\dots,6$ in Theorem~\ref{thm:convex-sd} are exact certified $C^{1,1}$ \emph{lower bounds} proving strict separation from Euclidean rates; computing the exact global supremum of the infinite-depth Banach PEP for general $N \ge 1$ remains open (Section~\ref{sec:open}).
+\end{itemize}
+
+% ============================================================================
+\section{Preliminaries and Isometric Matrix Embeddings}
+\label{sec:prelim}
+% ============================================================================
+
+Let $(E,\|\cdot\|)$ be a real normed space with continuous dual $(E^*,\|\cdot\|_*)$, where $\|g\|_* := \sup_{\|x\|\le 1} \ip{g}{x}$ and $\ip{\cdot}{\cdot} : E^* \times E \to \R$ denotes the canonical duality pairing.
+
+\begin{definition}[Banach $L$-Smooth Functions]
+Fix $L > 0$.
+\begin{enumerate}[leftmargin=1.5em]
+  \item A Fr\'echet differentiable function $f : E \to \R$ belongs to the \emph{nonconvex $L$-smooth class} $\Fnc(E,\|\cdot\|)$ if
+  \begin{equation}
+  \label{eq:grad-lip}
+  \dnorm{\nabla f(x) - \nabla f(y)} \;\le\; L\norm{x - y} \qquad \forall\, x, y \in E.
+  \end{equation}
+  \item The \emph{convex $L$-smooth class} $\Fconv(E,\|\cdot\|)$ consists of all convex functions $f \in \Fnc(E,\|\cdot\|)$.
+\end{enumerate}
+\end{definition}
+
+By the fundamental theorem of calculus along line segments $t \mapsto x + t(z-x)$, every $f \in \Fnc(E,\|\cdot\|)$ satisfies the two-sided quadratic descent/ascent bounds
+\begin{equation}
+\label{eq:quad-bounds}
+\left| f(z) - f(x) - \ip{\nabla f(x)}{z - x} \right| \;\le\; \frac{L}{2}\norm{z - x}^2 \qquad \forall\, x, z \in E.
+\end{equation}
+
+\begin{proposition}[Banach Fenchel Duality / Baillon--Haddad Equivalence]
+\label{prop:fenchel}
+Let $(E,\|\cdot\|)$ be a real Banach space and $L > 0$.
+\begin{enumerate}[leftmargin=1.5em]
+  \item If $f \in \Fconv(E,\|\cdot\|)$, then its Fenchel conjugate $f^*(g) := \sup_{x \in E}\{\ip{g}{x} - f(x)\}$ is $(1/L)$-strongly convex on $(E^*,\|\cdot\|_*)$: for all $u,v \in \operatorname{dom}(f^*)$ and $\lambda \in [0,1]$,
+  \begin{equation}
+  \label{eq:sc-def}
+  f^*((1-\lambda)u + \lambda v) \;\le\; (1-\lambda)f^*(u) + \lambda f^*(v) - \frac{\lambda(1-\lambda)}{2L}\dnorm{u - v}^2.
+  \end{equation}
+  \item Conversely, if $\phi : E^* \to (-\infty,+\infty]$ is proper, $(1/L)$-strongly convex with respect to $\|\cdot\|_*$ (satisfying~\eqref{eq:sc-def}), then its pre-conjugate $f(x) := \sup_{g \in E^*}\{\ip{g}{x} - \phi(g)\}$ is finite everywhere, convex, and belongs to $\Fconv(E,\|\cdot\|)$ (in finite dimensions or whenever $E$ is reflexive, or more generally whenever $\phi$ is $w^*$-lower semicontinuous so $f$ is Fr\'echet differentiable with~\eqref{eq:grad-lip}). Moreover, if $x_i \in \partial \phi(g_i)$ (meaning $\phi(g) \ge \phi(g_i) + \ip{x_i}{g - g_i}$ for all $g \in E^*$), then $f(x_i) = \ip{g_i}{x_i} - \phi(g_i)$ and $\nabla f(x_i) = g_i$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+This is a standard consequence of infimal convolution and Fenchel duality; see e.g.\ \cite[Theorem~3.5.10]{Zalinescu2002} and~\cite[Theorem~1]{KakadeShalevShwartzTewari2012}. For part~(2), strong convexity~\eqref{eq:sc-def} implies that for every $x,y \in E$ and every subgradient $g_x \in \partial f(x), g_y \in \partial f(y)$, we have $x \in \partial\phi(g_x)$ and $y \in \partial\phi(g_y)$, whence
+\[
+\phi(g_y) \ge \phi(g_x) + \ip{x}{g_y - g_x} + \frac{1}{2L}\dnorm{g_y - g_x}^2, \qquad
+\phi(g_x) \ge \phi(g_y) + \ip{y}{g_x - g_y} + \frac{1}{2L}\dnorm{g_x - g_y}^2.
+\]
+Adding the two inequalities yields $\frac{1}{L}\dnorm{g_x - g_y}^2 \le \ip{g_x - g_y}{x - y} \le \dnorm{g_x - g_y}\norm{x - y}$, so $\dnorm{g_x - g_y} \le L\norm{x - y}$. In particular $\partial f(x)$ is a singleton everywhere and $\nabla f$ is $L$-Lipschitz. The interpolation identities follow directly from the Fenchel--Young equality $f(x_i) + \phi(g_i) = \ip{g_i}{x_i}$ whenever $x_i \in \partial\phi(g_i)$.
+\end{proof}
+
+\begin{lemma}[Isometric Embeddings: Diagonal Spectral Matrices and $45^\circ$ $\ell_1$/$\ell_\infty$ Duality]
+\label{lem:isometries}
+\leavevmode
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Diagonal spectral-norm embedding.} The map $\mathcal{D} : \R^d \to \R^{d\times d}$, $\mathcal{D}(u) := \diag(u_1,\dots,u_d)$, is an exact linear isometry from $(\R^d,\|\cdot\|_\infty)$ into $(\R^{d\times d},\|\cdot\|_{\op})$ and simultaneously from $(\R^d,\|\cdot\|_1)$ into $(\R^{d\times d},\|\cdot\|_{\nuc})$, preserving the Frobenius inner product $\ip{\mathcal{D}(g)}{\mathcal{D}(x)}_F = \ip{g}{x}$. Moreover, the orthogonal projection $\Pi_{\mathrm{diag}}(X) := \diag(X_{11},\dots,X_{dd})$ is non-expansive in both $\|\cdot\|_{\op}$ and $\|\cdot\|_{\nuc}$. Hence any $f \in \Fconv(\R^d,\|\cdot\|_\infty)$ (resp.\ $\Fnc(\R^d,\|\cdot\|_\infty)$) extends via $\tilde{f}(X) := f(\diag(X))$ to $\tilde{f} \in \Fconv(\R^{d\times d},\|\cdot\|_{\op})$ (resp.\ $\Fnc(\R^{d\times d},\|\cdot\|_{\op})$) with the exact same smoothness constant $L$, and preserves exact $\ell_\infty$-steepest descent trajectories as spectral-norm (Muon) trajectories.
+  \item \textbf{Two-dimensional $45^\circ$ $\ell_\infty \cong \ell_1$ isometry.} Define $T : \R^2 \to \R^2$ by $T(x,y) := \big(\frac{x+y}{2}, \frac{x-y}{2}\big)$ with adjoint $T^*(a,b) = (a+b, a-b)$. Then for all $u,g \in \R^2$,
+  \[
+  \|T(u)\|_1 = \|u\|_\infty, \qquad \|T^*(g)\|_\infty = \|g\|_1, \qquad \ip{T^*(g)}{T(u)} = \ip{g}{u}.
+  \]
+  Hence every $2$-dimensional interpolation and steepest-descent result in $(\R^2,\|\cdot\|_\infty)$ transfers identically to $(\R^2,\|\cdot\|_1)$ (Gauss--Southwell coordinate descent).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1): singular values of $\diag(u_1,\dots,u_d)$ are $|u_1|,\dots,|u_d|$, so $\|\mathcal{D}(u)\|_{\op} = \max_j |u_j| = \|u\|_\infty$ and $\|\mathcal{D}(u)\|_{\nuc} = \sum_j |u_j| = \|u\|_1$. Since $|X_{jj}| \le \|X\|_{\op}$ for each $j$ (by testing $e_j^T X e_j$), $\Pi_{\mathrm{diag}}$ has operator norm~$1$, so $\nabla \tilde{f}(X) = \mathcal{D}(\nabla f(\diag(X)))$ satisfies $\|\nabla\tilde{f}(X)-\nabla\tilde{f}(Y)\|_{\nuc} = \|\nabla f(\diag(X)) - \nabla f(\diag(Y))\|_1 \le L\|\diag(X-Y)\|_\infty \le L\|X-Y\|_{\op}$. Part~(2) follows from $|a+b| + |a-b| = 2\max(|a|,|b|)$ and $\max(|a+b|,|a-b|) = |a| + |b|$ (formalized in \texttt{ConvexSDSeparation.thm5\_\allowbreak{}l1\_\allowbreak{}linf\_\allowbreak{}2d\_\allowbreak{}isometry}).
+\end{proof}
+
+\begin{definition}[Pairwise Banach Co-coercivity]
+A dataset $\mathcal{S} = \{(x_i,g_i,f_i)\}_{i=1}^N \subset E \times E^* \times \R$ is \emph{pairwise Banach co-coercive} with constant $L > 0$ (written $\mathcal{S} \in \mathcal{C}_0(E,\|\cdot\|,L)$) if
+\begin{equation}
+\label{eq:banach-coco}
+f_i - f_j - \ip{g_j}{x_i - x_j} \;\ge\; \frac{1}{2L}\dnorm{g_i - g_j}^2 \qquad \forall\, i,j \in \{1,\dots,N\}.
+\end{equation}
+Setting $f_i^* := \ip{g_i}{x_i} - f_i$, condition~\eqref{eq:banach-coco} is equivalent to the dual pairwise inequality
+\begin{equation}
+\label{eq:dual-coco}
+f_j^* \;\ge\; f_i^* + \ip{x_i}{g_j - g_i} + \frac{1}{2L}\dnorm{g_j - g_i}^2 \qquad \forall\, i,j \in \{1,\dots,N\}.
+\end{equation}
+\end{definition}
+
+Necessity of~\eqref{eq:banach-coco} for every $f \in \Fconv(E,\|\cdot\|)$ is immediate from Proposition~\ref{prop:fenchel}(1): evaluating~\eqref{eq:sc-def} and dividing by $\lambda \to 0^+$ gives~\eqref{eq:dual-coco}.
+
+% ============================================================================
+\section{Hilbertian Rigidity of Pairwise Co-coercivity ($N=2$ vs.\ $N=3$)}
+\label{sec:thm1}
+% ============================================================================
+
+We now establish a sharp structural dichotomy separating $N=2$ from $N=3$ points.
+
+\begin{theorem}[Hilbertian Rigidity Dichotomy]
+\label{thm:rigidity}
+Let $(E,\|\cdot\|)$ be a real normed space and let $L > 0$.
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Universal $2$-point exactness ($N=2$).} A $2$-point dataset $\{(x_1,g_1,f_1),(x_2,g_2,f_2)\}$ is $\Fconv(E,\|\cdot\|)$-interpolable if and only if both pairwise Banach co-coercivity inequalities~\eqref{eq:banach-coco} hold.
+  \item \textbf{Exact $3$-point Hilbertian rigidity ($N=3$).} Every $3$-point dataset $\{(x_i,g_i,f_i)\}_{i=1}^3$ satisfying all $6$ pairwise Banach co-coercivity inequalities~\eqref{eq:banach-coco} is $\Fconv(E,\|\cdot\|)$-interpolable \textbf{if and only if} $(E,\|\cdot\|)$ is a Hilbert space.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Part~(1) ($N=2$).} Necessity is immediate from~\eqref{eq:banach-coco}. For sufficiency, translate $(x_1,g_1,f_1)$ to $(0,0,0)$ by replacing $f(z)$ with $f(z+x_1) - f_1 - \ip{g_1}{z}$, obtaining a reduced second point $(x,g,f)$ satisfying
+\begin{equation}
+\label{eq:2pt-reduced}
+f \;\ge\; \frac{1}{2L}\dnorm{g}^2 \qquad\text{and}\qquad \ip{g}{x} - f \;\ge\; \frac{1}{2L}\dnorm{g}^2.
+\end{equation}
+If $g = 0$, then~\eqref{eq:2pt-reduced} forces $f = 0$, and the constant function $f(z) \equiv 0$ interpolates both points. Assume therefore $g \ne 0$, and define $d := \ip{g}{x}$ and $\hat{L} := L / \dnorm{g}^2 > 0$. Inequalities~\eqref{eq:2pt-reduced} read
+\[
+f \;\ge\; \frac{1}{2\hat{L}}, \qquad d - f \;\ge\; \frac{1}{2\hat{L}},
+\]
+so $b := d - f - \frac{1}{2\hat{L}} \ge 0$ and $c := b + \frac{1}{\hat{L}} = d - f + \frac{1}{2\hat{L}} \le d$. Define the $1$-dimensional $C^{1,1}$ convex function $h : \R \to \R$ by
+\[
+h(t) \;:=\; \begin{cases}
+0, & t \le b,\\
+\frac{\hat{L}}{2}(t - b)^2, & b \le t \le c,\\
+\frac{1}{2\hat{L}} + (t - c), & t \ge c,
+\end{cases}
+\qquad
+h'(t) \;=\; \begin{cases}
+0, & t \le b,\\
+\hat{L}(t - b), & b \le t \le c,\\
+1, & t \ge c.
+\end{cases}
+\]
+Clearly $h'$ is monotonically nondecreasing and globally $\hat{L}$-Lipschitz on $\R$. Since $0 \le b$ and $c \le d$, we have $h(0) = 0$, $h'(0) = 0$, $h'(d) = 1$, and $h(d) = \frac{1}{2\hat{L}} + (d - b - \frac{1}{\hat{L}}) = d - b - \frac{1}{2\hat{L}} = f$. Now define the rank-$1$ function $F(z) := h(\ip{g}{z})$ on $E$. Then $F$ is convex, $F(0)=0$, $\nabla F(0)=0$, $F(x)=h(d)=f$, $\nabla F(x)=h'(d)g = g$, and for all $z_1, z_2 \in E$,
+\begin{align*}
+\dnorm{\nabla F(z_1) - \nabla F(z_2)}
+&= |h'(\ip{g}{z_1}) - h'(\ip{g}{z_2})|\dnorm{g}
+\le \hat{L}|\ip{g}{z_1-z_2}|\dnorm{g}\\
+&\le \hat{L}\dnorm{g}^2\norm{z_1 - z_2} = L\norm{z_1 - z_2}.
+\end{align*}
+Thus $F \in \Fconv(E,\|\cdot\|)$ interpolates both points (formalized in \texttt{TwoPointExact.\allowbreak thm1a\_\allowbreak{}two\_\allowbreak{}point\_\allowbreak{}complete\_\allowbreak{}interpolation}).
+
+\medskip
+\noindent\textbf{Part~(2) ($N=3$).} By scaling we take $L=1$. If $(E,\|\cdot\|)$ is a Hilbert space, Taylor--Hendrickx--Glineur~\cite[Theorem~4]{TaylorHendrickxGlineur2017} guarantees that pairwise co-coercivity is sufficient for every $N \ge 1$, hence in particular for $N=3$.
+
+Conversely, suppose $(E,\|\cdot\|)$ is \emph{not} a Hilbert space. Then $(E^*,\|\cdot\|_*)$ is also not a Hilbert space (since a normed space is Hilbert iff its dual is Hilbert). By the Jordan--von Neumann parallelogram characterization~\cite{JordanVonNeumann1935}, there exist $u_0, v_0 \in E^*$ such that $\|u_0 + v_0\|_*^2 + \|u_0 - v_0\|_*^2 \ne 2\|u_0\|_*^2 + 2\|v_0\|_*^2$. We claim there exist $u, v \in E^*$ exhibiting a strict \emph{upper} parallelogram violation:
+\begin{equation}
+\label{eq:upper-par-viol}
+\dnorm{u + v}^2 + \dnorm{u - v}^2 \;>\; 2\dnorm{u}^2 + 2\dnorm{v}^2.
+\end{equation}
+Indeed, if $\|u_0+v_0\|_*^2 + \|u_0-v_0\|_*^2 > 2\|u_0\|_*^2 + 2\|v_0\|_*^2$, set $(u,v)=(u_0,v_0)$. Otherwise $\|u_0+v_0\|_*^2 + \|u_0-v_0\|_*^2 < 2\|u_0\|_*^2 + 2\|v_0\|_*^2$; then setting $u := u_0 + v_0$ and $v := u_0 - v_0$ yields $u + v = 2u_0$ and $u - v = 2v_0$, so
+\[
+\dnorm{u+v}^2 + \dnorm{u-v}^2 \;=\; 4\dnorm{u_0}^2 + 4\dnorm{v_0}^2 \;>\; 2\dnorm{u_0+v_0}^2 + 2\dnorm{u_0-v_0}^2 \;=\; 2\dnorm{u}^2 + 2\dnorm{v}^2,
+\]
+establishing~\eqref{eq:upper-par-viol}. Note that $u \ne 0$, $v \ne 0$, and $u \ne \pm v$ (as equality holds when $u,v$ are linearly dependent).
+
+Now let $S := \operatorname{span}\{u, v\} \subset E^*$, which is $2$-dimensional. We construct a $3$-point dataset with dual points $g_0 := 0$, $g_1 := u$, $g_2 := v$ and dual values
+\[
+f_0^* := 0, \qquad f_1^* := \frac{1}{2}\dnorm{u}^2, \qquad f_2^* := \frac{1}{2}\dnorm{v}^2.
+\]
+Choose $x_0 := 0 \in E$, and choose $x_1, x_2 \in E$ via Hahn--Banach (or simply on the $2$-dimensional quotient $E/S^\perp \cong S^*$, since $\dim S = 2$): pick a dual basis $e_1, e_2 \in E$ satisfying $\ip{u}{e_1} = 1$, $\ip{v}{e_1} = 0$, $\ip{u}{e_2} = 0$, $\ip{v}{e_2} = 1$, and set
+\[
+x_1 := \alpha_1 e_1, \qquad x_2 := \alpha_2 e_2,
+\]
+where $\alpha_1 := \max\big(\dnorm{u}^2,\, \frac{1}{2}\dnorm{u}^2 - \frac{1}{2}\dnorm{v}^2 + \frac{1}{2}\dnorm{u-v}^2\big)$ and $\alpha_2 := \max\big(\dnorm{v}^2,\, \frac{1}{2}\dnorm{v}^2 - \frac{1}{2}\dnorm{u}^2 + \frac{1}{2}\dnorm{u-v}^2\big)$.
+Finally set $f_i := \ip{g_i}{x_i} - f_i^*$ for $i=0,1,2$. Let us verify all $6$ off-diagonal dual co-coercivity inequalities~\eqref{eq:dual-coco}:
+\begin{itemize}[leftmargin=1.5em]
+  \item $(0,1)$ and $(0,2)$: $f_0^* + \ip{0}{g_i} + \frac{1}{2}\|g_i\|_*^2 = \frac{1}{2}\|g_i\|_*^2 = f_i^*$ (equality).
+  \item $(1,0)$: $f_1^* + \ip{x_1}{-u} + \frac{1}{2}\|u\|_*^2 = \|u\|_*^2 - \alpha_1 \le 0 = f_0^*$. Symmetrically $(2,0)$ holds since $\alpha_2 \ge \|v\|_*^2$.
+  \item $(1,2)$: $f_1^* + \ip{x_1}{v - u} + \frac{1}{2}\|v-u\|_*^2 = \frac{1}{2}\|u\|_*^2 - \alpha_1 + \frac{1}{2}\|u-v\|_*^2 \le \frac{1}{2}\|v\|_*^2 = f_2^*$ by choice of $\alpha_1$. Symmetrically $(2,1)$ holds by choice of $\alpha_2$.
+\end{itemize}
+Thus $\{(x_i,g_i,f_i)\}_{i=0}^2 \in \mathcal{C}_0(E,\|\cdot\|,1)$. Suppose for contradiction that an interpolant $f \in \mathcal{F}_{0,1}(E,\|\cdot\|)$ exists, and let $\phi := f^*$. By Proposition~\ref{prop:fenchel}(1), $\phi$ is $1$-strongly convex w.r.t.\ $\|\cdot\|_*$, with $\phi(0)=0$, $0 \in \partial\phi(0)$ (whence $\phi(g) \ge \frac{1}{2}\|g\|_*^2$ for all $g \in E^*$), $\phi(u) = f_1^* = \frac{1}{2}\|u\|_*^2$, and $\phi(v) = f_2^* = \frac{1}{2}\|v\|_*^2$. Evaluating midpoint $1$-strong convexity~\eqref{eq:sc-def} at $m := \frac{u+v}{2}$ gives
+\begin{align*}
+\frac{1}{8}\dnorm{u+v}^2
+&= \frac{1}{2}\dnorm{m}^2 \;\le\; \phi(m)
+\;\le\; \frac{1}{2}\big(\phi(u)+\phi(v)\big) - \frac{1}{8}\dnorm{u-v}^2\\
+&= \frac{1}{4}\dnorm{u}^2 + \frac{1}{4}\dnorm{v}^2 - \frac{1}{8}\dnorm{u-v}^2.
+\end{align*}
+Multiplying by $8$ yields $\dnorm{u+v}^2 + \dnorm{u-v}^2 \le 2\dnorm{u}^2 + 2\dnorm{v}^2$, contradicting~\eqref{eq:upper-par-viol}!
+\end{proof}
+
+\begin{example}[Explicit Rational $3$-Point Counterexamples in $\ell_\infty$, $\ell_1$, and $2\times 2$ Spectral Norm]
+\label{ex:3pt-witnesses}
+The proof of Theorem~\ref{thm:rigidity} instantiates cleanly over $\Q$ (and is formally verified in \texttt{BanachPEP.HilbertRigidity}):
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{$(\R^2,\|\cdot\|_\infty)$ and $\diag(\R^{2\times 2},\|\cdot\|_{\op})$:} Take $(x_0,g_0,f_0)=((0,0),(0,0),0)$, $(x_1,g_1,f_1)=((2,0),(1,0),\frac{3}{2})$, $(x_2,g_2,f_2)=((0,2),(0,1),\frac{3}{2})$ (so $f_0^*=0, f_1^*=f_2^*=\frac{1}{2}$). All $6$ pairwise $\ell_1$-dual co-coercivity inequalities hold, yet at $m=(\frac{1}{2},\frac{1}{2})$ the midpoint strong-convexity upper bound is $\frac{1}{2}(\frac{1}{2}+\frac{1}{2}) - \frac{1}{8}\|(1,-1)\|_1^2 = 0 < \frac{1}{2} = \frac{1}{2}\|m\|_1^2$ (exact violation $\frac{1}{2}$). By Lemma~\ref{lem:isometries}(1), embedding $u \mapsto \diag(u_1,u_2)$ gives the identical $3$-point counterexample in $(\R^{2\times 2},\|\cdot\|_{\op})$.
+  \item \textbf{$(\R^2,\|\cdot\|_1)$:} Take $(x_0,g_0,f_0)=((0,0),(0,0),0)$, $(x_1,g_1,f_1)=((1,1),(1,1),\frac{3}{2})$, $(x_2,g_2,f_2)=((1,-1),(1,-1),\frac{3}{2})$ (so $f_0^*=0, f_1^*=f_2^*=\frac{1}{2}$). All $6$ pairwise $\ell_\infty$-dual co-coercivity inequalities hold, yet at $m=(1,0)$ the midpoint upper bound is $\frac{1}{2} - \frac{1}{8}\|(0,2)\|_\infty^2 = 0 < \frac{1}{2} = \frac{1}{2}\|m\|_\infty^2$ (exact violation $\frac{1}{2}$).
+\end{enumerate}
+\end{example}
+
+% ============================================================================
+\section{Exact Banach Smooth Convex Interpolation via Dyadic Martingales}
+\label{sec:thm2}
+% ============================================================================
+
+Theorem~\ref{thm:rigidity} shows that pairwise inequalities fail immediately at $N=3$ in every non-Hilbert space. What replaces them? In this section we characterize exact $\Fconv(E,\|\cdot\|)$-interpolability completely via an iterated strong-convexity hull and its probabilistic representation as finite-depth $E^*$-valued dyadic martingales.
+
+Fix a real Banach space $(E,\|\cdot\|)$, a smoothness constant $L > 0$, and a finite dataset $\mathcal{S} = \{(x_i, g_i, f_i)\}_{i=1}^N \subset E \times E^* \times \R$ with dual values $f_i^* := \ip{g_i}{x_i} - f_i$. Define the \emph{pairwise lower envelope} $\psi : E^* \to \R$ and the \emph{initial upper envelope} $h_0 : E^* \to (-\infty,+\infty]$ by
+\begin{align}
+\label{eq:psi-h0}
+\psi(g) &\;:=\; \max_{1 \le i \le N}\left\{f_i^* + \ip{x_i}{g - g_i} + \frac{1}{2L}\dnorm{g - g_i}^2\right\},\\
+\nonumber
+h_0(g) &\;:=\; \begin{cases}
+\min\{f_i^* : g_i = g\}, & g \in \{g_1,\dots,g_N\},\\
++\infty, & \text{otherwise}.
+\end{cases}
+\end{align}
+Notice that $\mathcal{S} \in \mathcal{C}_0$ holds if and only if $\psi(g_j) \le f_j^*$ for all $j$, i.e.\ $\psi \le h_0$ pointwise on $E^*$.
+
+\begin{definition}[Strong-Convexity Contraction Operator and Martingale Hierarchy]
+\label{def:hierarchy}
+For any function $h : E^* \to (-\infty,+\infty]$, define its one-step $(1/L)$-strong-convexity contraction $\mathcal{T}(h) : E^* \to [-\infty,+\infty]$ by
+\begin{equation}
+\label{eq:T-op}
+(\mathcal{T}h)(g) \;:=\; \inf_{\substack{u,v \in E^*,\, \lambda \in [0,1]\\ (1-\lambda)u + \lambda v = g}} \left\{(1-\lambda)h(u) + \lambda h(v) - \frac{\lambda(1-\lambda)}{2L}\dnorm{u - v}^2\right\}.
+\end{equation}
+Define the monotonically nonincreasing sequence $h_{k+1} := \mathcal{T}(h_k)$ for $k \ge 0$ and its pointwise limit $h_\infty(g) := \inf_{k \ge 0} h_k(g) = \lim_{k \to \infty} h_k(g)$. For each depth $k \in \N \cup \{\infty\}$, define the level-$k$ feasible class
+\[
+\mathcal{C}_k(E,\|\cdot\|,L) \;:=\; \left\{\mathcal{S} : h_k(g) \ge \psi(g) \quad \forall\, g \in E^*\right\}.
+\]
+\end{definition}
+
+Note that $\mathcal{T}$ maps $h_0$ to a function finite on all segments between $\{g_i\}$, $h_k$ is finite on $\conv\{g_1,\dots,g_N\}$ for sufficiently large $k$, and $h_0 \ge h_1 \ge h_2 \ge \cdots \ge h_\infty$, giving the nested hierarchy
+\[
+\mathcal{C}_0 \;\supseteq\; \mathcal{C}_1 \;\supseteq\; \mathcal{C}_2 \;\supseteq\; \cdots \;\supseteq\; \mathcal{C}_\infty.
+\]
+
+\begin{lemma}[Probabilistic Representation as Binary Dyadic Martingales]
+\label{lem:martingale-rep}
+For every $k \ge 0$ and every $g \in E^*$,
+\begin{equation}
+\label{eq:hk-mart}
+h_k(g) \;=\; \inf_{(M_0,\dots,M_k)} \left\{\E\!\left[h_0(M_k)\right] - \frac{1}{2L}\sum_{t=0}^{k-1} \E\!\left[\dnorm{M_{t+1} - M_t}^2\right]\right\},
+\end{equation}
+where the infimum ranges over all depth-$k$ binary-splitting $E^*$-valued martingales $(M_0,\dots,M_k)$ with $M_0 = g$ almost surely and $M_k \in \{g_1,\dots,g_N\}$ almost surely.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $k$. For $k=0$, $M_0 = g$ deterministically and the sum is empty, giving $h_0(g)$. For the inductive step from $k$ to $k+1$, a binary split at time $0$ picks $u, v \in E^*$ and $\lambda \in [0,1]$ with $(1-\lambda)u + \lambda v = g$, setting $M_1 = u$ with probability $1-\lambda$ and $M_1 = v$ with probability $\lambda$. Notice that $M_1 - M_0 = \lambda(u-v)$ with probability $1-\lambda$ and $M_1 - M_0 = -(1-\lambda)(u-v)$ with probability $\lambda$, so the conditional expected squared norm jump at time $0$ is
+\[
+\E\!\left[\dnorm{M_1 - M_0}^2\right] \;=\; (1-\lambda)\lambda^2\dnorm{u-v}^2 + \lambda(1-\lambda)^2\dnorm{u-v}^2 \;=\; \lambda(1-\lambda)\dnorm{u-v}^2.
+\]
+Conditioning on $M_1 \in \{u,v\}$ and applying the inductive hypothesis to the two depth-$k$ sub-martingales rooted at $u$ and $v$ yields~\eqref{eq:T-op} identically (formalized in \texttt{MartingaleHierarchy.\allowbreak thm2\_\allowbreak{}martingale\_\allowbreak{}tree\_\allowbreak{}soundness}).
+\end{proof}
+
+\begin{theorem}[Exact Banach Smooth Convex Interpolation]
+\label{thm:martingale-char}
+Let $(E,\|\cdot\|)$ be a finite-dimensional real normed space (or reflexive Banach space), $L > 0$, and $\mathcal{S} = \{(x_i,g_i,f_i)\}_{i=1}^N \subset E \times E^* \times \R$. The following are equivalent:
+\begin{enumerate}[leftmargin=1.6em]
+  \item[(i)] $\mathcal{S}$ is interpolable by a function $f \in \Fconv(E,\|\cdot\|)$ (i.e.\ $f(x_i)=f_i$ and $\nabla f(x_i)=g_i$ for all $i=1,\dots,N$).
+  \item[(ii)] $\mathcal{S} \in \mathcal{C}_\infty(E,\|\cdot\|,L)$, i.e.\ $h_\infty(g) \ge \psi(g)$ for every $g \in \conv\{g_1,\dots,g_N\}$.
+  \item[(iii)] For every depth $k \ge 0$ and every depth-$k$ binary $E^*$-valued martingale $(M_0,\dots,M_k)$ supported on $\{g_1,\dots,g_N\}$ with $M_0 = g$,
+  \begin{equation}
+  \label{eq:thm2-ineq}
+  \max_{1\le i\le N}\left\{f_i^* + \ip{x_i}{g - g_i} + \frac{1}{2L}\dnorm{g - g_i}^2\right\}
+  \;\le\; \E\!\left[f^*(M_k)\right] - \frac{1}{2L}\sum_{t=0}^{k-1}\E\!\left[\dnorm{M_{t+1} - M_t}^2\right].
+  \end{equation}
+\end{enumerate}
+Moreover, when~(ii) holds, setting $\phi(g) := \operatorname{lsc}(h_\infty)(g)$ (the lower semicontinuous closure of $h_\infty$ on $E^*$) defines a proper $(1/L)$-strongly convex function with $\phi(g_i)=f_i^*$ and $x_i \in \partial\phi(g_i)$ for all $i$, and its Fenchel conjugate
+\[
+f(x) \;:=\; \sup_{g \in E^*}\left\{\ip{g}{x} - \phi(g)\right\}
+\]
+is an explicit interpolant in $\Fconv(E,\|\cdot\|)$. Finally, $\mathcal{C}_0(E,\|\cdot\|,L) = \mathcal{C}_\infty(E,\|\cdot\|,L)$ holds for all finite datasets if and only if $(E,\|\cdot\|)$ is a Hilbert space.
+\end{theorem}
+
+\begin{proof}
+\textbf{(ii) $\Leftrightarrow$ (iii)} is immediate from Lemma~\ref{lem:martingale-rep} and the definition of $\psi$.
+
+\textbf{(i) $\Rightarrow$ (ii).} Suppose $f \in \Fconv(E,\|\cdot\|)$ interpolates $\mathcal{S}$, and let $\phi := f^*$. By Proposition~\ref{prop:fenchel}(1), $\phi$ is $(1/L)$-strongly convex w.r.t.\ $\|\cdot\|_*$, satisfies $\phi(g_i) = f_i^*$ and $x_i \in \partial\phi(g_i)$, whence $\psi(g) \le \phi(g) \le h_0(g)$ for all $g \in E^*$. By induction on $k$, if $\phi \le h_k$ then for every $u,v \in E^*$ and $\lambda \in [0,1]$ with $(1-\lambda)u+\lambda v = g$,
+\[
+\phi(g) \;\le\; (1-\lambda)\phi(u) + \lambda\phi(v) - \frac{\lambda(1-\lambda)}{2L}\dnorm{u-v}^2
+\;\le\; (1-\lambda)h_k(u) + \lambda h_k(v) - \frac{\lambda(1-\lambda)}{2L}\dnorm{u-v}^2.
+\]
+Taking the infimum over $(u,v,\lambda)$ gives $\phi \le \mathcal{T}(h_k) = h_{k+1}$. Hence $\psi \le \phi \le h_k$ for every $k \ge 0$, so $\psi \le h_\infty$.
+
+\textbf{(ii) $\Rightarrow$ (i).} Suppose $\psi(g) \le h_\infty(g)$ for all $g \in E^*$ (note that outside $\conv\{g_1,\dots,g_N\}$, $h_\infty(g) = +\infty \ge \psi(g)$ automatically). First we verify that $h_\infty$ itself is $(1/L)$-strongly convex on $E^*$. Take any $u,v \in \operatorname{dom}(h_\infty)$ and $\lambda \in [0,1]$, and set $g := (1-\lambda)u + \lambda v$. For every $\varepsilon > 0$, by definition of $h_\infty = \inf_k h_k$ and monotonicity $h_0 \ge h_1 \ge \cdots$, there exists a common index $k \ge 0$ such that $h_k(u) \le h_\infty(u) + \varepsilon$ and $h_k(v) \le h_\infty(v) + \varepsilon$. Then
+\begin{align*}
+h_\infty(g) \;\le\; h_{k+1}(g) \;=\; (\mathcal{T}h_k)(g)
+&\le (1-\lambda)h_k(u) + \lambda h_k(v) - \frac{\lambda(1-\lambda)}{2L}\dnorm{u-v}^2\\
+&\le (1-\lambda)h_\infty(u) + \lambda h_\infty(v) - \frac{\lambda(1-\lambda)}{2L}\dnorm{u-v}^2 + \varepsilon.
+\end{align*}
+Sending $\varepsilon \to 0^+$ establishes $(1/L)$-strong convexity~\eqref{eq:sc-def} for $h_\infty$. Since $\psi$ is continuous on $E^*$ and satisfies $\psi \le h_\infty \le h_0$, taking the lower semicontinuous hull $\phi := \operatorname{lsc}(h_\infty)$ preserves both $\psi \le \phi \le h_0$ and $(1/L)$-strong convexity (if $u_n \to u$ and $v_n \to v$ achieve $\phi(u)$ and $\phi(v)$, then $(1-\lambda)u_n + \lambda v_n \to g$ and $\dnorm{u_n - v_n} \to \dnorm{u-v}$, so $\liminf \phi((1-\lambda)u_n+\lambda v_n) \ge \phi(g)$). In particular, for every $i \in \{1,\dots,N\}$:
+\begin{itemize}[leftmargin=1.5em]
+  \item $f_i^* \le \psi(g_i) \le \phi(g_i) \le h_0(g_i) \le f_i^*$, so $\phi(g_i) = f_i^*$ (note that if $g_i = g_j$, then $\psi(g_j) \le f_j^*$ and $\psi(g_i) \le f_i^*$ force $f_i^* = f_j^*$);
+  \item for every $g \in E^*$, $\phi(g) \ge \psi(g) \ge f_i^* + \ip{x_i}{g - g_i} + \frac{1}{2L}\dnorm{g - g_i}^2 \ge \phi(g_i) + \ip{x_i}{g - g_i}$, so $x_i \in \partial\phi(g_i)$.
+\end{itemize}
+Because $\phi \ge \psi$ is coercive with quadratic growth and finite at $g_1,\dots,g_N$, $\phi$ is proper, lower semicontinuous (and weakly/weak$^*$-lower semicontinuous since it is convex and norm-l.s.c., using reflexivity of $E$), and $(1/L)$-strongly convex w.r.t.\ $\|\cdot\|_*$. By Proposition~\ref{prop:fenchel}(2), $f := \phi^* \in \Fconv(E,\|\cdot\|)$ satisfies $f(x_i) = \ip{g_i}{x_i} - \phi(g_i) = f_i$ and $\nabla f(x_i) = g_i$ for all $i=1,\dots,N$.
+
+Finally, the collapse characterization $\mathcal{C}_0 = \mathcal{C}_\infty \iff E$ is Hilbert follows directly from Theorem~\ref{thm:rigidity}(2).
+\end{proof}
+
+\begin{remark}[Connection to Pisier's Martingale Cotype-$2$ Theory]
+Inequality~\eqref{eq:thm2-ineq} is the exact finite-point counterpart of Pisier's theorem~\cite{Pisier1975} characterizing $2$-uniformly smooth Banach spaces (equivalently $2$-uniformly convex duals) via martingale difference inequalities $\E[\dnorm{M_k}^2] - \dnorm{M_0}^2 \ge c \sum_{t=0}^{k-1}\E[\dnorm{M_{t+1}-M_t}^2]$. Whereas Pisier allows renorming (absorbing dimension-free distortion constants $c > 0$), exact PEP interpolation fixes the constant at $c = 1$ (isometric $1$-strong convexity), forcing the martingale hierarchy to remain non-trivial in \emph{every} non-Hilbert space---even in $2$-dimensional spaces like $(\R^2,\ell_\infty)$ and $(\R^2,\ell_1)$!
+\end{remark}
+
+% ============================================================================
+\section{Strict Infinitude of the Hierarchy and Depth-2 Refutation}
+\label{sec:thm3}
+% ============================================================================
+
+Does the hierarchy $\mathcal{C}_0 \supseteq \mathcal{C}_1 \supseteq \mathcal{C}_2 \supseteq \cdots$ stabilize at some finite depth $k_0$, say $k_0 = 1$ or $k_0 = 2$? The answer is emphatically \emph{no}: every level strictly sharpens the previous one, and the depth-$0$ relaxation degrades by a factor $\Theta(\log d)$ in $\ell_\infty$/spectral norm and by an exact factor $d$ in $\ell_1$.
+
+\begin{lemma}[Core Sum-of-Squares Identity]
+\label{lem:sos}
+For all $a, b, \lambda \in [0,1]$,
+\begin{equation}
+\label{eq:sos-id}
+(1-\lambda)a + \lambda b - \lambda(1-\lambda)(a+b)^2
+\;=\; (1-\lambda)a(1-a) + \lambda b(1-b) + \big((1-\lambda)a - \lambda b\big)^2 \;\ge\; 0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Direct polynomial expansion:
+$(1-\lambda)a - (1-\lambda)a^2 + \lambda b - \lambda b^2 + (1-\lambda)^2 a^2 - 2\lambda(1-\lambda)ab + \lambda^2 b^2
+= (1-\lambda)a + \lambda b - \lambda(1-\lambda)(a^2 + 2ab + b^2)$.
+Every term on the right-hand side of~\eqref{eq:sos-id} is nonnegative for $a,b,\lambda \in [0,1]$. (Formalized in \texttt{BanachPEP.MartingaleHierarchy.thm3\_\allowbreak{}sos\_\allowbreak{}identity}.)
+\end{proof}
+
+\begin{theorem}[Strict Infinitude of the Martingale Hierarchy]
+\label{thm:strict-infinitude}
+Let $L=1$. For every integer $m \ge 0$, the inclusion $\mathcal{C}_m \supsetneq \mathcal{C}_{m+1}$ is strict. Specifically:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Simplex family in $(\R^d,\|\cdot\|_\infty)$ and $(\R^{d\times d},\|\cdot\|_{\op})$ ($\Theta(\log d)$ separation).}
+  Let $d = 2^{m+1}$, $g_0 = 0$, $x_0 = 0$, $f_0^* = 0$, and for $i = 1,\dots,d$ set $g_i = e_i$, $f_i^* = c_m := \frac{m+1}{2}$, and $x_i = (3m+3)e_i$, $f_i = \ip{g_i}{x_i} - c_m = \frac{5m+5}{2}$. Then this dataset belongs to $\mathcal{C}_m(\R^d,\|\cdot\|_\infty,1)$ yet fails $\mathcal{C}_{m+1}(\R^d,\|\cdot\|_\infty,1)$ with exact violation $\frac{1}{2}$ at the barycenter $\bar{g} = \frac{1}{d}\mathbf{1}$. By Lemma~\ref{lem:isometries}(1), the identical dataset embeds isometrically into $(\R^{d\times d},\|\cdot\|_{\op})$. Moreover, true $\mathcal{F}_{0,1}(\R^d,\|\cdot\|_\infty)$-interpolability requires $c \in [\frac{\log_2 d + 1}{2},\, O(\log d)]$ (matching Ball--Carlen--Lieb $\ell_p$ strong convexity up to a universal constant).
+  \item \textbf{Hypercube-face family in $(\R^d,\|\cdot\|_1)$ (exact zero-gap $\Theta(d)$ separation).}
+  Let $d = m + 2$, $g_0 = 0$, $x_0 = 0$, $f_0^* = 0$, and for each sign vector $s \in \{\pm 1\}^{d-1}$ ($2^{m+1}$ points) set $g_s = (1, s_1, \dots, s_{d-1})$ and $f_s^* = c$. Then:
+  \begin{itemize}[leftmargin=1.2em]
+    \item setting $c = c_m := \frac{m+1}{2} = \frac{d-1}{2}$ and $x_s := (dm + c_m + 1)g_s$, $f_s := \ip{g_s}{x_s} - c_m$, the dataset lies in $\mathcal{C}_m(\R^d,\|\cdot\|_1,1)$ yet fails $\mathcal{C}_{m+1}(\R^d,\|\cdot\|_1,1)$ by exact violation $\frac{1}{2}$ at $\bar{g} = (1,0,\dots,0)$;
+    \item setting $x_s := g_s$ and $f_s := d - c$, the dataset lies in $\mathcal{C}_0(\R^d,\|\cdot\|_1,1)$ for every $c \in [\frac{1}{2}, d - \frac{1}{2}]$, yet is $\mathcal{F}_{0,1}(\R^d,\|\cdot\|_1)$-interpolable only if $c \ge \frac{d}{2}$---attained with \emph{zero gap} at $c = \frac{d}{2}$ by $f(x) = \frac{1}{2}\|x\|_2^2$, yielding exact separation ratio $c_{\mathrm{exact}} / c_{\mathrm{Depth\text{-}0}} = d$.
+  \end{itemize}
+  \item \textbf{Concrete algorithmic Depth-2 vs.\ Depth-1 separation at $N=3, d=2$.}
+  For $N=1$ exact $\ell_\infty$-steepest descent ($\alpha=1, L=1, R=1$), the candidate trajectory
+  \begin{align*}
+  (x^*, g^*, f^*) &= \big((0,0),(0,0),0\big), &
+  (x_0, g_0, f_0) &= \big((1,1),(\tfrac{1}{2},0),\tfrac{3}{8}\big),\\
+  (x_1, g_1, f_1) &= \big((\tfrac{1}{2},\tfrac{3}{2}),(\tfrac{1}{4},\tfrac{1}{4}),\tfrac{1}{4}\big)
+  \end{align*}
+  (with $f^*_*=0, f^*_0=\frac{1}{8}, f^*_1=\frac{1}{4}$) satisfies all $6$ pairwise co-coercivity inequalities and every Depth-$1$ edge inequality on all three edges for every $\lambda \in [0,1]$, yet is refuted at Depth-$2$ by the dyadic tree $u = g_0$, $v = \frac{1}{2}g^* + \frac{1}{2}g_1$, $g_{\mathrm{root}} = \frac{3}{4}u + \frac{1}{4}v = (\frac{13}{32},\frac{1}{32})$ with exact violation $\frac{1}{512}$ (and by $v = \frac{2}{3}g^* + \frac{1}{3}g_1$, $g_{\mathrm{root}} = (\frac{19}{48},\frac{1}{48})$ with exact violation $\frac{1}{384}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Parts~(1) and~(2) --- Depth-$m$ survival via Lemma~\ref{lem:sos}.}
+We verify $h_m(g) \ge \psi_i(g)$ for every $g \in \conv\{g_0,\dots\}$ and every support index $i$ (both the origin support $\psi_0$ and all vertex supports).
+
+\emph{Origin support $\psi_0(g) = \frac{1}{2}\dnorm{g}^2$.}
+In both families, define the linear functional $s(g) \in [0,1]$ on the convex hull by $s(g) := \sum_{j=1}^d g_j = \|g\|_1$ in~(1) and $s(g) := g_1$ in~(2). Then $s(g_0)=0$, $s(g_i)=1$ at every nonzero vertex, $\dnorm{g} \le s(g)$, and $\dnorm{u-v} \le \dnorm{u}+\dnorm{v} \le s(u)+s(v)$ for all $u,v \in \conv$. We prove by induction on $k \ge 0$ that
+\begin{equation}
+\label{eq:hk-lower}
+h_k(g) \;\ge\; \Big(c_m - \frac{k}{2}\Big) s(g) \qquad \forall\, g \in \conv.
+\end{equation}
+For $k=0$, $h_0(g_0)=0$ and $h_0(g_i)=c_m$ on nonzero vertices (and $+\infty$ elsewhere). Assuming~\eqref{eq:hk-lower} at depth $k$, take any $u,v \in \conv$ and $\lambda \in [0,1]$ with $g = (1-\lambda)u + \lambda v$. By linearity of $s$ and Lemma~\ref{lem:sos} with $a=s(u), b=s(v) \in [0,1]$,
+\begin{align*}
+(1-\lambda)h_k(u) + \lambda h_k(v) - \frac{\lambda(1-\lambda)}{2}\dnorm{u-v}^2
+&\ge \Big(c_m - \frac{k}{2}\Big)s(g) - \frac{\lambda(1-\lambda)}{2}\big(s(u)+s(v)\big)^2\\
+&\ge \Big(c_m - \frac{k+1}{2}\Big)s(g).
+\end{align*}
+(Formalized in \texttt{MartingaleHierarchy.\allowbreak thm3\_\allowbreak{}depth\_\allowbreak{}induction\_\allowbreak{}step}.) Taking the infimum over $(u,v,\lambda)$ completes the induction. At $k = m$ with $c_m = \frac{m+1}{2}$, we obtain $h_m(g) \ge \frac{1}{2}s(g) \ge \frac{1}{2}s(g)^2 \ge \frac{1}{2}\dnorm{g}^2 = \psi_0(g)$.
+
+\emph{Vertex supports in~(1).} Fix $i \in \{1,\dots,d\}$ and define the linear functional $a_i(g) := 1 - g_i \in [0,1]$ on $\conv\{0,e_1,\dots,e_d\}$. For any $u,v \in \conv$, since $\sum_{j\ne i} u_j \le 1 - u_i = a_i(u)$ and similarly for $v$, we have $\|u - e_i\|_1 \le 2 a_i(u)$ and
+\[
+\norm{u - v}_1 \;=\; |u_i - v_i| + \sum_{j\ne i}|u_j - v_j| \;\le\; a_i(u) + a_i(v) + \sum_{j\ne i}(u_j + v_j) \;\le\; 2\big(a_i(u) + a_i(v)\big).
+\]
+By induction on $k \ge 0$, we claim $h_k(g) \ge c_m - (2k + c_m)a_i(g)$ for all $g \in \conv$. Base case $k=0$: $h_0(e_i) = c_m$ ($a_i=0$), and $h_0(g_j) \ge 0 = c_m - c_m \cdot 1$ for $j \ne i$ ($a_i=1$). Inductive step: by Lemma~\ref{lem:sos},
+\begin{align*}
+&(1-\lambda)\big(c_m - (2k+c_m)a_i(u)\big) + \lambda\big(c_m - (2k+c_m)a_i(v)\big) - 2\lambda(1-\lambda)\big(a_i(u)+a_i(v)\big)^2\\
+&\qquad=\; c_m - (2k+c_m)a_i(g) - 2\lambda(1-\lambda)\big(a_i(u)+a_i(v)\big)^2 \;\ge\; c_m - \big(2(k+1)+c_m\big)a_i(g).
+\end{align*}
+At $k = m$, since $3m+3 \ge 2m + c_m + 2$ and $2 a_i(g)^2 \le 2 a_i(g)$ on $[0,1]$,
+\begin{align*}
+\psi_i(g) &= c_m - (3m+3)a_i(g) + \frac{1}{2}\norm{g - e_i}_1^2\\
+&\le c_m - (2m+c_m+2)a_i(g) + 2a_i(g)^2 \;\le\; c_m - (2m+c_m)a_i(g) \;\le\; h_m(g).
+\end{align*}
+Hence the simplex dataset lies in $\mathcal{C}_m(\R^d,\|\cdot\|_\infty,1)$.
+
+\emph{Vertex supports in~(2).} Fix $s \in \{\pm 1\}^{d-1}$ and define the linear functional $a_s(g) := \frac{1}{2d}\ip{g_s}{g_s - g} \in [0,1]$ on $\conv(\{0\}\cup\{g_{s'}\})$. Note $a_s(g_s)=0$, $a_s(0)=\frac{1}{2}$, and $a_s(g_{s'}) = \frac{d_H(s,s')}{d} \ge \frac{1}{d}$ for $s'\ne s$. Every coordinate of $g_s - u$ is nonnegative and bounded by $2$, so $\|u - g_s\|_\infty \le \min(2, 2d\,a_s(u))$, whence $\|u - v\|_\infty \le 2d(a_s(u)+a_s(v))$ and $\frac{1}{2}\|g - g_s\|_\infty^2 \le 2d\,a_s(g)$. Applying Lemma~\ref{lem:sos} inductively gives $h_k(g) \ge c_m - (2d^2 k + 2d c_m)a_s(g)$ (base case $k=0$: at $g_s$, $a_s=0$; at $0$, $a_s=\frac{1}{2}$ gives $c_m - d c_m \le 0$; at $g_{s'}$, $a_s \ge \frac{1}{d}$ gives $\le -c_m \le h_0(g_{s'})$). Setting $x_s := (dm + c_m + 1)g_s$ yields $\ip{x_s}{g - g_s} = -2d(dm + c_m + 1)a_s(g)$, so
+\[
+\psi_s(g) \;\le\; c_m - (2d^2 m + 2d c_m + 2d)a_s(g) + 2d\,a_s(g) \;=\; c_m - (2d^2 m + 2d c_m)a_s(g) \;\le\; h_m(g),
+\]
+proving membership in $\mathcal{C}_m(\R^d,\|\cdot\|_1,1)$. For the zero-gap $x_s = g_s$ variant: pair $(0,s)$ gives $\frac{1}{2} \le c$; pair $(s,0)$ gives $c - d + \frac{1}{2} \le 0$; pair $(s,s')$ gives $c - 2d_H(s,s') + 2 \le c$, so $\mathcal{C}_0$ holds for all $c \in [\frac{1}{2}, d-\frac{1}{2}]$.
+
+\medskip
+\noindent\textbf{Exact Depth-$(m+1)$ refutation (violation $1/2$).}
+Consider the complete balanced binary martingale of depth $m+1$ whose $2^{m+1}$ leaves are the vertices $\{e_1,\dots,e_{2^{m+1}}\}$ in~(1) (respectively $\{g_s : s \in \{\pm 1\}^{m+1}\}$ in~(2)). At every internal node of the balanced dyadic tree, the left and right sub-tree roots lie on disjoint coordinate supports in~(1) (respectively differ in coordinate $t+2$ with values $+1$ and $-1$ in~(2)), so every sibling pair has exact dual distance $\dnorm{u - v} = 2$! Because $\lambda = \frac{1}{2}$ at every node, each of the $m+1$ levels subtracts exactly $\frac{1}{8} \cdot 2^2 = \frac{1}{2}$ from the leaf average $c_m = \frac{m+1}{2}$, giving
+\[
+h_{m+1}(\bar{g}) \;\le\; c_m - (m+1)\cdot\frac{1}{2} \;=\; 0 \;<\; \frac{1}{2} \;=\; \frac{1}{2}\dnorm{\bar{g}}^2 \;\le\; \psi(\bar{g}),
+\]
+an exact violation of $\frac{1}{2}$ for every $m \ge 0$ (formalized in \texttt{MartingaleHierarchy.\allowbreak thm3\_\allowbreak{}depth\_\allowbreak{}m\_\allowbreak{}plus\_\allowbreak{}1\_\allowbreak{}exact\_\allowbreak{}violation}).
+
+In~(1), the upper bound $c_{\mathrm{exact}} = O(\log d)$ follows from Ball--Carlen--Lieb~\cite{BallCarlenLieb1994}: for $p \in (1,2]$, the function $\phi_p(g) := \frac{d^{2 - 2/p}}{2(p-1)}\|g\|_p^2$ is $1$-strongly convex w.r.t.\ $\|\cdot\|_1$ (since $\frac{1}{2(p-1)}\|\cdot\|_p^2$ is $1$-strongly convex w.r.t.\ $\|\cdot\|_p$ and $\|g\|_1 \le d^{1-1/p}\|g\|_p$), and at $p = 1 + \frac{1}{2\ln d}$ achieves $\phi_p(e_i) = O(\log d)$. In~(2), $\phi(g) := \frac{1}{2}\|g\|_2^2$ is $1$-strongly convex w.r.t.\ $\|\cdot\|_\infty$ (since $\|u\|_2^2 \ge \|u\|_\infty^2$) and satisfies $\phi(0)=0$, $\phi(g_s) = \frac{d}{2}$, $\nabla \phi(g_s) = g_s$, attaining the depth-$(d-1)$ martingale lower bound $c \ge \frac{d}{2}$ with \emph{zero gap}.
+
+\medskip
+\noindent\textbf{Part~(3) (Concrete Depth-$2$ vs.\ Depth-$1$ separation on Candidate~A).}
+All $6$ pairwise co-coercivity inequalities hold by direct rational arithmetic (\texttt{candA\_\allowbreak{}all\_\allowbreak{}pairwise\_\allowbreak{}cocoercive}). On the three edges, for EVERY $\lambda \in [0,1]$:
+\begin{itemize}[leftmargin=1.5em]
+  \item Edge $(g^*, g_0)$: $g_\lambda = (\frac{\lambda}{2},0)$ has $\frac{1}{2}\|g_\lambda\|_1^2 = \frac{\lambda^2}{8} = \lambda\frac{1}{8} - \frac{1}{2}\lambda(1-\lambda)\frac{1}{4}$;
+  \item Edge $(g^*, g_1)$: $g_\lambda = (\frac{\lambda}{4},\frac{\lambda}{4})$ has $\frac{1}{2}\|g_\lambda\|_1^2 = \frac{\lambda^2}{8} \le \frac{\lambda+\lambda^2}{8}$;
+  \item Edge $(g_0, g_1)$: $g_\lambda = (\frac{2-\lambda}{4},\frac{\lambda}{4})$ has $\frac{1}{2}\|g_\lambda\|_1^2 = \frac{1}{8} \le \frac{1+\lambda^2}{8}$
+\end{itemize}
+(proved universally in \texttt{candA\_\allowbreak{}depth1\_\allowbreak{}all\_\allowbreak{}edges\_\allowbreak{}survive\_\allowbreak{}origin}). Yet applying Theorem~\ref{thm:martingale-char} to the Depth-$2$ binary tree $v = \frac{1}{2}g^* + \frac{1}{2}g_1 = (\frac{1}{8},\frac{1}{8})$ (with $h_1(v) \le \frac{1}{2}(0+\frac{1}{4}) - \frac{1}{8}(\frac{1}{2})^2 = \frac{3}{32}$) and $g_{\mathrm{root}} = \frac{3}{4}g_0 + \frac{1}{4}v = (\frac{13}{32},\frac{1}{32})$ (with $\|g_0 - v\|_1 = \frac{3}{8} + \frac{1}{8} = \frac{1}{2}$) yields
+\[
+h_2(g_{\mathrm{root}}) \;\le\; \frac{3}{4}\cdot\frac{1}{8} + \frac{1}{4}\cdot\frac{3}{32} - \frac{1}{2}\cdot\frac{3}{16}\cdot\frac{1}{4} \;=\; \frac{3}{32} \;=\; \frac{48}{512} \;<\; \frac{49}{512} \;=\; \frac{1}{2}\left(\frac{14}{32}\right)^2 \;=\; \frac{1}{2}\norm{g_{\mathrm{root}}}_1^2,
+\]
+an exact violation of $\frac{1}{512}$. Replacing $\lambda_v = \frac{1}{2}$ by $\lambda_v = \frac{1}{3}$ yields $g_{\mathrm{root}} = (\frac{19}{48},\frac{1}{48})$, $h_2 \le \frac{97}{1152} < \frac{100}{1152} = \frac{25}{288}$, exact violation $\frac{1}{384}$ (\texttt{thm3\_\allowbreak{}candA\_\allowbreak{}depth2\_\allowbreak{}\allowbreak impossible\_\allowbreak{}dyadic}, \texttt{thm3\_\allowbreak{}candA\_\allowbreak{}depth2\_\allowbreak{}\allowbreak impossible\_\allowbreak{}stronger}).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_rigidity_and_hierarchy.pdf}
+\caption{\textbf{Theorem~\ref{thm:strict-infinitude} (Martingale Hierarchy Separation).} (a)~Separation ratio $c_{\mathrm{exact}}/c_{\mathrm{Depth\text{-}0}}$ across dimension $d$: exact linear growth $=d$ (zero gap) for $(\R^d,\ell_1)$ versus logarithmic growth $\Theta(\log d)$ for $(\R^d,\ell_\infty)$ and $(\R^{d\times d},\|\cdot\|_{\op})$. (b)~Depth-$2$ violation landscape on $N=1$ SignGD-SD Candidate~A ($N=3, d=2$), marking the certified dyadic ($+1/512$) and stronger ($+1/384$) refutation trees.}
+\label{fig:hierarchy}
+\end{figure}
+
+% ============================================================================
+\section{Nonconvex Banach Interpolation and the Midpoint Conjugate $\Phi_{E,L}$}
+\label{sec:thm4}
+% ============================================================================
+
+For $L$-smooth nonconvex functions on a Hilbert space $(H,\|\cdot\|_2)$, Taylor, Hendrickx, and Glineur~\cite[Theorem~7]{TaylorHendrickxGlineur2017b} proved that a $2$-point dataset $\{(x,g_x,f_x),(y,g_y,f_y)\}$ is $\mathcal{F}_{-L,L}(H,\|\cdot\|_2)$-interpolable if and only if
+\begin{equation}
+\label{eq:eucl-nonconvex}
+\left|f_y - f_x - \frac{1}{2}\ip{g_x + g_y}{y - x}\right| \;\le\; \frac{L}{4}\norm{y - x}_2^2 - \frac{1}{4L}\norm{g_y - g_x}_2^2.
+\end{equation}
+Notice that the right-hand side of~\eqref{eq:eucl-nonconvex} automatically encodes Lipschitz continuity $\|g_y - g_x\|_2 \le L\|y - x\|_2$ via nonnegativity. One might naturally hope that replacing $\|\cdot\|_2$ by $\|\cdot\|$ and $\|\cdot\|_*$ in~\eqref{eq:eucl-nonconvex} yields a valid necessary condition in Banach spaces. Remarkably, that naive substitution fails in \emph{both} directions: it is neither sound nor tight.
+
+\begin{definition}[Banach Midpoint Conjugate]
+\label{def:phi-el}
+For a normed space $(E,\|\cdot\|)$, $L > 0$, $d \in E$, and $v \in E^*$, define
+\begin{equation}
+\label{eq:phi-def}
+\Phi_{E,L}(d,v) \;:=\; \inf_{w \in E}\left\{-\ip{v}{w} + \frac{L}{2}\norm{\frac{d}{2} + w}^2 + \frac{L}{2}\norm{\frac{d}{2} - w}^2\right\}.
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Banach Nonconvex Interpolation and Two-Sided Failure of the Euclidean Formula]
+\label{thm:nonconvex-phi}
+Let $(E,\|\cdot\|)$ be a real Banach space and $L > 0$.
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Universal validity and Fenchel duality of $\Phi_{E,L}$.} Every $f \in \Fnc(E,\|\cdot\|)$ satisfies, for all $x,y \in E$ with $d := y-x$ and $v := \nabla f(y) - \nabla f(x)$,
+  \begin{equation}
+  \label{eq:phi-bound}
+  \left|f(y) - f(x) - \frac{1}{2}\ip{\nabla f(x) + \nabla f(y)}{d}\right| \;\le\; \Phi_{E,L}(d,v).
+  \end{equation}
+  Moreover, $\Phi_{E,L}(d,v)$ admits the exact concave dual representation
+  \begin{equation}
+  \label{eq:phi-dual}
+  \Phi_{E,L}(d,v) \;=\; \sup_{q \in E^*}\left\{\ip{q}{d} - \frac{1}{2L}\dnorm{q + \frac{v}{2}}^2 - \frac{1}{2L}\dnorm{q - \frac{v}{2}}^2\right\}.
+  \end{equation}
+  \item \textbf{Hilbertian collapse.} The identity $\Phi_{E,L}(d,v) = \frac{L}{4}\|d\|^2 - \frac{1}{4L}\|v\|_*^2$ holds for all $(d,v) \in E \times E^*$ \textbf{if and only if} $(E,\|\cdot\|)$ is a Hilbert space.
+  \item \textbf{Unsoundness of naive Euclidean substitution (Witness~A).} In $(\R^2,\|\cdot\|_\infty)$ (and $\diag(\R^{2\times 2},\|\cdot\|_{\op})$) with $L=1$, define the piecewise-quadratic roof $\psi_{\mathrm{roof}} : \R \to \R$ by
+  \[
+  \psi_{\mathrm{roof}}(t) \;:=\; \begin{cases}
+  0, & t \le 0,\\
+  \frac{1}{8}t^2, & 0 \le t \le 1,\\
+  \frac{1}{4} - \frac{1}{8}(2-t)^2, & 1 \le t \le 2,\\
+  \frac{1}{4}, & t \ge 2,
+  \end{cases}
+  \qquad f_A(x,y) \;:=\; \psi_{\mathrm{roof}}(x+y) + \frac{1}{4}(x^2 - y^2).
+  \]
+  Then $f_A \in \mathcal{F}_{-1,1}(\R^2,\|\cdot\|_\infty)$ globally, yet at $p_1=(0,0)$ and $p_2=(1,1)$ we have $f_A(p_1)=0$, $f_A(p_2)=\frac{1}{4}$, $\nabla f_A(p_1)=(0,0)$, $\nabla f_A(p_2)=(\frac{1}{2},-\frac{1}{2})$, so
+  \[
+  f_A(p_2) - f_A(p_1) - \frac{1}{2}\ip{g_1+g_2}{p_2-p_1} \;=\; \frac{1}{4} \;>\; 0 \;=\; \frac{1}{4}\norm{p_2-p_1}_\infty^2 - \frac{1}{4}\norm{g_2-g_1}_1^2,
+  \]
+  strictly refuting the naive Euclidean inequality while matching $\Phi_{\ell_\infty,1}((1,1),(\frac{1}{2},-\frac{1}{2})) = \frac{1}{4}$ with zero gap.
+  \item \textbf{Looseness and Banach Schwarz Obstruction (Witness~B).} For EVERY $f \in \mathcal{F}_{-1,1}(\R^2,\|\cdot\|_\infty)$ with $\nabla f(0,0)=(0,0)$ and $\nabla f(1,0)=(0,\alpha)$, inequality~\eqref{eq:phi-bound} forces
+  \begin{equation}
+  \label{eq:schwarz-obs}
+  |\alpha| \;\le\; \frac{1}{2},
+  \end{equation}
+  a factor of $2$ tighter than the naive Lipschitz/Euclidean bound $|\alpha| \le 1$ (since $\Phi_{\ell_\infty,1}((1,0),(0,1)) = -\frac{1}{4} < 0$, certified by $w^* = (0,\frac{1}{2})$). Conversely, $f_B(x,y) := \frac{1}{2}xy \in \mathcal{F}_{-1,1}(\R^2,\|\cdot\|_\infty)$ attains $|\alpha| = \frac{1}{2}$ sharply.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Part~(1).} Take any $w \in E$ and set $z := \frac{x+y}{2} + w$, so $z - x = \frac{d}{2} + w$ and $z - y = w - \frac{d}{2}$. Applying the upper quadratic bound~\eqref{eq:quad-bounds} from $x$ to $z$ and the lower quadratic bound from $y$ to $z$ gives
+\[
+f(y) + \ip{g_y}{w - \tfrac{d}{2}} - \frac{L}{2}\norm{w - \tfrac{d}{2}}^2 \;\le\; f(z) \;\le\; f(x) + \ip{g_x}{\tfrac{d}{2} + w} + \frac{L}{2}\norm{\tfrac{d}{2} + w}^2.
+\]
+Rearranging yields $f(y) - f(x) - \frac{1}{2}\ip{g_x + g_y}{d} \le -\ip{g_y - g_x}{w} + \frac{L}{2}\|\frac{d}{2}+w\|^2 + \frac{L}{2}\|\frac{d}{2}-w\|^2$ (formalized in \texttt{NonconvexPhi.\allowbreak thm4\_\allowbreak{}banach\_\allowbreak{}midpoint\_\allowbreak{}conjugate\_\allowbreak{}sound}). Taking the infimum over $w \in E$ proves the upper bound; swapping $(x,y)$ replaces $(d,v)$ with $(-d,-v)$ and leaves $\Phi_{E,L}$ invariant, establishing~\eqref{eq:phi-bound}.
+
+For Fenchel duality~\eqref{eq:phi-dual}, write $h_1(w) := \frac{L}{2}\|\frac{d}{2}+w\|^2$ and $h_2(w) := \frac{L}{2}\|\frac{d}{2}-w\|^2$. Both are continuous convex functions on $E$, so by Fenchel--Rockafellar duality (infimal convolution of conjugates),
+\[
+\Phi_{E,L}(d,v) = -(h_1 + h_2)^*(v) = -\inf_{r_1 + r_2 = v}\big(h_1^*(r_1) + h_2^*(r_2)\big).
+\]
+Computing directly, $h_1^*(r_1) = -\ip{r_1}{\frac{d}{2}} + \frac{1}{2L}\|r_1\|_*^2$ and $h_2^*(r_2) = \ip{r_2}{\frac{d}{2}} + \frac{1}{2L}\|r_2\|_*^2$. Parameterizing $r_1 = \frac{v}{2} - q$ and $r_2 = \frac{v}{2} + q$ gives $h_1^*(r_1) + h_2^*(r_2) = -\ip{q}{d} + \frac{1}{2L}\|q+\frac{v}{2}\|_*^2 + \frac{1}{2L}\|q-\frac{v}{2}\|_*^2$, which yields~\eqref{eq:phi-dual}.
+
+\textbf{Part~(2).} If $E$ is Hilbert, the parallelogram identity gives $\frac{L}{2}\|\frac{d}{2}+w\|_2^2 + \frac{L}{2}\|\frac{d}{2}-w\|_2^2 = \frac{L}{4}\|d\|_2^2 + L\|w\|_2^2$, whose infimum over $w$ at $w = \frac{v}{2L}$ is $\frac{L}{4}\|d\|_2^2 - \frac{1}{4L}\|v\|_2^2$. Conversely, suppose $\Phi_{E,L}(d,v) = \frac{L}{4}\|d\|^2 - \frac{1}{4L}\|v\|_*^2$ for all $(d,v) \in E \times E^*$. Take arbitrary $a,b \in E^*$ and set $q := \frac{a+b}{2}$, $v := a - b$ (so $q + \frac{v}{2} = a$ and $q - \frac{v}{2} = b$). For any $\varepsilon > 0$, choose $d \in E$ with $\norm{d} = \frac{2}{L}\dnorm{q}$ and $\ip{q}{d} \ge (1-\varepsilon)\dnorm{q}\norm{d} = \frac{2(1-\varepsilon)}{L}\dnorm{q}^2$. Substituting into~\eqref{eq:phi-dual} yields
+\[
+\frac{1}{L}\dnorm{q}^2 - \frac{1}{4L}\dnorm{v}^2 \;=\; \frac{L}{4}\norm{d}^2 - \frac{1}{4L}\dnorm{v}^2 \;=\; \Phi_{E,L}(d,v) \;\ge\; \frac{2(1-\varepsilon)}{L}\dnorm{q}^2 - \frac{1}{2L}\big(\dnorm{a}^2 + \dnorm{b}^2\big).
+\]
+Sending $\varepsilon \to 0^+$ and multiplying by $4L$ gives $\dnorm{a+b}^2 + \dnorm{a-b}^2 \le 2\dnorm{a}^2 + 2\dnorm{b}^2$ for all $a,b \in E^*$. By the sign-reversal argument of Theorem~\ref{thm:rigidity}(2), this forces the parallelogram equality on $E^*$, hence $(E,\|\cdot\|)$ is a Hilbert space.
+
+\textbf{Part~(3) (Witness~A).} The derivative $\psi'_{\mathrm{roof}}(t)$ is $0$ on $(-\infty,0]$, $\frac{t}{4}$ on $[0,1]$, $\frac{2-t}{4}$ on $[1,2]$, and $0$ on $[2,\infty)$, hence globally $\frac{1}{4}$-Lipschitz. For any $p,q \in \R^2$, let $\delta_x := p_x - q_x$, $\delta_y := p_y - q_y$, $M := \max(|\delta_x|,|\delta_y|) = \|p-q\|_\infty$, and $\Delta_\psi := \psi'_{\mathrm{roof}}(p_x+p_y) - \psi'_{\mathrm{roof}}(q_x+q_y)$, so $|\Delta_\psi| \le \frac{1}{4}|\delta_x + \delta_y|$. Writing $\nabla f_A(p) - \nabla f_A(q) = (\Delta_\psi + \frac{\delta_x}{2},\, \Delta_\psi - \frac{\delta_y}{2})$, notice that its $\ell_1$ norm is the maximum of the four signed sums:
+\begin{align*}
+\left|\Big(\Delta_\psi + \frac{\delta_x}{2}\Big) + \Big(\Delta_\psi - \frac{\delta_y}{2}\Big)\right| &= \left|2\Delta_\psi + \frac{\delta_x - \delta_y}{2}\right| \le \frac{1}{2}|\delta_x + \delta_y| + \frac{1}{2}|\delta_x - \delta_y| = \max(|\delta_x|,|\delta_y|) = M,\\
+\left|\Big(\Delta_\psi + \frac{\delta_x}{2}\Big) - \Big(\Delta_\psi - \frac{\delta_y}{2}\Big)\right| &= \frac{1}{2}|\delta_x + \delta_y| \le M.
+\end{align*}
+Thus $\|\nabla f_A(p) - \nabla f_A(q)\|_1 \le \|p - q\|_\infty$ for ALL $p,q \in \R^2$ (formalized in \texttt{thm4\_\allowbreak{}witnessA\_\allowbreak{}globally\_\allowbreak{}1\_\allowbreak{}smooth}). Evaluating at $p_1=(0,0)$ and $p_2=(1,1)$ gives $\mathrm{LHS} = \frac{1}{4} > 0 = \mathrm{RHS}$. Meanwhile, $w=(0,0)$ in~\eqref{eq:phi-def} gives $\Phi \le \frac{1}{4}$, and $q^*=(\frac{1}{4},\frac{1}{4})$ in~\eqref{eq:phi-dual} gives $\Phi \ge \frac{1}{2} - \frac{1}{2}\cdot(\frac{1}{2})^2 - \frac{1}{2}\cdot(\frac{1}{2})^2 = \frac{1}{4}$.
+
+\textbf{Part~(4) (Witness~B).} Applying~\eqref{eq:phi-bound} forward with $x=(0,0), y=(1,0), w=(0,\frac{1}{2})$ and backward with $w=(0,-\frac{1}{2})$ gives
+\[
+f(1,0) - f(0,0) \le -\frac{\alpha}{2} + \frac{1}{4}, \qquad f(0,0) - f(1,0) \le -\frac{\alpha}{2} + \frac{1}{4}.
+\]
+Summing gives $0 \le -\alpha + \frac{1}{2}$, i.e.\ $\alpha \le \frac{1}{2}$; negating $w$ gives $-\alpha \le \frac{1}{2}$, proving $|\alpha| \le \frac{1}{2}$ universally (\texttt{thm4\_\allowbreak{}banach\_\allowbreak{}schwarz\_\allowbreak{}obstruction}). Conversely, $f_B(x,y) = \frac{1}{2}xy$ has $\nabla f_B(x,y) = (\frac{y}{2},\frac{x}{2})$, which satisfies $\|\nabla f_B(p)-\nabla f_B(q)\|_1 = \frac{1}{2}|p_y-q_y| + \frac{1}{2}|p_x-q_x| \le \|p-q\|_\infty$ globally and attains $\nabla f_B(0,0)=(0,0)$, $\nabla f_B(1,0)=(0,\frac{1}{2})$ (\texttt{thm4\_\allowbreak{}witnessB\_\allowbreak{}satisfies\_\allowbreak{}quad\_\allowbreak{}bounds}).
+\end{proof}
+
+\begin{remark}[Geometric Meaning of the Banach Schwarz Obstruction]
+Why does $\nabla f(1,0) = (0,\alpha)$ force $|\alpha| \le \frac{1}{2}$ in $\ell_\infty$ even though $1$-Lipschitz continuity of the gradient allows $|\alpha| \le 1$? Because $\nabla f$ is a \emph{conservative} vector field (a gradient, satisfying Schwarz's symmetry $\partial_x\partial_y f = \partial_y\partial_x f$): a symmetric $2\times 2$ Hessian $H = \bigl(\begin{smallmatrix} a & c \\ c & b \end{smallmatrix}\bigr)$ has operator norm $\|H\|_{\ell_\infty \to \ell_1} = \max(|a+b+2c|, |a+b-2c|, |a-b|) \le 1$, which forces $|c| \le \frac{1}{2}$ (attained at $a=b=0, c=\pm\frac{1}{2}$, i.e.\ $f_B(x,y)=\pm\frac{1}{2}xy$)! Non-conservative $1$-Lipschitz maps $G(x,y) = (0, x)$ CAN achieve $\alpha = 1$, so~\eqref{eq:schwarz-obs} is a genuine integrability obstruction missed by naive norm substitution.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_nonconvex_phi_failure.pdf}
+\caption{\textbf{Theorem~\ref{thm:nonconvex-phi} (Two-Sided Failure of Naive Euclidean Nonconvex Bound).} (a)~Unsoundness: along $d=(1,1), v=(t,-t)$, the exact Banach Midpoint Conjugate $\Phi_{\ell_\infty,1}$ strictly exceeds the naive Euclidean formula, attained at $t=\frac{1}{2}$ by globally $1$-smooth Witness~A ($1/4 > 0$). (b)~Looseness / Banach Schwarz Obstruction: along $d=(1,0), v=(0,\alpha)$, $\Phi_{\ell_\infty,1}$ becomes strictly negative for $|\alpha| > \frac{1}{2}$ (attained sharply by Witness~B $f_B=\frac{1}{2}xy$), whereas the naive Euclidean formula remains nonnegative up to $|\alpha|=1$.}
+\label{fig:nonconvex-phi}
+\end{figure}
+
+% ============================================================================
+\section{Breakdown of Drori--Teboulle $\frac{1}{4N+2}$ and Over-Relaxation in Convex Steepest Descent}
+\label{sec:thm5}
+% ============================================================================
+
+We now apply our Banach interpolation framework to exact convex steepest descent in non-Euclidean norms:
+\begin{equation}
+\label{eq:banach-sd}
+x_{k+1} \;=\; x_k - \frac{\alpha}{L}\dnorm{\nabla f(x_k)}\, s_k, \qquad s_k \in \arg\max_{\norm{s}\le 1}\ip{\nabla f(x_k)}{s},
+\end{equation}
+with initial distance $\norm{x_0 - x^*} \le R$, where $x^* \in \arg\min_E f$. For $(\R^d,\|\cdot\|_\infty)$ this is exact \emph{SignGD steepest descent} ($s_{k,j} \in \sgn(g_{k,j})$); for $(\R^d,\|\cdot\|_1)$ it is exact \emph{Gauss--Southwell coordinate descent}; and for $(\R^{d\times d},\|\cdot\|_{\op})$ it is exact \emph{spectral-norm Muon steepest descent} ($S_k \in \operatorname{msign}(\nabla f(X_k))$).
+
+In Euclidean $\ell_2$ geometry, Drori and Teboulle~\cite{DroriTeboulle2014} and Taylor--Hendrickx--Glineur~\cite{TaylorHendrickxGlineur2017} established that for $\alpha = 1$, gradient descent satisfies the exact worst-case bound $f(x_N) - f^* \le \frac{LR^2}{4N+2}$, and for $N=1$ over-relaxing to $\alpha = \frac{3}{2}$ improves the worst-case bound by $25\%$ from $\frac{1}{6}LR^2$ down to $\frac{1}{8}LR^2$. A crucial mechanism underlying Euclidean gradient descent is \emph{Fej\'er monotonicity}: for $\alpha \in (0,2)$, $\|x_{k+1}-x^*\|_2 \le \|x_k - x^*\|_2 \le R$ at every step.
+
+In non-Euclidean norms, Fej\'er monotonicity \emph{fails catastrophically}. Even at $N=1$ in $(\R^2,\|\cdot\|_\infty)$ with $x^*=(0,0)$, $x_0=(1,1)$, and $g_0=(a,0)$ ($a>0$), the steepest-descent direction $s_0 = (1,-1)$ satisfies $\ip{g_0}{s_0} = \|g_0\|_1 = a$ and $\|s_0\|_\infty = 1$, yet moves the second coordinate \emph{away} from $x^*$ to $x_1 = (1 - \alpha a,\, 1 + \alpha a)$, increasing $\|x_1 - x^*\|_\infty = 1 + \alpha a > 1$! This drift compounds across steps and breaks both Drori--Teboulle's $\frac{1}{4N+2}$ rate and over-relaxation.
+
+\subsection{Universal Depth-0 Upper Bound and Constructive Dual-Max $C^{1,1}$ Witnesses}
+
+\begin{proposition}[Universal $N=1$ Depth-$0$ Upper Bound]
+\label{prop:depth0-ub}
+For any normed space $(E,\|\cdot\|)$, any $f \in \Fconv(E,\|\cdot\|)$ with $\norm{x_0 - x^*} \le R$, and any step size $\alpha \in (0,2)$, one step of exact steepest descent~\eqref{eq:banach-sd} satisfies
+\begin{equation}
+\label{eq:depth0-ub}
+f(x_1) - f^* \;\le\; \frac{L R^2}{2\big(1 + 2\alpha - \alpha^2\big)}.
+\end{equation}
+In particular, $f(x_1) - f^* \le \frac{1}{4}LR^2$ at $\alpha = 1$ and $f(x_1) - f^* \le \frac{2}{7}LR^2$ at $\alpha = \frac{3}{2}$.
+\end{proposition}
+
+\begin{proof}
+By scaling set $L=1, f^*=0$. The descent lemma~\eqref{eq:quad-bounds} along $x_1 - x_0 = -\alpha \|g_0\|_* s_0$ gives $f(x_1) \le f(x_0) - \alpha(1 - \frac{\alpha}{2})\|g_0\|_*^2$. Pairwise Banach co-coercivity~\eqref{eq:banach-coco} between $x_0$ and $x^*$ gives $f(x_0) \le \ip{g_0}{x_0 - x^*} - \frac{1}{2}\|g_0\|_*^2 \le \|g_0\|_* R - \frac{1}{2}\|g_0\|_*^2$. Adding the two yields $f(x_1) \le \|g_0\|_* R - \frac{c}{2}\|g_0\|_*^2$ where $c := 1 + 2\alpha - \alpha^2 > 0$. Multiplying by $2c$ gives $2c f(x_1) \le R^2 - (R - c\|g_0\|_*)^2 \le R^2$ (formalized in \texttt{ConvexSDSeparation.\allowbreak thm5\_\allowbreak{}depth0\_\allowbreak{}n1\_\allowbreak{}upper\_\allowbreak{}bound}).
+\end{proof}
+
+To construct genuine, explicit, globally $1$-smooth convex functions $f \in \mathcal{F}_{0,1}(\R^d,\|\cdot\|_\infty)$ (NOT relaxed PEP lower bounds!), we build $f = \phi^*$ from a finite pointwise maximum of weighted diagonal quadratic dual potentials.
+
+\begin{lemma}[Arbitrary-Dimension Weighted-Quadratic Dual-Max Construction]
+\label{lem:dual-max}
+Fix $d \ge 1$ and $M \ge 1$. Suppose we are given anchor points $(x_r, g_r, f_r^*) \in \R^d \times \R^d \times \R$ and strictly positive probability vectors $p_r \in \R_{>0}^d$ with $\sum_{j=1}^d p_{r,j} = 1$ for $r = 0,\dots,M-1$. Define
+\[
+\phi_r(g) \;:=\; f_r^* + \ip{x_r}{g - g_r} + \frac{1}{2}\sum_{j=1}^d \frac{(g_j - g_{r,j})^2}{p_{r,j}}, \qquad
+\phi(g) \;:=\; \max_{0 \le r < M} \phi_r(g).
+\]
+Then:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Every $\phi_r$ is globally $1$-strongly convex on $(\R^d,\|\cdot\|_1)$, and hence $\phi$ is globally $1$-strongly convex on $(\R^d,\|\cdot\|_1)$, so $f(x) := \phi^*(x) = \sup_{g \in \R^d}\{\ip{x}{g} - \phi(g)\}$ belongs to $\mathcal{F}_{0,1}(\R^d,\|\cdot\|_\infty)$.
+  \item If $\phi_r(g_i) \le f_i^*$ holds for all $0 \le r, i < M$, then for every $i$ we have $\phi(g_i) = f_i^*$ and $x_i \in \partial\phi(g_i)$, whence $f(x_i) = \ip{x_i}{g_i} - f_i^*$ and $\nabla f(x_i) = g_i$.
+  \item For ANY test gradient $g_{\mathrm{test}} \in \R^d$ and ANY point $x \in \R^d$, $f(x) \ge \ip{x}{g_{\mathrm{test}}} - \phi(g_{\mathrm{test}})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Cauchy--Schwarz, for every $v \in \R^d$ and positive probability vector $p$ with $\sum_j p_j = 1$,
+\[
+\norm{v}_1^2 \;=\; \left(\sum_{j=1}^d \sqrt{p_j}\cdot\frac{|v_j|}{\sqrt{p_j}}\right)^2 \;\le\; \left(\sum_{j=1}^d p_j\right)\left(\sum_{j=1}^d \frac{v_j^2}{p_j}\right) \;=\; \sum_{j=1}^d \frac{v_j^2}{p_j}.
+\]
+(Formalized inductively for arbitrary dimension $d$ in \texttt{thm5\_\allowbreak{}unnormalized\_\allowbreak{}l1\_\allowbreak{}cauchy\_\allowbreak{}schwarz}.) For any $u,v \in \R^d$ and $\lambda \in [0,1]$, the exact quadratic identity gives
+\[
+(1-\lambda)\phi_r(u) + \lambda\phi_r(v) - \phi_r\big((1-\lambda)u + \lambda v\big)
+\;=\; \frac{\lambda(1-\lambda)}{2}\sum_{j=1}^d \frac{(u_j - v_j)^2}{p_{r,j}}
+\;\ge\; \frac{\lambda(1-\lambda)}{2}\norm{u - v}_1^2.
+\]
+Since the pointwise maximum of $1$-strongly convex functions is $1$-strongly convex (\texttt{thm5\_\allowbreak{}phiMax\_\allowbreak{}strongly\_\allowbreak{}convex\_\allowbreak{}pointwise}), $\phi$ is globally $1$-strongly convex w.r.t.\ $\|\cdot\|_1$, so $f = \phi^* \in \mathcal{F}_{0,1}(\R^d,\|\cdot\|_\infty)$ by Proposition~\ref{prop:fenchel}(2). Part~(2) follows because $\phi_i(g_i) = f_i^*$ and $\phi_r(g_i) \le f_i^*$ imply $\phi(g_i) = f_i^*$, while $\phi(g) \ge \phi_i(g) \ge f_i^* + \ip{x_i}{g - g_i}$ gives $x_i \in \partial\phi(g_i)$. Part~(3) is immediate from $f(x) = \sup_g\{\ip{x}{g} - \phi(g)\}$.
+\end{proof}
+
+\begin{theorem}[Breakdown of Drori--Teboulle $\frac{1}{4N+2}$ and Over-Relaxation in Non-Euclidean Steepest Descent]
+\label{thm:convex-sd}
+Consider exact steepest descent~\eqref{eq:banach-sd} on $\mathcal{F}_{0,1}(\R^d,\|\cdot\|_\infty)$ (SignGD-SD) and isometrically on $\mathcal{F}_{0,1}(\R^{d\times d},\|\cdot\|_{\op})$ (Spectral Muon-SD), starting at $\norm{x_0 - x^*} \le 1$ with $f^* = 0$. Using explicit rational dual-max witnesses of Lemma~\ref{lem:dual-max} in dimension $d = N+1$:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{$N=1, \alpha=1$ (SignGD-SD, Gauss--Southwell $\ell_1$-SD, and $2\times 2$ Muon-SD):}
+  There exists an explicit $f \in \mathcal{F}_{0,1}(\R^2,\|\cdot\|_\infty)$ (and via Lemma~\ref{lem:isometries}, in $\mathcal{F}_{0,1}(\R^2,\|\cdot\|_1)$ and $\mathcal{F}_{0,1}(\R^{2\times 2},\|\cdot\|_{\op})$) attaining
+  \[
+  f(x_1) - f^* \;\ge\; \frac{46467}{200000} \;=\; 0.232335 \;>\; 1.39401 \times \frac{1}{6} \qquad \text{with } \norm{x_1 - x^*}_\infty = \frac{22}{15} \approx 1.4667.
+  \]
+  \item \textbf{Failure of over-relaxation ($N=1, \alpha = 3/2$):}
+  At the Euclidean-optimal over-relaxation step $\alpha = \frac{3}{2}$ (where Euclidean GD achieves $\frac{1}{8} = 0.125$), there exists an explicit $f \in \mathcal{F}_{0,1}(\R^2,\|\cdot\|_\infty)$ (and in $\ell_1$ and $2\times 2$ $\|\cdot\|_{\op}$) attaining
+  \begin{align*}
+  f(x_1) - f^* &\;\ge\; \frac{82656218033}{320119800000} \;\approx\; 0.258204 \;>\; 2.06563 \times \frac{1}{8},\\
+  \norm{x_1 - x^*}_\infty &\;=\; \frac{721}{400} \;=\; 1.8025.
+  \end{align*}
+  In particular, over-relaxation $\alpha = \frac{3}{2}$ \emph{strictly degrades} the worst-case suboptimality compared to $\alpha = 1$ (since $0.258204 > \frac{1}{4} \ge \sup_{\alpha=1} f(x_1)-f^*$ by Proposition~\ref{prop:depth0-ub}!).
+  \item \textbf{Multi-step breakdown ($N = 1,\dots,6$, $\alpha = 1$):}
+  Table~\ref{tab:multistep-sd} reports exact rational certified $C^{1,1}$ dual-max witnesses for $N=1,\dots,6$, with separation ratio over Drori--Teboulle's $\frac{1}{4N+2}$ climbing monotonically from $1.394\times$ at $N=1$ to \textbf{$2.015\times$ at $N=6$} alongside monotonic Fej\'er norm growth $\|x_6 - x^*\|_\infty = \frac{1053}{500} = 2.106$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For each configuration $(N,\alpha)$ in Table~\ref{tab:multistep-sd}, we construct a lower-triangular nonnegative gradient sequence $g_0 = (g_{0,1}, 0,\dots,0)$, $g_1 = (g_{1,1}, g_{1,2}, 0,\dots,0)$, \dots, $g_{N-1} = (g_{N-1,1},\dots,g_{N-1,N},0)$ in $\R^{N+1}$ (with $g^* = 0, x^* = 0, f^* = 0$), start at $x_0 = (1,\dots,1)$ ($\|x_0\|_\infty = 1$), and advance $x_{k+1} = x_k - \alpha \|g_k\|_1 s_k$ where $s_{k,j} = +1$ for $j \le k$ and $s_{k,j} = -1$ for $j > k$ (so $s_k \in \arg\max_{\|s\|_\infty\le 1}\ip{g_k}{s}$ identically, and arbitrarily small negative perturbations $g_{k,j} = -\varepsilon$ for $j > k$ make $s_k$ unique with no tie-breaking ambiguity). Choosing exact rational probability weights $p_r$ ($\sum_j p_{r,j}=1, p_{r,j}>0$), dual values $f_r^*$, and test gradient $g_{\mathrm{test}}$ from our certified rational bundle (\texttt{data/banach\_\allowbreak{}pep\_\allowbreak{}certificates.json}), every pairwise inequality $\phi_r(g_i) \le f_i^*$ ($0 \le r,i \le N$) and the lower bound $\ip{x_N}{g_{\mathrm{test}}} - \max_r \phi_r(g_{\mathrm{test}}) \ge f_{N,\mathrm{lb}}$ hold in exact rational arithmetic. By Lemma~\ref{lem:dual-max} (formalized via the universal soundness bridge \texttt{thm5\_\allowbreak{}checkDualMaxCert\_\allowbreak{}sound} and instantiated as \texttt{thm5\_\allowbreak{}cert\_\allowbreak{}n1\_\allowbreak{}a1\_\allowbreak{}sound} through \texttt{thm5\_\allowbreak{}cert\_\allowbreak{}n6\_\allowbreak{}a1\_\allowbreak{}sound}), each witness defines a genuine function $f = \phi^* \in \mathcal{F}_{0,1}(\R^{N+1},\|\cdot\|_\infty)$ achieving the stated lower bound. For $N=1, \alpha=1$, the witness parameters are completely compact:
+\[
+g_0 = \Big(\frac{7}{15}, 0\Big), \quad
+p_* = \Big(\frac{20}{23}, \frac{3}{23}\Big), \quad
+p_0 = \Big(\frac{1}{2}, \frac{1}{2}\Big), \quad
+f_0^* = \frac{1127}{9000}, \quad
+g_{\mathrm{test}} = \Big(\frac{61}{250}, \frac{223}{1000}\Big),
+\]
+yielding $x_1 = (\frac{8}{15}, \frac{22}{15})$ and $f(x_1) \ge \ip{x_1}{g_{\mathrm{test}}} - \max(\phi_*(g_{\mathrm{test}}), \phi_0(g_{\mathrm{test}})) = \frac{46467}{200000} = 0.232335$. Finally, remark that at $\alpha = \frac{3}{2}$, $0.258204 > \frac{1}{4}$ exceeds even the \emph{universal Depth-$0$ upper bound} $\frac{1}{4}$ for $\alpha = 1$ (Proposition~\ref{prop:depth0-ub}), proving \emph{unconditionally} that $\sup_{f\in\mathcal{F}_{0,1}} f(x_1(\frac{3}{2})) > \sup_{f\in\mathcal{F}_{0,1}} f(x_1(1))$!
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Certified exact rational $C^{1,1}$ dual-max witnesses for convex $\ell_\infty$-steepest descent (SignGD-SD) and spectral-norm Muon-SD ($L=1, R=1$). Every lower bound is verified in pure-kernel Lean~4.37.0, stdlib Python \texttt{Fraction}, and strict ISO~C99 \texttt{BigRat}.}
+\label{tab:multistep-sd}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$N$ & $\alpha$ & Euclidean exact & Certified $f(x_N)_{\mathrm{lb}}$ & Ratio vs.\ Eucl & Fej\'er $\|x_N\|_\infty / R$ \\
+\midrule
+$1$ & $1$     & $1/6 \approx 0.166667$  & $0.232335$ & $\mathbf{1.3940\times}$ & $22/15 \approx 1.4667$ \\
+$1$ & $3/2$   & $1/8 = 0.125000$        & $0.258204$ & $\mathbf{2.0656\times}$ & $721/400 = 1.8025$ \\
+\midrule
+$2$ & $1$     & $1/10 = 0.100000$       & $0.162022$ & $\mathbf{1.6202\times}$ & $843/500 = 1.6860$ \\
+$3$ & $1$     & $1/14 \approx 0.071429$ & $0.126598$ & $\mathbf{1.7724\times}$ & $1819/1000 = 1.8190$ \\
+$4$ & $1$     & $1/18 \approx 0.055556$ & $0.104650$ & $\mathbf{1.8837\times}$ & $969/500 = 1.9380$ \\
+$5$ & $1$     & $1/22 \approx 0.045455$ & $0.088336$ & $\mathbf{1.9434\times}$ & $2009/1000 = 2.0090$ \\
+$6$ & $1$     & $1/26 \approx 0.038462$ & $0.077508$ & $\mathbf{2.0152\times}$ & $1053/500 = 2.1060$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_convex_sd_separation.pdf}
+\caption{\textbf{Theorem~\ref{thm:convex-sd} (Breakdown of Drori--Teboulle and Over-Relaxation).} (a)~$N=1$ step-size sweep $\alpha \in [0.25, 1.75]$: while Euclidean GD improves by $25\%$ from $\alpha=1$ ($1/6$) to $\alpha=3/2$ ($1/8$), Banach $\ell_\infty$/$\ell_1$/spectral steepest descent worsens unconditionally ($0.2323 \to 0.2582 > 1/4$, $2.066\times$ Euclidean). (b)~Multi-step $N=1\dots 6$ ($\alpha=1$): certified $C^{1,1}$ separation ratio rises monotonically past $2.015\times$ Drori--Teboulle alongside Fej\'er norm growth $\|x_N\|_\infty / R = 2.106$.}
+\label{fig:convex-sd}
+\end{figure}
+
+% ============================================================================
+\section{Nonconvex SignGD Exact 1D Rate and 2D/Matrix Dimension Jump}
+\label{sec:thm6}
+% ============================================================================
+
+We now turn to nonconvex optimization $f \in \Fnc(E,\|\cdot\|)$ with initial suboptimality $f(x_0) - f^* \le \Delta$ ($\Delta > 0$) under constant-step steepest descent / SignGD (respectively Muon):
+\begin{equation}
+\label{eq:nc-signgd}
+x_{k+1} \;=\; x_k - \eta\, s_k, \qquad s_k \in \arg\max_{\norm{s}\le 1}\ip{\nabla f(x_k)}{s}, \qquad k = 0,\dots,N-1.
+\end{equation}
+The standard textbook descent-lemma analysis sums $f(x_{k+1}) - f(x_k) \le -\eta \dnorm{g_k} + \frac{L}{2}\eta^2$ over $k=0,\dots,N-1$ together with the terminal smoothness bound $f(x_N) - f^* \ge \frac{1}{2L}\dnorm{g_N}^2$, yielding for $m := \min_{0\le k\le N} \dnorm{g_k}$:
+\[
+\frac{m^2}{2L} + N \eta m \;\le\; \Delta + \frac{N L}{2}\eta^2.
+\]
+Minimizing the resulting upper bound on $m$ over $\eta > 0$ at $\eta_{\mathrm{tb}} = \sqrt{\frac{2\Delta}{L(N+1)}}$ gives the textbook rate
+\begin{equation}
+\label{eq:nc-textbook}
+m \;\le\; \sqrt{\frac{2 L \Delta}{N + 1}} \qquad \Big(\text{for } N=1:\quad m \le \sqrt{L\Delta}\Big).
+\end{equation}
+Is~\eqref{eq:nc-textbook} tight? In 1D, the answer is \emph{no}---the exact minimax rate is strictly smaller by $\sqrt{(2N+1)/(N+1)}$ (approaching $\sqrt{2}$ as $N\to\infty$). Remarkably, moving from $d=1$ to $d=2$ (or $2\times 2$ matrices for Muon) produces a sharp \emph{dimension jump} that closes the gap to~\eqref{eq:nc-textbook} completely at $N=1$!
+
+\begin{theorem}[Exact 1D Nonconvex Minimax Rate and 2D/Matrix Dimension Jump]
+\label{thm:nonconvex-jump}
+Let $L > 0$, $\Delta > 0$, and $N \ge 1$.
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Exact 1D zero-gap minimax rate.} Over true $C^{1,1}$ functions $f \in \Fnc(\R)$,
+  \begin{equation}
+  \label{eq:1d-exact}
+  \inf_{\eta > 0} \;\sup_{\substack{f \in \Fnc(\R)\\ f(x_0) - f^* \le \Delta}} \;\min_{0 \le k \le N} |f'(x_k)|
+  \;=\; \sqrt{\frac{2 L \Delta}{2N + 1}},
+  \end{equation}
+  uniquely minimized at $\eta^*_{1\mathrm{D}}(N) = \sqrt{\frac{8\Delta}{L(2N+1)}}$. Both branches of the lower bound are attained with zero gap by genuine globally $L$-smooth functions on $\R$ for every $\eta > 0$.
+  \item \textbf{Exact 2D and $2\times 2$ Matrix dimension jump at $N=1$.} For $N=1$ in $(\R^2,\|\cdot\|_\infty)$ (SignGD) and $(\R^{2\times 2},\|\cdot\|_{\op})$ (Muon), the quadratic $f(x,y) := \frac{L}{4}(x^2 + y^2)$ (respectively $f(X) := \frac{L}{4}\|X\|_F^2$) belongs to $\Fnc$ globally and satisfies:
+  \begin{itemize}[leftmargin=1.2em]
+    \item at $x_0 = (2\sqrt{\Delta/L},\, 0)$ (with $\sgn(0)=+1$), $f(x_0) = \Delta$, $\|g_0\|_1 = \sqrt{L\Delta}$, and $\norm{g_1}_1 \ge \sqrt{L\Delta}$ for \textbf{every} $\eta > 0$;
+    \item for EVERY $\delta \in (0,1)$, the strictly-positive-gradient perturbation $x_0^{(\delta)} = \sqrt{\Delta/L}\,(2-\delta,\, \delta)$ (resp.\ $X_0^{(\delta)} = \sqrt{\Delta/L}\,\diag(2-\delta,\delta)$) satisfies $f(x_0^{(\delta)}) < \Delta$, has strictly positive gradient coordinates (hence unique $\sgn(g_0) = (+1,+1)$ and unique polar factor $\mathrm{msign}(G_0) = I_2$ with zero tie-breaking ambiguity), exact $\|g_0\|_* = \sqrt{L\Delta}$, and
+    \[
+    \norm{\nabla f(x_1^{(\delta)})}_* \;\ge\; (1 - \delta)\sqrt{L\Delta} \qquad \forall\, \eta > 0.
+    \]
+  \end{itemize}
+  Consequently, for $N=1$ and any dimension $d \ge 2$ (and $d\times d$ matrices with $d \ge 2$),
+  \begin{equation}
+  \label{eq:2d-exact}
+  \inf_{\eta > 0} \;\sup_{\substack{f \in \Fnc(\R^d,\ell_\infty)\\ f(x_0) - f^* \le \Delta}} \;\min(\norm{g_0}_1, \norm{g_1}_1)
+  \;=\; \sqrt{L\Delta} \;=\; \sqrt{\frac{3}{2}} \cdot m^*_{1\mathrm{D}}(1),
+  \end{equation}
+  matching the textbook upper bound~\eqref{eq:nc-textbook} with \textbf{zero gap}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Part~(1) (1D exact minimax rate).}
+\emph{Upper bound.} Fix $\eta = \eta^*_{1\mathrm{D}}(N) = \sqrt{\frac{8\Delta}{L(2N+1)}}$, let $m^* := \frac{L\eta}{2} = \sqrt{\frac{2L\Delta}{2N+1}}$, and set $m := \min_{0\le k\le N} |g_k|$. Suppose for contradiction that $m > m^*$.
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Case~A (sign flip):} If $g_k g_{k+1} < 0$ for some $k < N$, then $|g_k - g_{k+1}| = |g_k| + |g_{k+1}| \ge 2m > 2m^* = L\eta$, contradicting $|g_k - g_{k+1}| \le L|x_k - x_{k+1}| = L\eta$ (\texttt{thm6\_\allowbreak{}1d\_\allowbreak{}caseA\_\allowbreak{}sign\_\allowbreak{}flip}).
+  \item \emph{Case~B (no sign flip):} All $g_0,\dots,g_N$ share a common sign, say $g_k \ge m > 0$, so $x_{k+1} = x_k - \eta$ for all $k < N$. On each interval $[x_{k+1}, x_k]$ of length $\eta$, $L$-Lipschitz continuity of $f'$ implies $f'(t) \ge \max(m - L(t-x_{k+1}),\, m - L(x_k-t))$ for all $t \in [x_{k+1}, x_k]$. Integrating this V-shaped lower envelope yields
+  \[
+  f(x_k) - f(x_{k+1}) \;=\; \int_{x_{k+1}}^{x_k} f'(t)\,dt \;\ge\; m\eta - \frac{L}{4}\eta^2.
+  \]
+  Combining all $N$ intervals with the terminal smoothness drop $f(x_N) - f^* \ge \frac{g_N^2}{2L} \ge \frac{m^2}{2L}$ yields
+  \[
+  \Delta \;\ge\; \frac{m^2}{2L} + N\Big(m\eta - \frac{L}{4}\eta^2\Big) \;>\; \frac{(m^*)^2}{2L} + N\Big(m^*\eta - \frac{L}{4}\eta^2\Big) \;=\; \frac{(2N+1)(m^*)^2}{2L} \;=\; \Delta,
+  \]
+  a contradiction! (The exact balance-point identity and monotonicity in $m$ are formalized in \texttt{thm6\_\allowbreak{}1d\_\allowbreak{}minimax\_\allowbreak{}balance\_\allowbreak{}bound} and \texttt{thm6\_\allowbreak{}1d\_\allowbreak{}caseB\_\allowbreak{}monotone\_\allowbreak{}in\_\allowbreak{}m}.)
+\end{itemize}
+\emph{Matching zero-gap lower bound for every $\eta > 0$.}
+\begin{itemize}[leftmargin=1.5em]
+  \item If $\eta \ge \eta^*_{1\mathrm{D}}(N)$: consider the quadratic oscillator $f_{\mathrm{osc}}(x) := \frac{L}{2}x^2 \in \Fnc(\R)$ starting at $x_0 := \min(\frac{\eta}{2}, \sqrt{2\Delta/L})$. Then $f_{\mathrm{osc}}(x_0) \le \Delta$, and the iterates oscillate between $x_0$ and $x_0 - \eta$ with $|x_k| \ge x_0$, giving $\min_{0\le k\le N}|g_k| = L x_0 = \min(\frac{L\eta}{2}, \sqrt{2L\Delta}) \ge \frac{L\eta^*_{1\mathrm{D}}}{2} = m^*_{1\mathrm{D}}(N)$ (\texttt{thm6\_\allowbreak{}1d\_\allowbreak{}oscillator\_\allowbreak{}witness}).
+  \item If $0 < \eta \le \eta^*_{1\mathrm{D}}(N)$: let $m(\eta) > 0$ be the unique positive root of $\frac{m^2}{2L} + N(m\eta - \frac{L}{4}\eta^2) = \Delta$. Since $\eta \le \eta^*_{1\mathrm{D}}(N)$, we have $m(\eta) \ge m^*_{1\mathrm{D}}(N) = \frac{L\eta^*_{1\mathrm{D}}}{2} \ge \frac{L\eta}{2}$! Define $x_k := (N-k)\eta$ for $k=0,\dots,N$ and construct the piecewise-linear globally $L$-Lipschitz derivative $g_{\mathrm{saw}} : \R \to \R$ equal to $0$ on $(-\infty, -m/L]$, linearly increasing from $0$ to $m$ on $[-m/L, 0]$, equal to the V-envelope $\max(m - L(t-x_{k+1}),\, m - L(x_k-t))$ on each $[x_{k+1}, x_k]$, and constant $m$ on $[x_0,\infty)$. Crucially, because $m(\eta) \ge \frac{L\eta}{2}$, the midpoint value $m(\eta) - \frac{L\eta}{2} \ge 0$ is \emph{nonnegative everywhere} (\texttt{thm6\_\allowbreak{}1d\_\allowbreak{}sawtooth\_\allowbreak{}nonneg\_\allowbreak{}midpoint})! Hence $f_{\mathrm{saw}}(x) := \int_{-m/L}^x g_{\mathrm{saw}}(t)\,dt \in \Fnc(\R)$ is monotonically nondecreasing on all of $\R$, attains its global minimum $f^* = 0$ at $-m/L$ with zero undershoot, satisfies $f_{\mathrm{saw}}(x_0) = \Delta$, and obeys $f'_{\mathrm{saw}}(x_k) = m(\eta) \ge m^*_{1\mathrm{D}}(N)$ for all $k=0,\dots,N$.
+\end{itemize}
+
+\textbf{Part~(2) (2D and $2\times 2$ Matrix dimension jump).}
+By scaling set $L=1, \Delta=1$. For $f(x,y) = \frac{1}{4}(x^2 + y^2)$, $\nabla f(x,y) = (\frac{1}{2}x, \frac{1}{2}y)$, so for all $p,q \in \R^2$,
+\[
+\norm{\nabla f(p) - \nabla f(q)}_1 \;=\; \frac{1}{2}|p_x - q_x| + \frac{1}{2}|p_y - q_y| \;\le\; \max(|p_x - q_x|, |p_y - q_y|) \;=\; \norm{p - q}_\infty,
+\]
+proving $f \in \mathcal{F}_{-1,1}(\R^2,\|\cdot\|_\infty)$ globally (\texttt{thm6\_\allowbreak{}quad2D\_\allowbreak{}globally\_\allowbreak{}1\_\allowbreak{}smooth}). For any $\delta \in (0,1)$, at $x_0^{(\delta)} = (2-\delta,\delta)$ we have $f(x_0^{(\delta)}) = \frac{1}{4}((2-\delta)^2 + \delta^2) = 1 - \delta + \frac{1}{2}\delta^2 < 1$, $g_0 = (1-\frac{\delta}{2}, \frac{\delta}{2}) > 0$ componentwise, $\|g_0\|_1 = 1$, and after one step with \emph{any} $\eta > 0$, $x_1^{(\delta)} = (2-\delta-\eta, \delta-\eta)$ satisfies
+\[
+\norm{g_1}_1 \;=\; \frac{1}{2}|2 - \delta - \eta| + \frac{1}{2}|\delta - \eta| \;\ge\; \frac{1}{2}\big((2 - \delta - \eta) - (\delta - \eta)\big) \;=\; 1 - \delta!
+\]
+(Formalized in \texttt{thm6\_\allowbreak{}2d\_\allowbreak{}strict\_\allowbreak{}positive\_\allowbreak{}perturbation} and lifted to $2\times 2$ spectral Muon via Lemma~\ref{lem:isometries}(1) in \texttt{thm6\_\allowbreak{}muon\_\allowbreak{}2x2\_\allowbreak{}dimension\_\allowbreak{}jump}.) Letting $\delta \to 0^+$ (and combining with~\eqref{eq:nc-textbook}) establishes~\eqref{eq:2d-exact} with zero gap.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_nonconvex_dimension_jump.pdf}
+\caption{\textbf{Theorem~\ref{thm:nonconvex-jump} (Exact 1D Nonconvex Rate and 2D/Matrix Dimension Jump).} (a)~$N=1$ worst-case gradient norm vs.\ step size $\eta$ ($L=1,\Delta=1$): in 1D, the exact minimax rate is $\sqrt{2/3} \approx 0.8165$ at $\eta^*=\sqrt{8/3}$, whereas in 2D and $2\times 2$ matrices $f(x,y)=\frac{1}{4}(x^2+y^2)$ stays flat at $1.0$ for every $\eta > 0$, jumping by $\sqrt{3/2}$ to match the textbook descent-lemma upper bound with zero gap. (b)~Horizon $N=1\dots 5$: exact 1D rate $\sqrt{2/(2N+1)}$ versus textbook upper bound $\sqrt{2/(N+1)}$ (asymptotic ratio $\sqrt{2}$).}
+\label{fig:nonconvex-jump}
+\end{figure}
+
+% ============================================================================
+\section{Formal Verification in Pure-Kernel Lean~4 and Independent Zero-Float Auditing}
+\label{sec:formal}
+% ============================================================================
+
+To eliminate any possibility of algebraic error, hidden assumption vacuity, or floating-point rounding artifacts in our multi-step witnesses and universal theorems, we constructed a self-contained formalization in \textbf{Lean~4.37.0} with \emph{zero external dependencies} (zero Mathlib), \emph{zero \texttt{sorry}}, \emph{zero \texttt{native\_\allowbreak{}decide}}, and \emph{zero custom axioms}, coupled with two independent zero-float rational verifiers in Python and strict ISO~C99.
+
+\subsection{Lean~4.37.0 Library Architecture and Axiom Audit}
+
+The library \texttt{BanachPEP} consists of $9$ compiled modules plus an exact-set axiom auditor \texttt{BanachPEP/\allowbreak{}Audit.lean}. Every public theorem declared across all $9$ modules is checked by \texttt{\#print axioms} (exact set equality: $110/110$ declared public theorems audited, with $0$ missing and $0$ forbidden axioms; only the three standard Lean kernel axioms \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} occur, and $5$ theorems depend on zero axioms). Following transparent formal-verification reporting standards, we disclose the exact module breakdown in Table~\ref{tab:lean-breakdown}: \textbf{77 of 110 public theorems (70.0\%)} are domain-specific theorems of Banach-norm PEP, while \textbf{33 of 110 (30.0\%)} are minimal rational-arithmetic foundation lemmas in \texttt{BanachPEP/\allowbreak{}RatArith.lean}.
+
+\begin{table}[t]
+\centering
+\caption{Complete module breakdown and theorem traceability of the pure-kernel Lean~4.37.0 library \texttt{BanachPEP} (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_\allowbreak{}decide}, exact-set 110/110 axiom audit).}
+\label{tab:lean-breakdown}
+\footnotesize
+\begin{tabular}{@{}lc>{\raggedright\arraybackslash}p{9.2cm}@{}}
+\toprule
+\textbf{Lean Module} & \textbf{Thms} & \textbf{Key Formalized Results} \\
+\midrule
+\texttt{RatArith.lean} (found.) & 33 & Exact unreduced $\Q$, order/abs/max/invPos/congruence lemmas \\
+\texttt{Norms.lean} & 7 & $\ell_1/\ell_\infty/\|\cdot\|_{\op}/\|\cdot\|_{\nuc}$, dual pairing, 2D weighted CS, diag isometry \\
+\texttt{TwoPointExact.lean} & 7 & Thm.~\ref{thm:rigidity}(1): rank-$1$ $C^{1,1}$ interpolant, global $\hat{L}$-Lipschitz \\
+\texttt{HilbertRigidity.lean} & 6 & Thm.~\ref{thm:rigidity}(2): universal $3$-pt impossibility ($\ell_\infty,\ell_1,\|\cdot\|_{\op}$) \& JvN \\
+\texttt{MartingaleHierarchy.lean} & 9 & Thms.~\ref{thm:martingale-char}--\ref{thm:strict-infinitude}: arbitrary-depth tree soundness, SOS, Cand.~A $\mathcal{C}_1\setminus\mathcal{C}_2$ \\
+\texttt{NonconvexPhi.lean} & 8 & Thm.~\ref{thm:nonconvex-phi}: $\Phi_{E,L}$ soundness, Witness~A/B global $1$-smoothness, $|\alpha|\le\frac{1}{2}$ \\
+\texttt{ConvexSDSeparation.lean} & 29 & Thm.~\ref{thm:convex-sd}: Depth-$0$ UB, $45^\circ$ isometry, $\R^d$ CS, soundness bridge, $N=1\dots 6$ \\
+\texttt{NonconvexMinimax.lean} & 10 & Thm.~\ref{thm:nonconvex-jump}: 1D Case A/B balance, 2D/$2\times 2$ jump, zero-tie-breaking $\delta>0$ \\
+\texttt{MainTheorem.lean} & 1 & \texttt{banach\_\allowbreak{}pep\_\allowbreak{}master\_\allowbreak{}theorem} assembling Theorems~\ref{thm:rigidity}--\ref{thm:nonconvex-jump} \\
+\midrule
+\textbf{Total (70.0\% domain)} & \textbf{110} & \textbf{110/110 exact-set audited (77 domain / 33 foundation); 0 custom axioms; 0 warnings} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two architectural safeguards deserve special mention:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Zero unbridged boolean checkers.} The executable rational checker \texttt{checkDualMaxCert} in \texttt{ConvexSDSeparation.lean} is bridged by the universal theorem \texttt{thm5\_\allowbreak{}checkDualMaxCert\_\allowbreak{}sound}, which proves that ANY certificate returning \texttt{true} defines a globally $1$-strongly convex dual function \texttt{evalDualMax cert} on all length-$d$ rational vectors, with global affine lower supports at every anchor and certified Fenchel conjugate lower bound \texttt{fn\_\allowbreak{}lb}. All $7$ witnesses ($N=1\dots 6$) are explicitly instantiated through this soundness bridge (\texttt{thm5\_\allowbreak{}cert\_\allowbreak{}n1\_\allowbreak{}a1\_\allowbreak{}sound} through \texttt{thm5\_\allowbreak{}cert\_\allowbreak{}n6\_\allowbreak{}a1\_\allowbreak{}sound}).
+  \item \textbf{Non-vacuity by explicit habitation.} Every abstract smoothness hypothesis is explicitly inhabited by a concrete globally smooth function: \texttt{thm4\_\allowbreak{}witnessB\_\allowbreak{}satisfies\_\allowbreak{}quad\_\allowbreak{}bounds} proves \texttt{IsSmoothQuadBoundsLInf Q.one fWitnessB gradWitnessB} universally on all of $\Q^2$, ruling out any hidden contradiction in the hypothesis structure.
+\end{enumerate}
+
+\subsection{Independent Zero-Float Python and Strict ISO~C99 Verifiers}
+
+All rational certificates in \texttt{data/banach\_\allowbreak{}pep\_\allowbreak{}certificates.json} (SHA-256 protected via \texttt{data/\allowbreak{}SHA256SUMS}) are independently verified from scratch by two standalone programs that share no code with Lean:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Python verifier} (\texttt{verifiers/python/verify\_\allowbreak{}banach\_\allowbreak{}pep.py}): uses only Python's standard library \texttt{fractions.Fraction} (zero \texttt{float}, zero \texttt{math}, zero \texttt{numpy}) with strict JSON schema/key enforcement.
+  \item \textbf{Strict ISO~C99 verifier} (\texttt{verifiers/c99/verify\_\allowbreak{}banach\_\allowbreak{}pep.c}): compiles cleanly under \texttt{-std=c99 -Wall -Wextra -Werror -pedantic-errors -O2} with \emph{zero floating-point types} and \emph{zero \texttt{\_\allowbreak{}\_\allowbreak{}int128} compiler extensions}, implementing a self-contained base-$10^9$ arbitrary-precision \texttt{BigInt}/\texttt{BigRat} arithmetic engine (supporting $>500$ decimal digits to handle exact products of the $38$-digit $N=6$ rational certificate without overflow).
+  \item \textbf{Dual 16-case negative tamper suite} (\texttt{verifiers/python/test\_\allowbreak{}tamper.py}): mutates every certificate section (unknown key injection, schema tampering, broken pairwise co-coercivity, altered Depth-$2$ trees, altered Witness~A/B potentials, non-unit or zero probability weights, broken dual-max interpolation, inflated $N=6$ bound, altered Fej\'er norm, altered 1D minimax constant). Both verifiers reject \textbf{16/16} adversarial mutations while accepting the unmodified bundle.
+\end{itemize}
+
+% ============================================================================
+\section{Open Problems and Concluding Remarks}
+\label{sec:open}
+% ============================================================================
+
+Our theory opens several concrete directions for non-Euclidean optimization and interpolation theory:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Exact tight $N=1$ constant for $\ell_\infty$/$\ell_1$/spectral steepest descent.} At $N=1, \alpha=1$, we proved the certified sandwich
+  \[
+  0.232335 \;=\; \frac{46467}{200000} \;\le\; \sup_{f \in \mathcal{F}_{0,1}(\R^2,\ell_\infty),\, \|x_0-x^*\|_\infty \le 1} \big(f(x_1) - f^*\big) \;\le\; \frac{1}{4} \;=\; 0.250000,
+  \]
+  and ruled out the Depth-$0$ upper bound $1/4$ on Candidate~A at Depth-$2$. Determining the exact supremum (and the optimal step size $\alpha^*_{\ell_\infty} \approx 1.07$, which lies far below the Euclidean $\alpha^*_{\ell_2} = 1.5$) via higher-depth martingale cuts or non-quadratic dual potentials is an inviting open problem.
+  \item \textbf{Asymptotic scaling of the Banach steepest-descent ratio as $N \to \infty$.} Our certified $C^{1,1}$ ratio over $\frac{1}{4N+2}$ climbs steadily from $1.394\times$ ($N=1$) to $2.015\times$ ($N=6$) while $\|x_N\|_\infty / R$ grows to $2.106$. Does the worst-case ratio $\sup f(x_N) / \frac{1}{4N+2}$ remain bounded by a constant (such as $O(1)$) as $N \to \infty$, or does the loss of Fej\'er monotonicity drive a logarithmic or polynomial separation in $N$?
+  \item \textbf{Multi-step nonconvex dimension jump ($N \ge 2$).} Theorem~\ref{thm:nonconvex-jump} closes the gap to the textbook upper bound $\sqrt{2L\Delta/(N+1)}$ at $N=1$ with zero gap in $d \ge 2$. Characterizing the exact $d$-dimensional minimax constant for constant-step nonconvex SignGD and Muon for $N \ge 2$---and determining whether the full $\sqrt{2}$ asymptotic gap between 1D and high dimensions is achieved---remains open.
+  \item \textbf{Tractable finite-depth Banach PEP solvers.} Theorem~\ref{thm:martingale-char} and Theorem~\ref{thm:nonconvex-phi} provide principled cutting-plane families (finite-depth martingale cuts~\eqref{eq:thm2-ineq} and $\Phi_{E,L}$-cuts~\eqref{eq:phi-bound}) that can be systematically embedded inside iterative PEP strengtheners such as~\cite{RubbensHendrickxTaylor2025} for $\ell_p$, Schatten-$p$, and mixed block-norm optimizers.
+\end{enumerate}
+
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{AzagraLeGruyerMudarra2018}
+D.~Azagra, E.~Le~Gruyer, and C.~Mudarra,
+\emph{Explicit formulas for $C^{1,1}$ and $C^{1,\omega}_{\mathrm{conv}}$ extensions of $1$-jets in Hilbert and superreflexive spaces},
+Journal of Functional Analysis \textbf{274}(10) (2018), 3003--3032.
+
+\bibitem{BallCarlenLieb1994}
+K.~Ball, E.~A.~Carlen, and E.~H.~Lieb,
+\emph{Sharp uniform convexity and smoothness inequalities for trace norms},
+Inventiones Mathematicae \textbf{115} (1994), 463--482.
+
+\bibitem{BernsteinEtAl2018}
+J.~Bernstein, Y.-X.~Wang, K.~Azizzadenesheli, and A.~Anandkumar,
+\emph{signSGD: Compressed optimisation for non-convex problems},
+Proceedings of the 35th International Conference on Machine Learning (ICML), PMLR 80 (2018), 560--569.
+
+\bibitem{DaniilidisEtAl2018}
+A.~Daniilidis, M.~Haddou, E.~Le~Gruyer, and O.~Ley,
+\emph{Explicit formulas for $C^{1,1}$ Glaeser--Whitney extensions of $1$-fields in Hilbert spaces},
+Proceedings of the American Mathematical Society \textbf{146}(10) (2018), 4487--4495.
+
+\bibitem{DragomirTaylorAspremontBolte2021}
+R.-A.~Dragomir, A.~B.~Taylor, A.~d'Aspremont, and J.~Bolte,
+\emph{Optimal complexity and certification of Bregman first-order methods},
+Mathematical Programming \textbf{194} (2022), 41--83 (arXiv:1911.08510).
+
+\bibitem{DroriTaylor2020}
+Y.~Drori and A.~B.~Taylor,
+\emph{Efficient first-order methods for convex minimization: a constructive approach},
+Mathematical Programming \textbf{184} (2020), 183--220.
+
+\bibitem{DroriTeboulle2014}
+Y.~Drori and M.~Teboulle,
+\emph{Performance of first-order methods for smooth convex minimization: a novel approach},
+Mathematical Programming \textbf{145} (2014), 451--482.
+
+\bibitem{HeMoWang2026}
+Y.~He, X.~Mo, and Z.~Wang,
+\emph{Performance estimation for projection-free methods in non-Euclidean spaces},
+arXiv:2612.33445 (December 2026).
+
+\bibitem{JordanEtAl2024}
+K.~Jordan, Y.~Jin, V.~Boza, J.~You, F.~Cesista, L.~Newhouse, and J.~Bernstein,
+\emph{Muon: An optimizer for hidden layers in neural networks},
+Technical Report (2024).
+
+\bibitem{JordanVonNeumann1935}
+P.~Jordan and J.~von~Neumann,
+\emph{On inner products in linear, metric spaces},
+Annals of Mathematics \textbf{36}(3) (1935), 719--723.
+
+\bibitem{KakadeShalevShwartzTewari2012}
+S.~M.~Kakade, S.~Shalev-Shwartz, and A.~Tewari,
+\emph{Regularization techniques for learning with matrices},
+Journal of Machine Learning Research \textbf{13} (2012), 1865--1890.
+
+\bibitem{KimFessler2016}
+D.~Kim and J.~A.~Fessler,
+\emph{Optimized first-order methods for smooth convex minimization},
+Mathematical Programming \textbf{159} (2016), 81--107.
+
+\bibitem{Kovalev2025}
+D.~Kovalev,
+\emph{Understanding gradient orthogonalization for deep learning via non-Euclidean trust-region optimization},
+arXiv:2511.11466 (2025).
+
+\bibitem{NutiniEtAl2015}
+J.~Nutini, M.~Schmidt, I.~Laradji, M.~Friedlander, and H.~Koepke,
+\emph{Coordinate descent converges faster with the Gauss--Southwell rule than random selection},
+Proceedings of the 32nd International Conference on Machine Learning (ICML), PMLR 37 (2015), 1632--1641.
+
+\bibitem{Pisier1975}
+G.~Pisier,
+\emph{Martingales with values in uniformly convex spaces},
+Israel Journal of Mathematics \textbf{20} (1975), 326--350.
+
+\bibitem{RubbensHendrickxTaylor2025}
+A.~Rubbens, J.~M.~Hendrickx, and A.~B.~Taylor,
+\emph{A constructive approach to strengthen algebraic descriptions of function and operator classes},
+arXiv:2504.14377 (2025).
+
+\bibitem{TaoYuZouZhang2026}
+W.~Tao, C.~Yu, D.~Zou, and T.~Zhang,
+\emph{Lower bounds for non-Euclidean first-order optimization},
+Preprint (November 2026).
+
+\bibitem{TaylorHendrickxGlineur2017}
+A.~B.~Taylor, J.~M.~Hendrickx, and F.~Glineur,
+\emph{Smooth strongly convex interpolation and exact worst-case performance of first-order methods},
+Mathematical Programming \textbf{161} (2017), 307--345.
+
+\bibitem{TaylorHendrickxGlineur2017b}
+A.~B.~Taylor, J.~M.~Hendrickx, and F.~Glineur,
+\emph{Exact worst-case performance of first-order methods for composite convex optimization},
+SIAM Journal on Optimization \textbf{27}(3) (2017), 1283--1313.
+
+\bibitem{Zalinescu2002}
+C.~Z\u{a}linescu,
+\emph{Convex Analysis in General Vector Spaces},
+World Scientific, Singapore (2002).
+
+\end{thebibliography}
+
+\end{document}
