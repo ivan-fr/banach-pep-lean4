@@ -4,6 +4,19 @@ type: software
 title: "Banach-Norm Smooth Interpolation and Non-Euclidean Performance Estimation"
 version: "1.0.3"
 date-released: "2026-12-25"
+doi: "10.5281/zenodo.25624115"
+repository-code: "https://github.com/ivan-fr/banach-pep-lean4"
+url: "https://doi.org/10.5281/zenodo.25624115"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25624115"
+    description: "Zenodo archive (Version 1.0.3)"
+  - type: doi
+    value: "10.5281/zenodo.25624114"
+    description: "Zenodo concept DOI (all versions)"
+  - type: other
+    value: "hexagon:2612.07690"
+    description: "HexagonMath preprint identifier"
 license: MIT
 authors:
   - family-names: "Bešević"
