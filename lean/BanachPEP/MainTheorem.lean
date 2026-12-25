@@ -47,10 +47,26 @@ theorem banach_pep_master_theorem :
         (∀ g : Vec2, Q.mk' 1 2 * Q.sq (Vec2.linf g) ≤ phi g) →
         phi HilbertRigidity.gL1_1 ≤ Q.mk' 1 2 →
         phi HilbertRigidity.gL1_2 ≤ Q.mk' 1 2 → False)
-    -- Theorem 3: Strict infinite hierarchy exact violation 1/2 at EVERY depth m : Nat
-    ∧ (∀ m : Nat,
-        Q.mk' ((m + 1 : Nat) : Int) 2 - Q.ofNat (m + 1) * (Q.mk' 1 8 * Q.sq (Q.ofNat 2)) < Q.mk' 1 2)
-    -- Theorem 3 (concrete): Depth-2 refutation of N=1 SignGD-SD Candidate A (violations 1/512 & 1/384)
+    -- Theorem 3(a): Universal Depth-m survival for ALL m : Nat and ALL depth <= m martingale trees
+    ∧ (∀ {E : Type} (mix : Q → E → E → E) (dist : E → E → Q)
+        (s h0 : E → Q) (m : Nat),
+        (∀ (lam : Q) (u v : E), Q.eqv (s (mix lam u v)) ((Q.one - lam) * s u + lam * s v)) →
+        (∀ x : E, Q.zero ≤ s x ∧ s x ≤ Q.one) →
+        (∀ u v : E, Q.zero ≤ dist u v ∧ dist u v ≤ s u + s v) →
+        (∀ g : E, Q.mk' ((m + 1 : Nat) : Int) 2 * s g ≤ h0 g) →
+        ∀ (T : MartingaleHierarchy.MartingaleTree E), T.depth ≤ m →
+          Q.mk' ((m + 1 - T.depth : Nat) : Int) 2 * s (MartingaleHierarchy.MartingaleTree.root mix T)
+            ≤ MartingaleHierarchy.MartingaleTree.expectedVal h0 T
+              - Q.mk' 1 2 * MartingaleHierarchy.MartingaleTree.expectedQuadVar mix dist T)
+    -- Theorem 3(b): Universal Depth-(m+1) impossibility on the explicit 2^{m+1}-leaf hypercube-face
+    -- martingale tree in Q^{m+2} (with depth = m + 1 and every leaf in {1} x {+-1}^{m+1}) for ALL m : Nat
+    ∧ (∀ (m : Nat) (phi : List Q → Q),
+        MartingaleHierarchy.IsStronglyConvex MartingaleHierarchy.listMix MartingaleHierarchy.listLinfDist Q.one phi →
+        (∀ g : List Q, Q.mk' 1 2 * Q.sq (MartingaleHierarchy.listLinf g) ≤ phi g) →
+        MartingaleHierarchy.MartingaleTree.allLeaves
+          (fun g => phi g ≤ Q.mk' ((m + 1 : Nat) : Int) 2)
+          (MartingaleHierarchy.hypercubeFaceTree m) → False)
+    -- Theorem 3(c): Concrete Depth-2 refutation of N=1 SignGD-SD Candidate A (violations 1/512 & 1/384)
     ∧ (∀ (phi : Vec2 → Q),
         MartingaleHierarchy.IsStronglyConvex Vec2.mix (fun u v => Vec2.l1 (Vec2.sub u v)) Q.one phi →
         (∀ g : Vec2, Q.mk' 1 2 * Q.sq (Vec2.l1 g) ≤ phi g) →
@@ -73,11 +89,14 @@ theorem banach_pep_master_theorem :
     ∧ (∀ p q : Vec2, Vec2.l1 (Vec2.sub (NonconvexMinimax.gradQuad2D p) (NonconvexMinimax.gradQuad2D q)) ≤ Vec2.linf (Vec2.sub p q))
     ∧ (∀ (delta eta : Q), Q.zero < delta → delta < Q.one →
         Q.one - delta ≤ Mat2.diagNucNorm (Vec2.toDiagMat2 (NonconvexMinimax.gradQuad2D ⟨(Q.ofNat 2 - delta) - eta, delta - eta⟩))) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact TwoPointExact.interpGrad_lipschitz_global
   · exact HilbertRigidity.thm1_rigidity_linf_impossible
   · exact HilbertRigidity.thm1_rigidity_l1_impossible
-  · intro m; exact (MartingaleHierarchy.thm3_depth_m_plus_1_exact_violation m).2.2
+  · intro E mix dist s h0 m hlin hb hd hl T hdep
+    exact MartingaleHierarchy.thm3_depth_m_tree_survival mix dist s h0 m hlin hb hd hl T hdep
+  · intro m phi hsc hlb hlvs
+    exact MartingaleHierarchy.thm3_hypercube_depth_m_plus_1_impossible m phi hsc hlb hlvs
   · exact MartingaleHierarchy.thm3_candA_depth2_impossible_dyadic
   · exact NonconvexPhi.thm4_witnessA_globally_1_smooth
   · intro f g hs alpha h0 h1; exact NonconvexPhi.thm4_banach_schwarz_obstruction f g hs alpha h0 h1

@@ -294,6 +294,540 @@ theorem thm3_depth_m_plus_1_exact_violation (m : Nat) :
          < 1 * ((2 * (1 * (8 * (1 * 1))) : Nat) : Int)
     omega
 
+/-! ### End-to-End Arbitrary-Depth Strict Infinitude (C_m != C_{m+1} for ALL m : Nat) -/
+
+private theorem q_mul_eqv_congr {a a' b b' : Q} (h1 : Q.eqv a a') (h2 : Q.eqv b b') :
+    Q.eqv (a * b) (a' * b') := by
+  unfold Q.eqv at h1 h2 ⊢
+  change (a.num * b.num) * ((a'.den * b'.den : Nat) : Int)
+       = (a'.num * b'.num) * ((a.den * b.den : Nat) : Int)
+  rw [Int.natCast_mul, Int.natCast_mul]; grind
+
+private theorem q_sub_eqv_congr {a a' b b' : Q} (h1 : Q.eqv a a') (h2 : Q.eqv b b') :
+    Q.eqv (a - b) (a' - b') := by
+  apply Q.add_eqv_congr h1
+  unfold Q.eqv at h2 ⊢
+  change (-b.num) * (b'.den : Int) = (-b'.num) * (b.den : Int)
+  grind
+
+private theorem q_sq_eqv_congr {a b : Q} (h : Q.eqv a b) : Q.eqv (Q.sq a) (Q.sq b) :=
+  q_mul_eqv_congr h h
+
+private theorem q_max_eqv_congr {a a' b b' : Q} (h1 : Q.eqv a a') (h2 : Q.eqv b b') :
+    Q.eqv (Q.max a b) (Q.max a' b') := by
+  apply Q.eqv_of_le_antisymm
+  · apply Q.max_le
+    · exact Q.le_of_eqv_left h1 (Q.le_max_left a' b')
+    · exact Q.le_of_eqv_left h2 (Q.le_max_right a' b')
+  · apply Q.max_le
+    · exact Q.le_of_eqv_left (Q.eqv_symm h1) (Q.le_max_left a b)
+    · exact Q.le_of_eqv_left (Q.eqv_symm h2) (Q.le_max_right a b)
+
+private theorem q_mix_const (lam c : Q) : Q.eqv ((Q.one - lam) * c + lam * c) c := by
+  unfold Q.eqv Q.one
+  change (((1 * (lam.den : Int) + (-lam.num) * 1) * c.num) * ((lam.den * c.den : Nat) : Int)
+          + (lam.num * c.num) * (((1 * lam.den) * c.den : Nat) : Int)) * (c.den : Int)
+       = c.num * ((((1 * lam.den) * c.den) * (lam.den * c.den) : Nat) : Int)
+  simp only [Nat.one_mul, Int.one_mul, Int.mul_one, Int.natCast_mul]
+  grind
+
+private theorem q_half_step_rearrange (lam el er ql qr d2 : Q) :
+    Q.eqv
+      (((Q.one - lam) * (el - Q.mk' 1 2 * ql) + lam * (er - Q.mk' 1 2 * qr))
+        - Q.mk' 1 2 * (lam * (Q.one - lam)) * d2)
+      (((Q.one - lam) * el + lam * er)
+        - Q.mk' 1 2 * (lam * (Q.one - lam) * d2 + ((Q.one - lam) * ql + lam * qr))) := by
+  let oml := Q.one - lam
+  let c : Q := Q.mk' 1 2
+  unfold Q.eqv
+  change (((oml.num * (el.num * ((c.den * ql.den : Nat) : Int) + (-(c.num * ql.num)) * (el.den : Int)))
+            * ((lam.den * (er.den * (c.den * qr.den)) : Nat) : Int)
+           + (lam.num * (er.num * ((c.den * qr.den : Nat) : Int) + (-(c.num * qr.num)) * (er.den : Int)))
+            * ((oml.den * (el.den * (c.den * ql.den)) : Nat) : Int))
+          * (((c.den * (lam.den * oml.den)) * d2.den : Nat) : Int)
+          + (-(c.num * (lam.num * oml.num) * d2.num))
+            * (((oml.den * (el.den * (c.den * ql.den))) * (lam.den * (er.den * (c.den * qr.den))) : Nat) : Int))
+         * ((((oml.den * el.den) * (lam.den * er.den))
+             * (c.den * (((lam.den * oml.den) * d2.den) * ((oml.den * ql.den) * (lam.den * qr.den)))) : Nat) : Int)
+       = (((oml.num * el.num) * ((lam.den * er.den : Nat) : Int)
+           + (lam.num * er.num) * ((oml.den * el.den : Nat) : Int))
+          * ((c.den * (((lam.den * oml.den) * d2.den) * ((oml.den * ql.den) * (lam.den * qr.den))) : Nat) : Int)
+          + (-(c.num * ((lam.num * oml.num * d2.num) * (((oml.den * ql.den) * (lam.den * qr.den) : Nat) : Int)
+                        + ((oml.num * ql.num) * ((lam.den * qr.den : Nat) : Int)
+                           + (lam.num * qr.num) * ((oml.den * ql.den : Nat) : Int))
+                          * (((lam.den * oml.den) * d2.den : Nat) : Int))))
+            * (((oml.den * el.den) * (lam.den * er.den) : Nat) : Int))
+         * ((((oml.den * (el.den * (c.den * ql.den))) * (lam.den * (er.den * (c.den * qr.den))))
+             * ((c.den * (lam.den * oml.den)) * d2.den) : Nat) : Int)
+  simp only [Int.natCast_mul]
+  grind
+
+/-- THEOREM 3 (Universal Depth-m Martingale Survival for ALL m : Nat and ALL depth <= m trees):
+    For EVERY normed space (E, mix, dist), EVERY linear functional s : E -> [0, 1] with
+    dist u v <= s u + s v, EVERY depth m : Nat, and EVERY finite binary martingale tree T of
+    depth <= m whose leaves satisfy h0(g) >= ((m + 1)/2) * s(g),
+      expectedVal h0 T - (1/2) * expectedQuadVar T >= ((m + 1 - depth T)/2) * s(root T) >= (1/2) * s(root T). -/
+theorem thm3_depth_m_tree_survival
+    {E : Type} (mix : Q → E → E → E) (dist : E → E → Q)
+    (s h0 : E → Q) (m : Nat)
+    (hs_lin : ∀ (lam : Q) (u v : E), Q.eqv (s (mix lam u v)) ((Q.one - lam) * s u + lam * s v))
+    (hs_bounds : ∀ x : E, Q.zero ≤ s x ∧ s x ≤ Q.one)
+    (hdist : ∀ u v : E, Q.zero ≤ dist u v ∧ dist u v ≤ s u + s v)
+    (hleaf : ∀ g : E, Q.mk' ((m + 1 : Nat) : Int) 2 * s g ≤ h0 g)
+    (T : MartingaleTree E) (hdepth : T.depth ≤ m) :
+    Q.mk' ((m + 1 - T.depth : Nat) : Int) 2 * s (MartingaleTree.root mix T)
+      ≤ MartingaleTree.expectedVal h0 T
+        - Q.mk' 1 2 * MartingaleTree.expectedQuadVar mix dist T := by
+  induction T with
+  | leaf g =>
+    unfold MartingaleTree.depth MartingaleTree.root MartingaleTree.expectedVal MartingaleTree.expectedQuadVar
+    simp only [Nat.sub_zero]
+    have hzero : Q.eqv (h0 g) (h0 g - Q.mk' 1 2 * Q.zero) := by
+      unfold Q.eqv Q.zero Q.mk'
+      change (h0 g).num * (((h0 g).den * (2 * 1) : Nat) : Int)
+           = ((h0 g).num * ((2 * 1 : Nat) : Int) + (-(1 * 0)) * ((h0 g).den : Int)) * ((h0 g).den : Int)
+      simp only [Int.natCast_mul]; grind
+    exact Q.le_of_eqv_right hzero (hleaf g)
+  | split lam h0l h1l l r ihl ihr =>
+    unfold MartingaleTree.depth at hdepth ⊢
+    unfold MartingaleTree.root MartingaleTree.expectedVal MartingaleTree.expectedQuadVar
+    let d := Nat.max l.depth r.depth
+    have hld : l.depth ≤ d := Nat.le_max_left l.depth r.depth
+    have hrd : r.depth ≤ d := Nat.le_max_right l.depth r.depth
+    have hlm : l.depth ≤ m := by omega
+    have hrm : r.depth ≤ m := by omega
+    have homl : Q.zero ≤ Q.one - lam := Q.sub_nonneg_iff.mpr h1l
+    let c : Q := Q.mk' ((m + 1 : Nat) : Int) 2
+    let khalf : Q := Q.mk' (d : Int) 2
+    have hcd_le_l : c - khalf ≤ Q.mk' ((m + 1 - l.depth : Nat) : Int) 2 := by
+      unfold c khalf Q.mk'
+      change (((m + 1 : Nat) : Int) * 2 + (-(d : Int)) * 2) * 2
+           ≤ ((m + 1 - l.depth : Nat) : Int) * ((2 * 2 : Nat) : Int)
+      omega
+    have hcd_le_r : c - khalf ≤ Q.mk' ((m + 1 - r.depth : Nat) : Int) 2 := by
+      unfold c khalf Q.mk'
+      change (((m + 1 : Nat) : Int) * 2 + (-(d : Int)) * 2) * 2
+           ≤ ((m + 1 - r.depth : Nat) : Int) * ((2 * 2 : Nat) : Int)
+      omega
+    have hl' : (c - khalf) * s (MartingaleTree.root mix l)
+        ≤ MartingaleTree.expectedVal h0 l - Q.mk' 1 2 * MartingaleTree.expectedQuadVar mix dist l :=
+      Q.le_trans (Q.mul_le_mul_of_nonneg_right hcd_le_l (hs_bounds _).1) (ihl hlm)
+    have hr' : (c - khalf) * s (MartingaleTree.root mix r)
+        ≤ MartingaleTree.expectedVal h0 r - Q.mk' 1 2 * MartingaleTree.expectedQuadVar mix dist r :=
+      Q.le_trans (Q.mul_le_mul_of_nonneg_right hcd_le_r (hs_bounds _).1) (ihr hrm)
+    have hstep := thm3_depth_induction_step c khalf
+      (s (MartingaleTree.root mix l)) (s (MartingaleTree.root mix r))
+      (dist (MartingaleTree.root mix l) (MartingaleTree.root mix r)) lam
+      (hs_bounds _).1 (hs_bounds _).2 (hs_bounds _).1 (hs_bounds _).2 h0l h1l
+      (hdist _ _).1 (hdist _ _).2
+    have hcomb1 :
+        (Q.one - lam) * ((c - khalf) * s (MartingaleTree.root mix l))
+          + lam * ((c - khalf) * s (MartingaleTree.root mix r))
+          - Q.mk' 1 2 * (lam * (Q.one - lam)) * Q.sq (dist (MartingaleTree.root mix l) (MartingaleTree.root mix r))
+        ≤ ((Q.one - lam) * (MartingaleTree.expectedVal h0 l - Q.mk' 1 2 * MartingaleTree.expectedQuadVar mix dist l)
+          + lam * (MartingaleTree.expectedVal h0 r - Q.mk' 1 2 * MartingaleTree.expectedQuadVar mix dist r))
+          - Q.mk' 1 2 * (lam * (Q.one - lam)) * Q.sq (dist (MartingaleTree.root mix l) (MartingaleTree.root mix r)) :=
+      Q.add_le_add
+        (Q.add_le_add (Q.mul_le_mul_of_nonneg_left homl hl') (Q.mul_le_mul_of_nonneg_left h0l hr'))
+        (Q.le_refl _)
+    have hcomb2 := Q.le_of_eqv_right
+      (q_half_step_rearrange lam
+        (MartingaleTree.expectedVal h0 l) (MartingaleTree.expectedVal h0 r)
+        (MartingaleTree.expectedQuadVar mix dist l) (MartingaleTree.expectedQuadVar mix dist r)
+        (Q.sq (dist (MartingaleTree.root mix l) (MartingaleTree.root mix r))))
+      (Q.le_trans hstep hcomb1)
+    have hcoeff_eq : Q.eqv (Q.mk' ((m + 1 - (1 + d) : Nat) : Int) 2) (c - (khalf + Q.mk' 1 2)) := by
+      unfold Q.eqv c khalf Q.mk'
+      change ((m + 1 - (1 + d) : Nat) : Int) * ((2 * (2 * 2) : Nat) : Int)
+           = (((m + 1 : Nat) : Int) * ((2 * 2 : Nat) : Int) + (-((d : Int) * 2 + 1 * 2)) * 2) * 2
+      omega
+    have hlhs_eq : Q.eqv
+        (Q.mk' ((m + 1 - (1 + d) : Nat) : Int) 2 * s (mix lam (MartingaleTree.root mix l) (MartingaleTree.root mix r)))
+        ((c - (khalf + Q.mk' 1 2)) * ((Q.one - lam) * s (MartingaleTree.root mix l) + lam * s (MartingaleTree.root mix r))) :=
+      q_mul_eqv_congr hcoeff_eq (hs_lin lam _ _)
+    exact Q.le_of_eqv_left hlhs_eq hcomb2
+
+/-- Arbitrary-dimension list vector operations for the explicit hypercube-face martingale family. -/
+def listMix (lam : Q) : List Q → List Q → List Q
+  | a :: as, b :: bs => ((Q.one - lam) * a + lam * b) :: listMix lam as bs
+  | _, _ => []
+
+def listSub : List Q → List Q → List Q
+  | a :: as, b :: bs => (a - b) :: listSub as bs
+  | _, _ => []
+
+def listLinf : List Q → Q
+  | [] => Q.zero
+  | x :: xs => Q.max (Q.abs x) (listLinf xs)
+
+def listLinfDist (u v : List Q) : Q := listLinf (listSub u v)
+
+def listEqv : List Q → List Q → Prop
+  | [], [] => True
+  | a :: as, b :: bs => Q.eqv a b ∧ listEqv as bs
+  | _, _ => False
+
+def zeros : Nat → List Q
+  | 0 => []
+  | k + 1 => Q.zero :: zeros k
+
+def MartingaleTree.map {E F : Type} (f : E → F) : MartingaleTree E → MartingaleTree F
+  | leaf g => leaf (f g)
+  | split lam h0 h1 l r => split lam h0 h1 (map f l) (map f r)
+
+def MartingaleTree.allLeaves {E : Type} (P : E → Prop) : MartingaleTree E → Prop
+  | leaf g => P g
+  | split _ _ _ l r => allLeaves P l ∧ allLeaves P r
+
+/-- Complete balanced binary martingale of depth k on the sign hypercube {+-1}^k in Q^k. -/
+def signTree : Nat → MartingaleTree (List Q)
+  | 0 => MartingaleTree.leaf []
+  | k + 1 =>
+      MartingaleTree.split (Q.mk' 1 2) (by decide) (by decide)
+        (MartingaleTree.map (fun v => Q.one :: v) (signTree k))
+        (MartingaleTree.map (fun v => (-Q.one) :: v) (signTree k))
+
+/-- Explicit 2^{m+1}-leaf binary martingale of depth (m + 1) on the hypercube face
+    {1} x {+-1}^{m+1} in Q^{m+2} (dual space of (R^{m+2}, l_1)). -/
+def hypercubeFaceTree (m : Nat) : MartingaleTree (List Q) :=
+  MartingaleTree.map (fun v => Q.one :: v) (signTree (m + 1))
+
+private theorem listEqv_refl (xs : List Q) : listEqv xs xs := by
+  induction xs with
+  | nil => trivial
+  | cons x xs ih => exact ⟨Q.eqv_refl x, ih⟩
+
+private theorem listEqv_trans {xs ys zs : List Q} (h1 : listEqv xs ys) (h2 : listEqv ys zs) :
+    listEqv xs zs := by
+  induction xs generalizing ys zs with
+  | nil =>
+    cases ys with
+    | nil => cases zs with
+      | nil => trivial
+      | cons _ _ => exact False.elim h2
+    | cons _ _ => exact False.elim h1
+  | cons x xs ih =>
+    cases ys with
+    | nil => exact False.elim h1
+    | cons y ys =>
+      cases zs with
+      | nil => exact False.elim h2
+      | cons z zs => exact ⟨Q.eqv_trans h1.1 h2.1, ih h1.2 h2.2⟩
+
+private theorem listMix_eqv_congr {lam : Q} {xs xs' ys ys' : List Q}
+    (hx : listEqv xs xs') (hy : listEqv ys ys') :
+    listEqv (listMix lam xs ys) (listMix lam xs' ys') := by
+  induction xs generalizing xs' ys ys' with
+  | nil =>
+    cases xs' with
+    | nil => trivial
+    | cons _ _ => exact False.elim hx
+  | cons x xs ih =>
+    cases xs' with
+    | nil => exact False.elim hx
+    | cons x' xs' =>
+      cases ys with
+      | nil =>
+        cases ys' with
+        | nil => trivial
+        | cons _ _ => exact False.elim hy
+      | cons y ys =>
+        cases ys' with
+        | nil => exact False.elim hy
+        | cons y' ys' =>
+          exact ⟨Q.add_eqv_congr (q_mul_eqv_congr (Q.eqv_refl _) hx.1)
+                                 (q_mul_eqv_congr (Q.eqv_refl _) hy.1),
+                 ih hx.2 hy.2⟩
+
+private theorem listSub_eqv_congr {xs xs' ys ys' : List Q}
+    (hx : listEqv xs xs') (hy : listEqv ys ys') :
+    listEqv (listSub xs ys) (listSub xs' ys') := by
+  induction xs generalizing xs' ys ys' with
+  | nil =>
+    cases xs' with
+    | nil => trivial
+    | cons _ _ => exact False.elim hx
+  | cons x xs ih =>
+    cases xs' with
+    | nil => exact False.elim hx
+    | cons x' xs' =>
+      cases ys with
+      | nil =>
+        cases ys' with
+        | nil => trivial
+        | cons _ _ => exact False.elim hy
+      | cons y ys =>
+        cases ys' with
+        | nil => exact False.elim hy
+        | cons y' ys' =>
+          exact ⟨q_sub_eqv_congr hx.1 hy.1, ih hx.2 hy.2⟩
+
+private theorem listLinf_nonneg (xs : List Q) : Q.zero ≤ listLinf xs := by
+  induction xs with
+  | nil => exact Q.le_refl _
+  | cons x xs ih => exact Q.le_trans ih (Q.le_max_right _ _)
+
+private theorem listLinf_eqv_congr {xs ys : List Q} (h : listEqv xs ys) :
+    Q.eqv (listLinf xs) (listLinf ys) := by
+  induction xs generalizing ys with
+  | nil =>
+    cases ys with
+    | nil => exact Q.eqv_refl _
+    | cons _ _ => exact False.elim h
+  | cons x xs ih =>
+    cases ys with
+    | nil => exact False.elim h
+    | cons y ys => exact q_max_eqv_congr (Q.abs_eqv_congr h.1) (ih h.2)
+
+private theorem listLinf_zeros (k : Nat) : Q.eqv (listLinf (zeros k)) Q.zero := by
+  induction k with
+  | zero => exact Q.eqv_refl _
+  | succ k ih =>
+    unfold zeros listLinf
+    have hm : Q.eqv (Q.max (Q.abs Q.zero) (listLinf (zeros k))) (Q.max Q.zero Q.zero) :=
+      q_max_eqv_congr (by decide) ih
+    exact Q.eqv_trans hm (by decide)
+
+private theorem listLinf_cons_zero_sub (c : Q) (u v : List Q) :
+    Q.eqv (listLinfDist (c :: u) (c :: v)) (listLinfDist u v) := by
+  change Q.eqv (Q.max (Q.abs (c - c)) (listLinf (listSub u v))) (listLinf (listSub u v))
+  have hcc : Q.eqv (c - c) Q.zero := by
+    unfold Q.eqv Q.zero
+    change (c.num * (c.den : Int) + (-c.num) * (c.den : Int)) * 1 = 0 * ((c.den * c.den : Nat) : Int)
+    grind
+  have habs : Q.eqv (Q.abs (c - c)) Q.zero :=
+    Q.eqv_trans (Q.abs_eqv_congr hcc) (by decide)
+  apply Q.eqv_of_le_antisymm
+  · exact Q.max_le (Q.le_of_eqv_left habs (listLinf_nonneg (listSub u v))) (Q.le_refl _)
+  · exact Q.le_max_right _ _
+
+private theorem root_map_cons (c : Q) (T : MartingaleTree (List Q)) :
+    listEqv (MartingaleTree.root listMix (MartingaleTree.map (fun v => c :: v) T))
+            (c :: MartingaleTree.root listMix T) := by
+  induction T with
+  | leaf g => exact listEqv_refl (c :: g)
+  | split lam _ _ l r ihl ihr =>
+    unfold MartingaleTree.map MartingaleTree.root
+    have hm := listMix_eqv_congr (lam := lam) ihl ihr
+    exact listEqv_trans hm ⟨q_mix_const lam c, listEqv_refl _⟩
+
+private theorem expectedQuadVar_map_cons (c : Q) (T : MartingaleTree (List Q)) :
+    Q.eqv (MartingaleTree.expectedQuadVar listMix listLinfDist (MartingaleTree.map (fun v => c :: v) T))
+          (MartingaleTree.expectedQuadVar listMix listLinfDist T) := by
+  induction T with
+  | leaf _ => exact Q.eqv_refl _
+  | split lam _ _ l r ihl ihr =>
+    unfold MartingaleTree.map MartingaleTree.expectedQuadVar
+    have hd1 : Q.eqv (listLinfDist
+        (MartingaleTree.root listMix (MartingaleTree.map (fun v => c :: v) l))
+        (MartingaleTree.root listMix (MartingaleTree.map (fun v => c :: v) r)))
+        (listLinfDist (c :: MartingaleTree.root listMix l) (c :: MartingaleTree.root listMix r)) :=
+      listLinf_eqv_congr (listSub_eqv_congr (root_map_cons c l) (root_map_cons c r))
+    have hd := Q.eqv_trans hd1 (listLinf_cons_zero_sub c _ _)
+    exact Q.add_eqv_congr
+      (q_mul_eqv_congr (Q.eqv_refl _) (q_sq_eqv_congr hd))
+      (Q.add_eqv_congr (q_mul_eqv_congr (Q.eqv_refl _) ihl) (q_mul_eqv_congr (Q.eqv_refl _) ihr))
+
+private theorem listMix_zeros (lam : Q) (k : Nat) :
+    listEqv (listMix lam (zeros k) (zeros k)) (zeros k) := by
+  induction k with
+  | zero => trivial
+  | succ k ih => exact ⟨q_mix_const lam Q.zero, ih⟩
+
+private theorem root_signTree_zeros (k : Nat) :
+    listEqv (MartingaleTree.root listMix (signTree k)) (zeros k) := by
+  induction k with
+  | zero => trivial
+  | succ k ih =>
+    unfold signTree MartingaleTree.root
+    have hl : listEqv (MartingaleTree.root listMix (MartingaleTree.map (fun v => Q.one :: v) (signTree k)))
+                      (Q.one :: zeros k) :=
+      listEqv_trans (root_map_cons Q.one (signTree k)) ⟨Q.eqv_refl _, ih⟩
+    have hr : listEqv (MartingaleTree.root listMix (MartingaleTree.map (fun v => (-Q.one) :: v) (signTree k)))
+                      ((-Q.one) :: zeros k) :=
+      listEqv_trans (root_map_cons (-Q.one) (signTree k)) ⟨Q.eqv_refl _, ih⟩
+    have hm := listMix_eqv_congr (lam := Q.mk' 1 2) hl hr
+    exact listEqv_trans hm ⟨by decide, listMix_zeros (Q.mk' 1 2) k⟩
+
+private theorem expectedQuadVar_signTree (k : Nat) :
+    Q.eqv (MartingaleTree.expectedQuadVar listMix listLinfDist (signTree k)) (Q.ofNat k) := by
+  induction k with
+  | zero => exact Q.eqv_refl _
+  | succ k ih =>
+    unfold signTree MartingaleTree.expectedQuadVar
+    have hl : listEqv (MartingaleTree.root listMix (MartingaleTree.map (fun v => Q.one :: v) (signTree k)))
+                      (Q.one :: zeros k) :=
+      listEqv_trans (root_map_cons Q.one (signTree k)) ⟨Q.eqv_refl _, root_signTree_zeros k⟩
+    have hr : listEqv (MartingaleTree.root listMix (MartingaleTree.map (fun v => (-Q.one) :: v) (signTree k)))
+                      ((-Q.one) :: zeros k) :=
+      listEqv_trans (root_map_cons (-Q.one) (signTree k)) ⟨Q.eqv_refl _, root_signTree_zeros k⟩
+    have hsub : listEqv
+        (listSub (MartingaleTree.root listMix (MartingaleTree.map (fun v => Q.one :: v) (signTree k)))
+                 (MartingaleTree.root listMix (MartingaleTree.map (fun v => (-Q.one) :: v) (signTree k))))
+        ((Q.one - (-Q.one)) :: listSub (zeros k) (zeros k)) :=
+      listSub_eqv_congr hl hr
+    have hsubz : ∀ n, listEqv (listSub (zeros n) (zeros n)) (zeros n) := by
+      intro n; induction n with
+      | zero => trivial
+      | succ n ihn => exact ⟨by decide, ihn⟩
+    have hdist2 : Q.eqv
+        (listLinfDist (MartingaleTree.root listMix (MartingaleTree.map (fun v => Q.one :: v) (signTree k)))
+                      (MartingaleTree.root listMix (MartingaleTree.map (fun v => (-Q.one) :: v) (signTree k))))
+        (Q.ofNat 2) := by
+      have hsub' : listEqv ((Q.one - (-Q.one)) :: listSub (zeros k) (zeros k))
+                           ((Q.one - (-Q.one)) :: zeros k) :=
+        ⟨Q.eqv_refl _, hsubz k⟩
+      have h1 := listLinf_eqv_congr (listEqv_trans hsub hsub')
+      have h2 : Q.eqv (listLinf ((Q.one - (-Q.one)) :: zeros k)) (Q.max (Q.ofNat 2) Q.zero) :=
+        q_max_eqv_congr (by decide) (listLinf_zeros k)
+      exact Q.eqv_trans h1 (Q.eqv_trans h2 (by decide))
+    have htop : Q.eqv
+        (Q.mk' 1 2 * (Q.one - Q.mk' 1 2)
+          * Q.sq (listLinfDist
+              (MartingaleTree.root listMix (MartingaleTree.map (fun v => Q.one :: v) (signTree k)))
+              (MartingaleTree.root listMix (MartingaleTree.map (fun v => (-Q.one) :: v) (signTree k)))))
+        Q.one :=
+      Q.eqv_trans (q_mul_eqv_congr (Q.eqv_refl _) (q_sq_eqv_congr hdist2)) (by decide)
+    have hql := Q.eqv_trans (expectedQuadVar_map_cons Q.one (signTree k)) ih
+    have hqr := Q.eqv_trans (expectedQuadVar_map_cons (-Q.one) (signTree k)) ih
+    have hsubq : Q.eqv
+        ((Q.one - Q.mk' 1 2) * MartingaleTree.expectedQuadVar listMix listLinfDist (MartingaleTree.map (fun v => Q.one :: v) (signTree k))
+          + Q.mk' 1 2 * MartingaleTree.expectedQuadVar listMix listLinfDist (MartingaleTree.map (fun v => (-Q.one) :: v) (signTree k)))
+        (Q.ofNat k) :=
+      Q.eqv_trans
+        (Q.add_eqv_congr (q_mul_eqv_congr (Q.eqv_refl _) hql) (q_mul_eqv_congr (Q.eqv_refl _) hqr))
+        (q_mix_const (Q.mk' 1 2) (Q.ofNat k))
+    have hsum := Q.add_eqv_congr htop hsubq
+    have hsucc : Q.eqv (Q.one + Q.ofNat k) (Q.ofNat (k + 1)) := by
+      unfold Q.eqv Q.one Q.ofNat
+      change (1 * 1 + (k : Int) * 1) * 1 = ((k + 1 : Nat) : Int) * ((1 * 1 : Nat) : Int)
+      omega
+    exact Q.eqv_trans hsum hsucc
+
+private theorem depth_map {E F : Type} (f : E → F) (T : MartingaleTree E) :
+    (MartingaleTree.map f T).depth = T.depth := by
+  induction T with
+  | leaf _ => rfl
+  | split _ _ _ l r ihl ihr =>
+    unfold MartingaleTree.map MartingaleTree.depth; rw [ihl, ihr]
+
+private theorem depth_signTree (k : Nat) : (signTree k).depth = k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    unfold signTree MartingaleTree.depth
+    rw [depth_map, depth_map, ih]; simp only [Nat.max_def]; split <;> omega
+
+private theorem allLeaves_map {E F : Type} (f : E → F) (P : F → Prop) (T : MartingaleTree E) :
+    MartingaleTree.allLeaves P (MartingaleTree.map f T) ↔ MartingaleTree.allLeaves (fun g => P (f g)) T := by
+  induction T with
+  | leaf _ => exact Iff.rfl
+  | split _ _ _ l r ihl ihr =>
+    unfold MartingaleTree.map MartingaleTree.allLeaves
+    exact ⟨fun ⟨hl, hr⟩ => ⟨ihl.mp hl, ihr.mp hr⟩, fun ⟨hl, hr⟩ => ⟨ihl.mpr hl, ihr.mpr hr⟩⟩
+
+private theorem signTree_leaves_spec (k : Nat) :
+    MartingaleTree.allLeaves (fun v => v.length = k ∧ ∀ x ∈ v, x = Q.one ∨ x = -Q.one) (signTree k) := by
+  induction k with
+  | zero =>
+    unfold signTree MartingaleTree.allLeaves
+    exact ⟨rfl, fun _ h => nomatch h⟩
+  | succ k ih =>
+    unfold signTree MartingaleTree.allLeaves
+    rw [allLeaves_map, allLeaves_map]
+    have hmono : ∀ (P Qp : List Q → Prop) (T : MartingaleTree (List Q)),
+        (∀ v, P v → Qp v) → MartingaleTree.allLeaves P T → MartingaleTree.allLeaves Qp T := by
+      intro P Qp T hPQ hT
+      induction T with
+      | leaf g => exact hPQ g hT
+      | split _ _ _ l r ihl ihr => exact ⟨ihl hT.1, ihr hT.2⟩
+    refine ⟨hmono _ _ _ (fun v hv => ?_) ih, hmono _ _ _ (fun v hv => ?_) ih⟩
+    · refine ⟨by simp [hv.1], fun x hx => ?_⟩
+      cases hx with
+      | head => exact Or.inl rfl
+      | tail _ hxt => exact hv.2 x hxt
+    · refine ⟨by simp [hv.1], fun x hx => ?_⟩
+      cases hx with
+      | head => exact Or.inr rfl
+      | tail _ hxt => exact hv.2 x hxt
+
+private theorem expectedVal_le_const {E : Type} (phi : E → Q) (c : Q) (T : MartingaleTree E)
+    (h : MartingaleTree.allLeaves (fun g => phi g ≤ c) T) :
+    MartingaleTree.expectedVal phi T ≤ c := by
+  induction T with
+  | leaf g => exact h
+  | split lam h0l h1l l r ihl ihr =>
+    unfold MartingaleTree.expectedVal
+    have homl : Q.zero ≤ Q.one - lam := Q.sub_nonneg_iff.mpr h1l
+    have hsum := Q.add_le_add
+      (Q.mul_le_mul_of_nonneg_left homl (ihl h.1))
+      (Q.mul_le_mul_of_nonneg_left h0l (ihr h.2))
+    exact Q.le_of_eqv_right (q_mix_const lam c) hsum
+
+/-- Structural specification of `hypercubeFaceTree m`:
+    exact depth `m + 1`, and EVERY leaf is a genuine vertex `(1, s_1, ..., s_{m+1}) ∈ {1} × {±1}^{m+1}`
+    in `Q^{m+2}`. -/
+theorem thm3_hypercube_tree_spec (m : Nat) :
+    (hypercubeFaceTree m).depth = m + 1
+    ∧ MartingaleTree.allLeaves
+        (fun v => v.length = m + 2 ∧ v.head? = some Q.one ∧ ∀ x ∈ v.tail, x = Q.one ∨ x = -Q.one)
+        (hypercubeFaceTree m) := by
+  refine ⟨?_, ?_⟩
+  · unfold hypercubeFaceTree; rw [depth_map, depth_signTree]
+  · unfold hypercubeFaceTree
+    rw [allLeaves_map]
+    have hmono : ∀ (P Qp : List Q → Prop) (T : MartingaleTree (List Q)),
+        (∀ v, P v → Qp v) → MartingaleTree.allLeaves P T → MartingaleTree.allLeaves Qp T := by
+      intro P Qp T hPQ hT
+      induction T with
+      | leaf g => exact hPQ g hT
+      | split _ _ _ l r ihl ihr => exact ⟨ihl hT.1, ihr hT.2⟩
+    exact hmono _ _ _ (fun v hv => ⟨by simp [hv.1], rfl, hv.2⟩) (signTree_leaves_spec (m + 1))
+
+/-- THEOREM 3 (Universal End-to-End Depth-(m+1) Impossibility on the Hypercube Face for ALL m : Nat):
+    For EVERY m : Nat, NO 1-strongly convex function phi : List Q -> Q with respect to the
+    l_inf dual norm satisfying phi(g) >= (1/2) ||g||_inf^2 and phi(v) <= (m+1)/2 on all 2^{m+1}
+    hypercube-face vertices of `hypercubeFaceTree m` can exist! -/
+theorem thm3_hypercube_depth_m_plus_1_impossible (m : Nat)
+    (phi : List Q → Q)
+    (hsc : IsStronglyConvex listMix listLinfDist Q.one phi)
+    (h0_lb : ∀ g : List Q, Q.mk' 1 2 * Q.sq (listLinf g) ≤ phi g)
+    (hleaves : MartingaleTree.allLeaves (fun g => phi g ≤ Q.mk' ((m + 1 : Nat) : Int) 2) (hypercubeFaceTree m)) :
+    False := by
+  have htree := thm2_martingale_tree_soundness listMix listLinfDist Q.one phi hsc (hypercubeFaceTree m)
+  have hlb := h0_lb (MartingaleTree.root listMix (hypercubeFaceTree m))
+  have hroot : listEqv (MartingaleTree.root listMix (hypercubeFaceTree m)) (Q.one :: zeros (m + 1)) :=
+    listEqv_trans (root_map_cons Q.one (signTree (m + 1))) ⟨Q.eqv_refl _, root_signTree_zeros (m + 1)⟩
+  have hnorm1 : Q.eqv (listLinf (MartingaleTree.root listMix (hypercubeFaceTree m))) Q.one := by
+    have h1 := listLinf_eqv_congr hroot
+    have h2 : Q.eqv (listLinf (Q.one :: zeros (m + 1))) (Q.max Q.one Q.zero) :=
+      q_max_eqv_congr (by decide) (listLinf_zeros (m + 1))
+    exact Q.eqv_trans h1 (Q.eqv_trans h2 (by decide))
+  have hlb_half : Q.mk' 1 2 ≤ phi (MartingaleTree.root listMix (hypercubeFaceTree m)) := by
+    have heq : Q.eqv (Q.mk' 1 2) (Q.mk' 1 2 * Q.sq (listLinf (MartingaleTree.root listMix (hypercubeFaceTree m)))) :=
+      Q.eqv_trans (by decide) (q_mul_eqv_congr (Q.eqv_refl _) (q_sq_eqv_congr (Q.eqv_symm hnorm1)))
+    exact Q.le_of_eqv_left heq hlb
+  have hval : MartingaleTree.expectedVal phi (hypercubeFaceTree m) ≤ Q.mk' ((m + 1 : Nat) : Int) 2 :=
+    expectedVal_le_const phi _ _ hleaves
+  have hqv : Q.eqv (MartingaleTree.expectedQuadVar listMix listLinfDist (hypercubeFaceTree m)) (Q.ofNat (m + 1)) :=
+    Q.eqv_trans (expectedQuadVar_map_cons Q.one (signTree (m + 1))) (expectedQuadVar_signTree (m + 1))
+  have hub_eq : Q.eqv
+      (Q.mk' ((m + 1 : Nat) : Int) 2 - Q.mk' 1 2 * Q.one * MartingaleTree.expectedQuadVar listMix listLinfDist (hypercubeFaceTree m))
+      Q.zero := by
+    have h1 : Q.eqv
+        (Q.mk' ((m + 1 : Nat) : Int) 2 - Q.mk' 1 2 * Q.one * MartingaleTree.expectedQuadVar listMix listLinfDist (hypercubeFaceTree m))
+        (Q.mk' ((m + 1 : Nat) : Int) 2 - Q.mk' 1 2 * Q.one * Q.ofNat (m + 1)) :=
+      q_sub_eqv_congr (Q.eqv_refl _) (q_mul_eqv_congr (Q.eqv_refl _) hqv)
+    have h2 : Q.eqv (Q.mk' ((m + 1 : Nat) : Int) 2 - Q.mk' 1 2 * Q.one * Q.ofNat (m + 1)) Q.zero := by
+      unfold Q.eqv Q.zero Q.one Q.ofNat Q.mk'
+      change (((m + 1 : Nat) : Int) * (((2 * 1) * 1 : Nat) : Int) + (-(1 * 1 * ((m + 1 : Nat) : Int))) * 2) * 1
+           = 0 * ((2 * ((2 * 1) * 1) : Nat) : Int)
+      omega
+    exact Q.eqv_trans h1 h2
+  have hub : phi (MartingaleTree.root listMix (hypercubeFaceTree m)) ≤ Q.zero :=
+    Q.le_of_eqv_right hub_eq (Q.le_trans htree (Q.add_le_add hval (Q.le_refl _)))
+  exact Q.not_lt_of_le (Q.le_trans hlb_half hub) (by decide)
+
 /-! ### Exact Depth-2 vs Depth-1 Separation on Concrete Algorithm (N=1 SignGD-SD, Candidate A) -/
 
 /-- Candidate A for N=1 l_inf-Steepest Descent (alpha=1, L=1, R=1, f_1 = 1/4):

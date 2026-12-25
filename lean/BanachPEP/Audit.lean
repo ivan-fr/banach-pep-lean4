@@ -1,7 +1,7 @@
 /-
   BanachPEP/Audit.lean
-  Complete exact-set axiom audit covering ALL 110 public theorems
-  declared in BanachPEP (foundation: 33, domain: 77).
+  Complete exact-set axiom audit covering ALL 113 public theorems
+  declared in BanachPEP (foundation: 33, domain: 80).
 -/
 import BanachPEP.MainTheorem
 
@@ -45,6 +45,9 @@ import BanachPEP.MainTheorem
 #print axioms BanachPEP.MartingaleHierarchy.thm3_sos_identity
 #print axioms BanachPEP.MartingaleHierarchy.thm3_depth_induction_step
 #print axioms BanachPEP.MartingaleHierarchy.thm3_depth_m_plus_1_exact_violation
+#print axioms BanachPEP.MartingaleHierarchy.thm3_depth_m_tree_survival
+#print axioms BanachPEP.MartingaleHierarchy.thm3_hypercube_tree_spec
+#print axioms BanachPEP.MartingaleHierarchy.thm3_hypercube_depth_m_plus_1_impossible
 #print axioms BanachPEP.MartingaleHierarchy.candA_all_pairwise_cocoercive
 #print axioms BanachPEP.MartingaleHierarchy.thm3_candA_depth2_impossible_dyadic
 #print axioms BanachPEP.MartingaleHierarchy.thm3_candA_depth2_impossible_stronger

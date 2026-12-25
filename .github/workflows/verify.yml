@@ -1,4 +1,4 @@
-name: Verify Banach-Norm PEP v1.0.0
+name: Verify Banach-Norm PEP v1.0.1
 
 on:
   push:

@@ -47,7 +47,7 @@
 \title{\textbf{Banach-Norm Smooth Interpolation and\\ Non-Euclidean Performance Estimation}}
 \author{Ivan Be\v{s}evi\'{c}\\
 \small Independent Researcher}
-\date{December 25, 2026}
+\date{December 25, 2026 \quad (Version 1.0.1)}
 
 \begin{document}
 \maketitle
@@ -63,7 +63,7 @@ We develop a foundational theory of smooth interpolation and performance estimat
 (5)~\emph{Breakdown of Drori--Teboulle and Over-Relaxation in Convex Steepest Descent}: loss of Fej\'er monotonicity ($\|x_k-x^*\|_\infty$ exceeding $2.10R$) causes exact $\ell_\infty$-, $\ell_1$-, and spectral-norm steepest descent on explicit $C^{1,1}$ dual-max witnesses to exceed the Euclidean Drori--Teboulle rate $\frac{LR^2}{4N+2}$ by $1.394\times$ at $N=1$, by $2.065\times$ at the Euclidean-optimal over-relaxation step $\alpha = 3/(2L)$ (where over-relaxation strictly degrades worst-case error), and by $2.015\times$ at $N=6$.
 (6)~\emph{Nonconvex Exact 1D Rate and 2D/Matrix Dimension Jump}: constant-step nonconvex SignGD has exact zero-gap 1D minimax rate $\sqrt{2L\Delta/(2N+1)}$, whereas in dimension $d \ge 2$ (and on $2\times 2$ matrices under $\|\cdot\|_{\mathrm{op}}$) for $N=1$ an elementary quadratic achieves $\sqrt{L\Delta}$ for every step size $\eta > 0$---jumping by $\sqrt{3/2}$ to match the textbook descent-lemma upper bound with zero gap.
 
-All algebraic cores, global smoothness proofs, universal martingale soundness theorems, and exact rational multi-step $C^{1,1}$ separation certificates are formally machine-checked in pure-kernel Lean~4.37.0 (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_\allowbreak{}decide}, 110/110 audited public theorems comprising 77 domain theorems and 33 rational-arithmetic foundation lemmas), independently cross-checked by zero-float Python and strict ISO~C99 arbitrary-precision rational verifiers passing a 16-case dual tamper suite.
+All algebraic cores, global smoothness proofs, universal martingale soundness and arbitrary-depth strict-infinitude theorems, and exact rational multi-step $C^{1,1}$ separation certificates are formally machine-checked in pure-kernel Lean~4.37.0 (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_\allowbreak{}decide}, 113/113 audited public theorems comprising 80 domain theorems and 33 rational-arithmetic foundation lemmas), independently cross-checked by zero-float Python and strict ISO~C99 arbitrary-precision rational verifiers passing a 16-case dual tamper suite.
 \end{abstract}
 
 \tableofcontents
@@ -82,9 +82,9 @@ hold~\cite[Theorem~4]{TaylorHendrickxGlineur2017}. Because~\eqref{eq:eucl-coco} 
 
 In contemporary optimization and deep learning, however, leading first-order algorithms are natively \emph{non-Euclidean}:
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{SignGD / $\ell_\infty$-steepest descent} (and its momentum variants such as Lion and Adam-family geometry) measures smoothness in $(\R^d,\|\cdot\|_\infty)$ with dual norm $\|\cdot\|_1$~\cite{BernsteinEtAl2018,Kovalev2025}.
+  \item \textbf{SignGD / $\ell_\infty$-steepest descent} (and its momentum variants such as Lion and Adam-family geometry) measures smoothness in $(\R^d,\|\cdot\|_\infty)$ with dual norm $\|\cdot\|_1$~\cite{BernsteinEtAl2018,BernsteinNewhouse2024,Kovalev2025}.
   \item \textbf{Gauss--Southwell steepest coordinate descent} measures smoothness in $(\R^d,\|\cdot\|_1)$ with dual norm $\|\cdot\|_\infty$~\cite{NutiniEtAl2015}.
-  \item \textbf{Spectral-norm matrix descent (Muon)} operates on matrix spaces $(\R^{m\times n},\|\cdot\|_{\op})$ with dual nuclear norm $\|\cdot\|_{\nuc}$ and polar-factor update $X_{k+1} = X_k - \eta\,\mathrm{msign}(\nabla f(X_k))$~\cite{JordanEtAl2024,Kovalev2025,TaoYuZouZhang2026}.
+  \item \textbf{Spectral-norm matrix descent (Muon)} operates on matrix spaces $(\R^{m\times n},\|\cdot\|_{\op})$ with dual nuclear norm $\|\cdot\|_{\nuc}$ and polar-factor update $X_{k+1} = X_k - \eta\,\mathrm{msign}(\nabla f(X_k))$~\cite{JordanEtAl2024,BernsteinNewhouse2024,PethickEtAl2025,Kovalev2025,TaoYuZouZhang2026}.
 \end{itemize}
 In all three geometries, the squared norm $\frac{1}{2}\|\cdot\|^2$ is \emph{non-differentiable} (its subdifferential is multi-valued at ties and singular-value degeneracies) and lacks a Hilbertian inner-product structure. Consequently, neither Hilbert-space PEP~\cite{TaylorHendrickxGlineur2017} nor smooth Bregman/relative-smoothness PEP~\cite{DragomirTaylorAspremontBolte2021}---which requires a differentiable Legendre kernel $h$---applies directly.
 
@@ -157,20 +157,20 @@ Nonconvex SignGD / Muon ($N=1$, $L=\Delta=1$) & Dimension-independent 1D reducti
 
 \subsection{Relation to Prior Work}
 
-\textbf{Euclidean and Bregman PEP.}
-Taylor, Hendrickx, and Glineur~\cite{TaylorHendrickxGlineur2017,TaylorHendrickxGlineur2017b} established exact finite-point interpolation for $\mathcal{F}_{\mu,L}(H,\|\cdot\|_2)$ and $\mathcal{F}_{-L,L}(H,\|\cdot\|_2)$ in Hilbert spaces. Dragomir, Taylor, d'Aspremont, and Bolte~\cite{DragomirTaylorAspremontBolte2021} extended PEP to $L$-relative smoothness with respect to a differentiable Legendre reference kernel $h$, recovering exact pairwise Bregman interpolation when $h$ is smooth and convex; their framework does not apply to non-differentiable squared norms such as $\frac{1}{2}\|\cdot\|_\infty^2$, $\frac{1}{2}\|\cdot\|_1^2$, or $\frac{1}{2}\|\cdot\|_{\op}^2$. Rubbens, Hendrickx, and Taylor~\cite{RubbensHendrickxTaylor2025} recently proposed a general algorithmic constraint-strengthening framework for PEP when exact interpolation conditions are unknown, and He, Mo, and Wang~\cite{HeMoWang2026} introduced a relaxed non-Euclidean PEP yielding an upper bound $1.91LD^2/N$ for projection-free Frank--Wolfe. Our Theorems~\ref{thm:rigidity}--\ref{thm:nonconvex-phi} explain \emph{why} no finite set of pairwise conditions can be exact in any non-Hilbert Banach space, identify the exact martingale interpolation hierarchy $\mathcal{C}_k$ and nonconvex conjugate $\Phi_{E,L}$, and exhibit explicit $C^{1,1}$ witnesses proving strict separation from Euclidean rates.
+\textbf{Euclidean, Nonconvex, and Bregman PEP.}
+Taylor, Hendrickx, and Glineur~\cite{TaylorHendrickxGlineur2017,TaylorHendrickxGlineur2017b} established exact finite-point interpolation for $\mathcal{F}_{\mu,L}(H,\|\cdot\|_2)$~\cite[Theorem~4]{TaylorHendrickxGlineur2017} and for nonconvex $L$-smooth functions $\mathcal{F}_{-L,L}(H,\|\cdot\|_2)$~\cite[Theorem~3.10]{TaylorHendrickxGlineur2017b} in Hilbert spaces; Rotaru, Glineur, and Patrinos~\cite{RotaruGlineurPatrinos2026} recently completed the exact constant-stepsize Euclidean worst-case analysis across all convex and nonconvex regimes. Dragomir, Taylor, d'Aspremont, and Bolte~\cite{DragomirTaylorAspremontBolte2021} extended PEP to $L$-relative smoothness with respect to a differentiable Legendre reference kernel $h$, recovering exact pairwise Bregman interpolation when $h$ is smooth and convex; their framework does not apply to non-differentiable squared norms such as $\frac{1}{2}\|\cdot\|_\infty^2$, $\frac{1}{2}\|\cdot\|_1^2$, or $\frac{1}{2}\|\cdot\|_{\op}^2$. Rubbens, Hendrickx, and Taylor~\cite{RubbensHendrickxTaylor2025} proposed a general iterative algorithmic procedure to strengthen algebraic descriptions of function and operator classes (illustrating it on Euclidean blockwise smooth, uniformly convex, and monotone classes), and He, Mo, and Wang~\cite{HeMoWang2026} developed horizon-independent and non-Euclidean PEP relaxations for projection-free Frank--Wolfe methods achieving $1.91LD^2/N$. Our Theorems~\ref{thm:rigidity}--\ref{thm:nonconvex-phi} explain \emph{why} no finite set of pairwise conditions can be exact in any non-Hilbert Banach space, identify the exact isometric martingale interpolation hierarchy $\mathcal{C}_k$ and nonconvex conjugate $\Phi_{E,L}$, and exhibit explicit $C^{1,1}$ witnesses proving strict separation from Euclidean rates.
 
-\textbf{$C^{1,1}$ Extension Theory and Banach Geometry.}
-Azagra, Le Gruyer, and Mudarra~\cite{AzagraLeGruyerMudarra2018} and Daniilidis, Haddou, Le Gruyer, and Ley~\cite{DaniilidisEtAl2018} derived explicit optimal $C^{1,1}$ extensions on Hilbert spaces and qualitative $C^{1,\omega}$ extensions on superreflexive Banach spaces via equivalent smooth renormings (which distort the norm and lose the exact smoothness constant $L$). Our Theorem~\ref{thm:martingale-char} gives an \emph{isometric} (constant-preserving) exact characterization for arbitrary normed spaces $(E,\|\cdot\|)$, directly mirroring Pisier's celebrated martingale characterization of uniformly smooth/convex Banach spaces~\cite{Pisier1975} and the optimal $2$-uniform convexity constants of Ball, Carlen, and Lieb~\cite{BallCarlenLieb1994}.
+\textbf{$C^{1,1}$ Extension Theory, Finiteness Principles, and Banach Geometry.}
+Sch\"onbeck~\cite{Schonbeck1966} proved that Kirszbraun's contraction-extension property characterizes Hilbert spaces among strictly convex Banach spaces; Theorem~\ref{thm:rigidity} establishes the exact smooth-convex $1$-jet counterpart for pairwise co-coercivity at $N=3$. For differentiable $C^{1,1}$ extensions, Wells~\cite{Wells1973} proved Whitney-type $C^{1,1}$ extension in Hilbert spaces alongside obstructions in $c_0$, Le~Gruyer~\cite{LeGruyer2009} derived minimal-constant nonconvex $C^{1,1}$ extensions on Hilbert spaces, and Azagra, Le~Gruyer, and Mudarra~\cite{AzagraMudarra2017,AzagraLeGruyerMudarra2018} together with Daniilidis, Haddou, Le~Gruyer, and Ley~\cite{DaniilidisEtAl2018} obtained explicit optimal $C^{1,1}$ convex extensions on Hilbert spaces and qualitative $C^{1,\omega}$ extensions on superreflexive Banach spaces via equivalent smooth renormings (which distort the norm and lose the exact smoothness constant $L$). Likewise, Drake~\cite{Drake2024} recently established finiteness principles for smooth convex functions in $\R^n$ (with sharp constant $k^\#=5$ in 1D) allowing a dimension-dependent seminorm distortion $C(n)$. By contrast, our Theorems~\ref{thm:martingale-char}--\ref{thm:strict-infinitude} give an \emph{isometric} (exact constant-$L$-preserving) characterization for arbitrary normed spaces $(E,\|\cdot\|)$, showing that exact constant preservation forces an infinite martingale hierarchy mirroring Pisier's martingale characterization of uniformly smooth/convex Banach spaces~\cite{Pisier1975} and the sharp $2$-uniform convexity constants of Ball, Carlen, and Lieb~\cite{BallCarlenLieb1994}.
 
-\textbf{Complexity of SignGD and Muon.}
-Recent asymptotic lower-bound analyses for SignGD and Muon~\cite{Kovalev2025,TaoYuZouZhang2026} study dimension-dependent oracle complexity or stochastic/nonconvex asymptotics as $N\to\infty$. Our Theorems~\ref{thm:convex-sd} and~\ref{thm:nonconvex-jump} instead address exact \emph{finite-horizon} deterministic performance ($N=1,\dots,6$ convex; exact $N$-step 1D vs.\ 2D/Matrix nonconvex) with explicit machine-checked $C^{1,1}$ functions.
+\textbf{Complexity of Non-Euclidean Steepest Descent, SignGD, and Muon.}
+Guzm\'an and Nemirovski~\cite{GuzmanNemirovski2015} established classical information-based oracle lower bounds for large-scale smooth convex optimization over $\ell_p$ and $\ell_\infty$ balls, while recent norm-constrained LMO and trust-region analyses~\cite{BernsteinNewhouse2024,PethickEtAl2025,Kovalev2025} and complexity-separation studies for SignSGD and Muon~\cite{TaoYuZhang2026,TaoYuZouZhang2026} analyze asymptotic or stochastic dimension-dependent complexities as $N\to\infty$. Our Theorems~\ref{thm:convex-sd} and~\ref{thm:nonconvex-jump} instead address exact \emph{finite-horizon} deterministic steepest-descent performance ($N=1,\dots,6$ convex; exact $N$-step 1D vs.\ 2D/Matrix nonconvex) with explicit machine-checked $C^{1,1}$ functions. For completeness, Theorem~\ref{thm:nonconvex-jump}(1) consolidates the exact 1D scalar SignGD V-sawtooth rate from our prior work on \texttt{bfloat16} Muon certification~\cite{Besevic2026Muon} so as to establish the exact baseline for the new step-size-invariant 2D and $2\times 2$ matrix dimension jump in Theorem~\ref{thm:nonconvex-jump}(2).
 
 \subsection{Scope of Pure Proofs vs.\ Formal Machine Verification}
 
 We deliberately structure this paper as a self-contained pure-mathematics contribution whose proofs are readable without a computer, reinforced by a pure-kernel Lean~4.37.0 formalization (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_\allowbreak{}decide}, zero custom axioms) and independent zero-float Python and strict ISO~C99 verifiers. To maintain complete transparency regarding formalization scope:
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Formalized in Lean~4.37.0 (110 public theorems: 77 domain theorems [70.0\%] and 33 exact rational-arithmetic foundation lemmas in \texttt{RatArith} [30.0\%]):} all constructive $2$-point interpolation proofs, all $3$-point impossibility theorems (including the abstract Jordan--von Neumann obstruction and $2\times 2$ spectral lift), universal arbitrary-depth martingale soundness (Theorem~\ref{thm:martingale-char}, necessity direction), the exact SOS induction step and depth-$(m+1)$ violation $1/2$ for all $m \in \N$, universal Depth-$1$ survival and Depth-$2$ refutation of Candidate~A, universal soundness of $\Phi_{E,L}$, global $1$-smoothness of Witness~A and Witness~B (including non-vacuous habitation of quadratic smoothness bounds), universal Banach Schwarz obstruction $|\alpha|\le 1/2$, universal Depth-$0$ upper bound, the $45^\circ$ isometry between $(\R^2,\ell_\infty)$ and $(\R^2,\ell_1)$, arbitrary-dimension unnormalized $\ell_1$ Cauchy--Schwarz, universal $1$-strong convexity of weighted-quadratic dual-max potentials $\phi = \max_r \phi_r$, a universal soundness bridge certifying all $7$ multi-step $C^{1,1}$ witnesses ($N=1\dots 6$), the exact 1D nonconvex balance-point bound, and the universal global $1$-smoothness and step-size-invariant 2D/$2\times 2$ matrix dimension jump (including zero-tie-breaking perturbations).
+  \item \textbf{Formalized in Lean~4.37.0 (113 public theorems: 80 domain theorems [70.8\%] and 33 exact rational-arithmetic foundation lemmas in \texttt{RatArith} [29.2\%]):} all constructive $2$-point interpolation proofs, all $3$-point impossibility theorems (including the abstract Jordan--von Neumann obstruction and $2\times 2$ spectral lift), universal arbitrary-depth martingale soundness (Theorem~\ref{thm:martingale-char}, necessity direction), end-to-end arbitrary-depth strict infinitude of the hierarchy for all $m \in \N$ (universal depth-$\le m$ tree survival \texttt{thm3\_\allowbreak{}depth\_\allowbreak{}m\_\allowbreak{}tree\_\allowbreak{}survival} together with the explicit recursive $2^{m+1}$-leaf hypercube-face binary tree \texttt{hypercubeFaceTree} in $\Q^{m+2}$ refuting every $1$-strongly convex $\phi$ at depth $m+1$ in \texttt{thm3\_\allowbreak{}hypercube\_\allowbreak{}depth\_\allowbreak{}m\_\allowbreak{}plus\_\allowbreak{}1\_\allowbreak{}impossible}), universal Depth-$1$ survival and Depth-$2$ refutation of Candidate~A, universal soundness of $\Phi_{E,L}$, global $1$-smoothness of Witness~A and Witness~B (including non-vacuous habitation of quadratic smoothness bounds), universal Banach Schwarz obstruction $|\alpha|\le 1/2$, universal Depth-$0$ upper bound, the $45^\circ$ isometry between $(\R^2,\ell_\infty)$ and $(\R^2,\ell_1)$, arbitrary-dimension unnormalized $\ell_1$ Cauchy--Schwarz, universal $1$-strong convexity of weighted-quadratic dual-max potentials $\phi = \max_r \phi_r$, a universal soundness bridge certifying all $7$ multi-step $C^{1,1}$ witnesses ($N=1\dots 6$), the exact 1D nonconvex balance-point bound, and the universal global $1$-smoothness and step-size-invariant 2D/$2\times 2$ matrix dimension jump (including zero-tie-breaking perturbations).
   \item \textbf{Proved analytically in prose (outside pure-kernel $\Q$-Lean):} standard real-analysis steps invoking completeness of $\R$ (Fenchel--Moreau biconjugation $f = \phi^*$ on infinite-dimensional Banach spaces, the Jordan--von Neumann theorem~\cite{JordanVonNeumann1935}, Ball--Carlen--Lieb $\ell_p$/Schatten-$p$ renorming upper bounds~\cite{BallCarlenLieb1994}, and completeness/compactness in the sufficiency direction of Theorem~\ref{thm:martingale-char}).
   \item \textbf{Honest qualification on multi-step rates:} our multi-step convex witnesses for $N=1,\dots,6$ in Theorem~\ref{thm:convex-sd} are exact certified $C^{1,1}$ \emph{lower bounds} proving strict separation from Euclidean rates; computing the exact global supremum of the infinite-depth Banach PEP for general $N \ge 1$ remains open (Section~\ref{sec:open}).
 \end{itemize}
@@ -214,7 +214,7 @@ Let $(E,\|\cdot\|)$ be a real Banach space and $L > 0$.
 \end{proposition}
 
 \begin{proof}
-This is a standard consequence of infimal convolution and Fenchel duality; see e.g.\ \cite[Theorem~3.5.10]{Zalinescu2002} and~\cite[Theorem~1]{KakadeShalevShwartzTewari2012}. For part~(2), strong convexity~\eqref{eq:sc-def} implies that for every $x,y \in E$ and every subgradient $g_x \in \partial f(x), g_y \in \partial f(y)$, we have $x \in \partial\phi(g_x)$ and $y \in \partial\phi(g_y)$, whence
+This is a standard consequence of infimal convolution and Fenchel duality; see e.g.\ \cite[Theorem~3.5.10]{Zalinescu2002} and~\cite{KakadeShalevShwartzTewari2012}. For part~(2), strong convexity~\eqref{eq:sc-def} implies that for every $x,y \in E$ and every subgradient $g_x \in \partial f(x), g_y \in \partial f(y)$, we have $x \in \partial\phi(g_x)$ and $y \in \partial\phi(g_y)$, whence
 \[
 \phi(g_y) \ge \phi(g_x) + \ip{x}{g_y - g_x} + \frac{1}{2L}\dnorm{g_y - g_x}^2, \qquad
 \phi(g_x) \ge \phi(g_y) + \ip{y}{g_x - g_y} + \frac{1}{2L}\dnorm{g_x - g_y}^2.
@@ -519,7 +519,7 @@ For $k=0$, $h_0(g_0)=0$ and $h_0(g_i)=c_m$ on nonzero vertices (and $+\infty$ el
 &\ge \Big(c_m - \frac{k}{2}\Big)s(g) - \frac{\lambda(1-\lambda)}{2}\big(s(u)+s(v)\big)^2\\
 &\ge \Big(c_m - \frac{k+1}{2}\Big)s(g).
 \end{align*}
-(Formalized in \texttt{MartingaleHierarchy.\allowbreak thm3\_\allowbreak{}depth\_\allowbreak{}induction\_\allowbreak{}step}.) Taking the infimum over $(u,v,\lambda)$ completes the induction. At $k = m$ with $c_m = \frac{m+1}{2}$, we obtain $h_m(g) \ge \frac{1}{2}s(g) \ge \frac{1}{2}s(g)^2 \ge \frac{1}{2}\dnorm{g}^2 = \psi_0(g)$.
+(Formalized inductively for all depths $m \in \N$ and all depth-$\le m$ binary trees in \texttt{MartingaleHierarchy.\allowbreak thm3\_\allowbreak{}depth\_\allowbreak{}induction\_\allowbreak{}step} and \texttt{thm3\_\allowbreak{}depth\_\allowbreak{}m\_\allowbreak{}tree\_\allowbreak{}survival}.) Taking the infimum over $(u,v,\lambda)$ completes the induction. At $k = m$ with $c_m = \frac{m+1}{2}$, we obtain $h_m(g) \ge \frac{1}{2}s(g) \ge \frac{1}{2}s(g)^2 \ge \frac{1}{2}\dnorm{g}^2 = \psi_0(g)$.
 
 \emph{Vertex supports in~(1).} Fix $i \in \{1,\dots,d\}$ and define the linear functional $a_i(g) := 1 - g_i \in [0,1]$ on $\conv\{0,e_1,\dots,e_d\}$. For any $u,v \in \conv$, since $\sum_{j\ne i} u_j \le 1 - u_i = a_i(u)$ and similarly for $v$, we have $\|u - e_i\|_1 \le 2 a_i(u)$ and
 \[
@@ -537,7 +537,7 @@ At $k = m$, since $3m+3 \ge 2m + c_m + 2$ and $2 a_i(g)^2 \le 2 a_i(g)$ on $[0,1
 \end{align*}
 Hence the simplex dataset lies in $\mathcal{C}_m(\R^d,\|\cdot\|_\infty,1)$.
 
-\emph{Vertex supports in~(2).} Fix $s \in \{\pm 1\}^{d-1}$ and define the linear functional $a_s(g) := \frac{1}{2d}\ip{g_s}{g_s - g} \in [0,1]$ on $\conv(\{0\}\cup\{g_{s'}\})$. Note $a_s(g_s)=0$, $a_s(0)=\frac{1}{2}$, and $a_s(g_{s'}) = \frac{d_H(s,s')}{d} \ge \frac{1}{d}$ for $s'\ne s$. Every coordinate of $g_s - u$ is nonnegative and bounded by $2$, so $\|u - g_s\|_\infty \le \min(2, 2d\,a_s(u))$, whence $\|u - v\|_\infty \le 2d(a_s(u)+a_s(v))$ and $\frac{1}{2}\|g - g_s\|_\infty^2 \le 2d\,a_s(g)$. Applying Lemma~\ref{lem:sos} inductively gives $h_k(g) \ge c_m - (2d^2 k + 2d c_m)a_s(g)$ (base case $k=0$: at $g_s$, $a_s=0$; at $0$, $a_s=\frac{1}{2}$ gives $c_m - d c_m \le 0$; at $g_{s'}$, $a_s \ge \frac{1}{d}$ gives $\le -c_m \le h_0(g_{s'})$). Setting $x_s := (dm + c_m + 1)g_s$ yields $\ip{x_s}{g - g_s} = -2d(dm + c_m + 1)a_s(g)$, so
+\emph{Vertex supports in~(2).} Fix $s \in \{\pm 1\}^{d-1}$ and define the linear functional $a_s(g) := \frac{1}{2d}\ip{g_s}{g_s - g} \in [0,1]$ on $\conv(\{0\}\cup\{g_{s'}\})$. Note $a_s(g_s)=0$, $a_s(0)=\frac{1}{2}$, and $a_s(g_{s'}) = \frac{d_H(s,s')}{d} \ge \frac{1}{d}$ for $s'\ne s$. For each coordinate $j$, since $g_{s,j} \in \{\pm 1\}$ and $u_j \in [-1,1]$, we have $|g_{s,j} - u_j| = g_{s,j}(g_{s,j} - u_j) \in [0,2]$, so $\|u - g_s\|_\infty \le \min(2, \sum_j |g_{s,j}-u_j|) = \min(2, 2d\,a_s(u))$, whence $\|u - v\|_\infty \le 2d(a_s(u)+a_s(v))$ and $\frac{1}{2}\|g - g_s\|_\infty^2 \le \frac{1}{2}\cdot 2 \cdot 2d\,a_s(g) = 2d\,a_s(g)$. Applying Lemma~\ref{lem:sos} inductively gives $h_k(g) \ge c_m - (2d^2 k + 2d c_m)a_s(g)$ (base case $k=0$: at $g_s$, $a_s=0$; at $0$, $a_s=\frac{1}{2}$ gives $c_m - d c_m \le 0$; at $g_{s'}$, $a_s \ge \frac{1}{d}$ gives $\le -c_m \le h_0(g_{s'})$). Setting $x_s := (dm + c_m + 1)g_s$ yields $\ip{x_s}{g - g_s} = -2d(dm + c_m + 1)a_s(g)$, so
 \[
 \psi_s(g) \;\le\; c_m - (2d^2 m + 2d c_m + 2d)a_s(g) + 2d\,a_s(g) \;=\; c_m - (2d^2 m + 2d c_m)a_s(g) \;\le\; h_m(g),
 \]
@@ -549,7 +549,7 @@ Consider the complete balanced binary martingale of depth $m+1$ whose $2^{m+1}$ 
 \[
 h_{m+1}(\bar{g}) \;\le\; c_m - (m+1)\cdot\frac{1}{2} \;=\; 0 \;<\; \frac{1}{2} \;=\; \frac{1}{2}\dnorm{\bar{g}}^2 \;\le\; \psi(\bar{g}),
 \]
-an exact violation of $\frac{1}{2}$ for every $m \ge 0$ (formalized in \texttt{MartingaleHierarchy.\allowbreak thm3\_\allowbreak{}depth\_\allowbreak{}m\_\allowbreak{}plus\_\allowbreak{}1\_\allowbreak{}exact\_\allowbreak{}violation}).
+an exact violation of $\frac{1}{2}$ for every $m \ge 0$ (formalized both arithmetically in \texttt{thm3\_\allowbreak{}depth\_\allowbreak{}m\_\allowbreak{}plus\_\allowbreak{}1\_\allowbreak{}exact\_\allowbreak{}violation} and end-to-end via the explicit recursive $2^{m+1}$-leaf hypercube-face binary tree \texttt{hypercubeFaceTree} in $\Q^{m+2}$ in \texttt{thm3\_\allowbreak{}hypercube\_\allowbreak{}tree\_\allowbreak{}spec} and \texttt{thm3\_\allowbreak{}hypercube\_\allowbreak{}depth\_\allowbreak{}m\_\allowbreak{}plus\_\allowbreak{}1\_\allowbreak{}impossible}).
 
 In~(1), the upper bound $c_{\mathrm{exact}} = O(\log d)$ follows from Ball--Carlen--Lieb~\cite{BallCarlenLieb1994}: for $p \in (1,2]$, the function $\phi_p(g) := \frac{d^{2 - 2/p}}{2(p-1)}\|g\|_p^2$ is $1$-strongly convex w.r.t.\ $\|\cdot\|_1$ (since $\frac{1}{2(p-1)}\|\cdot\|_p^2$ is $1$-strongly convex w.r.t.\ $\|\cdot\|_p$ and $\|g\|_1 \le d^{1-1/p}\|g\|_p$), and at $p = 1 + \frac{1}{2\ln d}$ achieves $\phi_p(e_i) = O(\log d)$. In~(2), $\phi(g) := \frac{1}{2}\|g\|_2^2$ is $1$-strongly convex w.r.t.\ $\|\cdot\|_\infty$ (since $\|u\|_2^2 \ge \|u\|_\infty^2$) and satisfies $\phi(0)=0$, $\phi(g_s) = \frac{d}{2}$, $\nabla \phi(g_s) = g_s$, attaining the depth-$(d-1)$ martingale lower bound $c \ge \frac{d}{2}$ with \emph{zero gap}.
 
@@ -580,7 +580,7 @@ an exact violation of $\frac{1}{512}$. Replacing $\lambda_v = \frac{1}{2}$ by $\
 \label{sec:thm4}
 % ============================================================================
 
-For $L$-smooth nonconvex functions on a Hilbert space $(H,\|\cdot\|_2)$, Taylor, Hendrickx, and Glineur~\cite[Theorem~7]{TaylorHendrickxGlineur2017b} proved that a $2$-point dataset $\{(x,g_x,f_x),(y,g_y,f_y)\}$ is $\mathcal{F}_{-L,L}(H,\|\cdot\|_2)$-interpolable if and only if
+For $L$-smooth nonconvex functions on a Hilbert space $(H,\|\cdot\|_2)$, Taylor, Hendrickx, and Glineur~\cite[Theorem~3.10]{TaylorHendrickxGlineur2017b} (building on minimal $C^{1,1}$ extensions~\cite{LeGruyer2009}; see also~\cite{RotaruGlineurPatrinos2026}) proved that a $2$-point dataset $\{(x,g_x,f_x),(y,g_y,f_y)\}$ is $\mathcal{F}_{-L,L}(H,\|\cdot\|_2)$-interpolable if and only if
 \begin{equation}
 \label{eq:eucl-nonconvex}
 \left|f_y - f_x - \frac{1}{2}\ip{g_x + g_y}{y - x}\right| \;\le\; \frac{L}{4}\norm{y - x}_2^2 - \frac{1}{4L}\norm{g_y - g_x}_2^2.
@@ -822,7 +822,7 @@ Minimizing the resulting upper bound on $m$ over $\eta > 0$ at $\eta_{\mathrm{tb
 \label{eq:nc-textbook}
 m \;\le\; \sqrt{\frac{2 L \Delta}{N + 1}} \qquad \Big(\text{for } N=1:\quad m \le \sqrt{L\Delta}\Big).
 \end{equation}
-Is~\eqref{eq:nc-textbook} tight? In 1D, the answer is \emph{no}---the exact minimax rate is strictly smaller by $\sqrt{(2N+1)/(N+1)}$ (approaching $\sqrt{2}$ as $N\to\infty$). Remarkably, moving from $d=1$ to $d=2$ (or $2\times 2$ matrices for Muon) produces a sharp \emph{dimension jump} that closes the gap to~\eqref{eq:nc-textbook} completely at $N=1$!
+Is~\eqref{eq:nc-textbook} tight? In 1D, the answer is \emph{no}---as established in our prior certification study~\cite{Besevic2026Muon} and consolidated in Part~(1) below, the exact minimax rate is strictly smaller by $\sqrt{(2N+1)/(N+1)}$ (approaching $\sqrt{2}$ as $N\to\infty$). Remarkably, moving from $d=1$ to $d=2$ (or $2\times 2$ matrices for Muon) produces a sharp \emph{dimension jump} that closes the gap to~\eqref{eq:nc-textbook} completely at $N=1$!
 
 \begin{theorem}[Exact 1D Nonconvex Minimax Rate and 2D/Matrix Dimension Jump]
 \label{thm:nonconvex-jump}
@@ -902,11 +902,11 @@ To eliminate any possibility of algebraic error, hidden assumption vacuity, or f
 
 \subsection{Lean~4.37.0 Library Architecture and Axiom Audit}
 
-The library \texttt{BanachPEP} consists of $9$ compiled modules plus an exact-set axiom auditor \texttt{BanachPEP/\allowbreak{}Audit.lean}. Every public theorem declared across all $9$ modules is checked by \texttt{\#print axioms} (exact set equality: $110/110$ declared public theorems audited, with $0$ missing and $0$ forbidden axioms; only the three standard Lean kernel axioms \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} occur, and $5$ theorems depend on zero axioms). Following transparent formal-verification reporting standards, we disclose the exact module breakdown in Table~\ref{tab:lean-breakdown}: \textbf{77 of 110 public theorems (70.0\%)} are domain-specific theorems of Banach-norm PEP, while \textbf{33 of 110 (30.0\%)} are minimal rational-arithmetic foundation lemmas in \texttt{BanachPEP/\allowbreak{}RatArith.lean}.
+The library \texttt{BanachPEP} consists of $9$ compiled modules plus an exact-set axiom auditor \texttt{BanachPEP/\allowbreak{}Audit.lean}. Every public theorem declared across all $9$ modules is checked by \texttt{\#print axioms} (exact set equality: $113/113$ declared public theorems audited, with $0$ missing and $0$ forbidden axioms; only the three standard Lean kernel axioms \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} occur, and $5$ theorems depend on zero axioms). Following transparent formal-verification reporting standards, we disclose the exact module breakdown in Table~\ref{tab:lean-breakdown}: \textbf{80 of 113 public theorems (70.8\%)} are domain-specific theorems of Banach-norm PEP, while \textbf{33 of 113 (29.2\%)} are minimal rational-arithmetic foundation lemmas in \texttt{BanachPEP/\allowbreak{}RatArith.lean}.
 
 \begin{table}[t]
 \centering
-\caption{Complete module breakdown and theorem traceability of the pure-kernel Lean~4.37.0 library \texttt{BanachPEP} (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_\allowbreak{}decide}, exact-set 110/110 axiom audit).}
+\caption{Complete module breakdown and theorem traceability of the pure-kernel Lean~4.37.0 library \texttt{BanachPEP} (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_\allowbreak{}decide}, exact-set 113/113 axiom audit).}
 \label{tab:lean-breakdown}
 \footnotesize
 \begin{tabular}{@{}lc>{\raggedright\arraybackslash}p{9.2cm}@{}}
@@ -917,13 +917,13 @@ The library \texttt{BanachPEP} consists of $9$ compiled modules plus an exact-se
 \texttt{Norms.lean} & 7 & $\ell_1/\ell_\infty/\|\cdot\|_{\op}/\|\cdot\|_{\nuc}$, dual pairing, 2D weighted CS, diag isometry \\
 \texttt{TwoPointExact.lean} & 7 & Thm.~\ref{thm:rigidity}(1): rank-$1$ $C^{1,1}$ interpolant, global $\hat{L}$-Lipschitz \\
 \texttt{HilbertRigidity.lean} & 6 & Thm.~\ref{thm:rigidity}(2): universal $3$-pt impossibility ($\ell_\infty,\ell_1,\|\cdot\|_{\op}$) \& JvN \\
-\texttt{MartingaleHierarchy.lean} & 9 & Thms.~\ref{thm:martingale-char}--\ref{thm:strict-infinitude}: arbitrary-depth tree soundness, SOS, Cand.~A $\mathcal{C}_1\setminus\mathcal{C}_2$ \\
+\texttt{MartingaleHierarchy.lean} & 12 & Thms.~\ref{thm:martingale-char}--\ref{thm:strict-infinitude}: tree soundness, all-$m$ survival \& hypercube-face impossibility, Cand.~A $\mathcal{C}_1\setminus\mathcal{C}_2$ \\
 \texttt{NonconvexPhi.lean} & 8 & Thm.~\ref{thm:nonconvex-phi}: $\Phi_{E,L}$ soundness, Witness~A/B global $1$-smoothness, $|\alpha|\le\frac{1}{2}$ \\
 \texttt{ConvexSDSeparation.lean} & 29 & Thm.~\ref{thm:convex-sd}: Depth-$0$ UB, $45^\circ$ isometry, $\R^d$ CS, soundness bridge, $N=1\dots 6$ \\
 \texttt{NonconvexMinimax.lean} & 10 & Thm.~\ref{thm:nonconvex-jump}: 1D Case A/B balance, 2D/$2\times 2$ jump, zero-tie-breaking $\delta>0$ \\
 \texttt{MainTheorem.lean} & 1 & \texttt{banach\_\allowbreak{}pep\_\allowbreak{}master\_\allowbreak{}theorem} assembling Theorems~\ref{thm:rigidity}--\ref{thm:nonconvex-jump} \\
 \midrule
-\textbf{Total (70.0\% domain)} & \textbf{110} & \textbf{110/110 exact-set audited (77 domain / 33 foundation); 0 custom axioms; 0 warnings} \\
+\textbf{Total (70.8\% domain)} & \textbf{113} & \textbf{113/113 exact-set audited (80 domain / 33 foundation); 0 custom axioms; 0 warnings} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -968,15 +968,30 @@ D.~Azagra, E.~Le~Gruyer, and C.~Mudarra,
 \emph{Explicit formulas for $C^{1,1}$ and $C^{1,\omega}_{\mathrm{conv}}$ extensions of $1$-jets in Hilbert and superreflexive spaces},
 Journal of Functional Analysis \textbf{274}(10) (2018), 3003--3032.
 
+\bibitem{AzagraMudarra2017}
+D.~Azagra and C.~Mudarra,
+\emph{An extension theorem for convex functions of class $C^{1,1}$ on Hilbert spaces},
+Journal of Mathematical Analysis and Applications \textbf{446}(2) (2017), 1167--1182 (arXiv:1603.00241).
+
 \bibitem{BallCarlenLieb1994}
 K.~Ball, E.~A.~Carlen, and E.~H.~Lieb,
 \emph{Sharp uniform convexity and smoothness inequalities for trace norms},
 Inventiones Mathematicae \textbf{115} (1994), 463--482.
 
+\bibitem{BernsteinNewhouse2024}
+J.~Bernstein and L.~Newhouse,
+\emph{Old optimizer, new norm: an anthology},
+arXiv:2409.20325 (2024).
+
 \bibitem{BernsteinEtAl2018}
 J.~Bernstein, Y.-X.~Wang, K.~Azizzadenesheli, and A.~Anandkumar,
 \emph{signSGD: Compressed optimisation for non-convex problems},
 Proceedings of the 35th International Conference on Machine Learning (ICML), PMLR 80 (2018), 560--569.
+
+\bibitem{Besevic2026Muon}
+I.~Be\v{s}evi\'{c},
+\emph{Pure-kernel Lean~4 certification of exact bfloat16 Newton--Schulz schedules, Polar Express blowup counterexamples, and conditional nonconvex / exact 1D PEP bounds for Muon},
+Release v1.3.1 (December 2026), \url{https://github.com/ivan-fr/ai-muon-minimax-pep-lean4}.
 
 \bibitem{DaniilidisEtAl2018}
 A.~Daniilidis, M.~Haddou, E.~Le~Gruyer, and O.~Ley,
@@ -988,6 +1003,11 @@ R.-A.~Dragomir, A.~B.~Taylor, A.~d'Aspremont, and J.~Bolte,
 \emph{Optimal complexity and certification of Bregman first-order methods},
 Mathematical Programming \textbf{194} (2022), 41--83 (arXiv:1911.08510).
 
+\bibitem{Drake2024}
+M.~K.~Drake,
+\emph{Finiteness principles for smooth convex functions},
+Advances in Mathematics \textbf{445} (2024), 109652 (arXiv:2402.16232).
+
 \bibitem{DroriTaylor2020}
 Y.~Drori and A.~B.~Taylor,
 \emph{Efficient first-order methods for convex minimization: a constructive approach},
@@ -998,9 +1018,14 @@ Y.~Drori and M.~Teboulle,
 \emph{Performance of first-order methods for smooth convex minimization: a novel approach},
 Mathematical Programming \textbf{145} (2014), 451--482.
 
+\bibitem{GuzmanNemirovski2015}
+C.~Guzm\'an and A.~Nemirovski,
+\emph{On lower complexity bounds for large-scale smooth convex optimization},
+Journal of Complexity \textbf{31}(1) (2015), 1--14.
+
 \bibitem{HeMoWang2026}
-Y.~He, X.~Mo, and Z.~Wang,
-\emph{Performance estimation for projection-free methods in non-Euclidean spaces},
+D.~He, L.~Mo, and A.~L.~Wang,
+\emph{Performance estimation for horizon-independent and non-Euclidean algorithm design},
 arXiv:2612.33445 (December 2026).
 
 \bibitem{JordanEtAl2024}
@@ -1026,27 +1051,52 @@ Mathematical Programming \textbf{159} (2016), 81--107.
 \bibitem{Kovalev2025}
 D.~Kovalev,
 \emph{Understanding gradient orthogonalization for deep learning via non-Euclidean trust-region optimization},
-arXiv:2511.11466 (2025).
+arXiv:2503.12645 (2025).
+
+\bibitem{LeGruyer2009}
+E.~Le~Gruyer,
+\emph{Minimal Lipschitz extensions to differentiable functions defined on a Hilbert space},
+Geometric and Functional Analysis \textbf{19}(4) (2009), 1101--1118.
 
 \bibitem{NutiniEtAl2015}
 J.~Nutini, M.~Schmidt, I.~Laradji, M.~Friedlander, and H.~Koepke,
 \emph{Coordinate descent converges faster with the Gauss--Southwell rule than random selection},
 Proceedings of the 32nd International Conference on Machine Learning (ICML), PMLR 37 (2015), 1632--1641.
 
+\bibitem{PethickEtAl2025}
+T.~Pethick, W.-Y.~Xie, K.~Antonakopoulos, Z.-Y.~Zhu, A.~Silveti-Falls, and V.~Cevher,
+\emph{Training deep learning models with norm-constrained LMOs},
+arXiv:2502.07529 (2025).
+
 \bibitem{Pisier1975}
 G.~Pisier,
 \emph{Martingales with values in uniformly convex spaces},
 Israel Journal of Mathematics \textbf{20} (1975), 326--350.
 
+\bibitem{RotaruGlineurPatrinos2026}
+T.~Rotaru, F.~Glineur, and P.~Patrinos,
+\emph{Exact worst-case convergence rates of gradient descent: a complete analysis for all constant stepsizes over nonconvex and convex functions},
+Mathematical Programming (2026), arXiv:2406.17506.
+
 \bibitem{RubbensHendrickxTaylor2025}
 A.~Rubbens, J.~M.~Hendrickx, and A.~B.~Taylor,
 \emph{A constructive approach to strengthen algebraic descriptions of function and operator classes},
-arXiv:2504.14377 (2025).
+Journal of Nonsmooth Analysis and Optimization (2026), arXiv:2504.14377.
+
+\bibitem{Schonbeck1966}
+S.~O.~Sch\"onbeck,
+\emph{Extension of nonlinear contractions},
+Bulletin of the American Mathematical Society \textbf{72} (1966), 99--101.
+
+\bibitem{TaoYuZhang2026}
+H.~Tao, D.~Yu, and L.~Zhang,
+\emph{When and why SignSGD outperforms SGD: a theoretical study based on $\ell_1$-norm lower bounds},
+arXiv:2605.06615 (May 2026).
 
 \bibitem{TaoYuZouZhang2026}
-W.~Tao, C.~Yu, D.~Zou, and T.~Zhang,
-\emph{Lower bounds for non-Euclidean first-order optimization},
-Preprint (November 2026).
+H.~Tao, D.~Yu, D.~Zou, and L.~Zhang,
+\emph{When and why Muon wins: a complexity-theoretic separation from SGD},
+arXiv:2611.41906 (November 2026).
 
 \bibitem{TaylorHendrickxGlineur2017}
 A.~B.~Taylor, J.~M.~Hendrickx, and F.~Glineur,
@@ -1057,6 +1107,11 @@ Mathematical Programming \textbf{161} (2017), 307--345.
 A.~B.~Taylor, J.~M.~Hendrickx, and F.~Glineur,
 \emph{Exact worst-case performance of first-order methods for composite convex optimization},
 SIAM Journal on Optimization \textbf{27}(3) (2017), 1283--1313.
+
+\bibitem{Wells1973}
+J.~C.~Wells,
+\emph{Differentiable functions on Banach spaces with Lipschitz derivatives},
+Journal of Differential Geometry \textbf{8} (1973), 135--152.
 
 \bibitem{Zalinescu2002}
 C.~Z\u{a}linescu,

@@ -1,8 +1,8 @@
 # Banach-Norm Smooth Interpolation and Non-Euclidean Performance Estimation
 
 **Author:** Ivan Bešević (Independent Researcher)  
-**Version:** `1.0.0` (December 25, 2026)  
-**Preprint:** [paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf](paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf) (26 pages)
+**Version:** `1.0.1` (December 25, 2026)  
+**Preprint:** [paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf](paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf) (28 pages)
 
 ---
 
@@ -42,10 +42,10 @@ This repository accompanies the monograph *"Banach-Norm Smooth Interpolation and
 ## Pure-Kernel Lean 4.37.0 Verification Architecture
 
 - **Toolchain:** `leanprover/lean4:v4.37.0` with **zero Mathlib**, **zero `sorry`**, **zero `native_decide`**, **zero custom axioms**, and **zero compiler warnings**.
-- **Exact-set axiom audit (`lean/BanachPEP/Audit.lean`):** **110 / 110** declared public theorems audited (exact set equality `declared == audited`; only standard Lean axioms `propext`, `Quot.sound`, `Classical.choice`, with 5 zero-axiom theorems).
+- **Exact-set axiom audit (`lean/BanachPEP/Audit.lean`):** **113 / 113** declared public theorems audited (exact set equality `declared == audited`; only standard Lean axioms `propext`, `Quot.sound`, `Classical.choice`, with 5 zero-axiom theorems).
 - **Transparent foundation-vs-domain disclosure:**
-  - **77 / 110 (70.0%)** domain theorems across `Norms.lean` (7), `TwoPointExact.lean` (7), `HilbertRigidity.lean` (6), `MartingaleHierarchy.lean` (9), `NonconvexPhi.lean` (8), `ConvexSDSeparation.lean` (29), `NonconvexMinimax.lean` (10), and `MainTheorem.lean` (1).
-  - **33 / 110 (30.0%)** exact rational-arithmetic foundation lemmas in `RatArith.lean`.
+  - **80 / 113 (70.8%)** domain theorems across `Norms.lean` (7), `TwoPointExact.lean` (7), `HilbertRigidity.lean` (6), `MartingaleHierarchy.lean` (12), `NonconvexPhi.lean` (8), `ConvexSDSeparation.lean` (29), `NonconvexMinimax.lean` (10), and `MainTheorem.lean` (1).
+  - **33 / 113 (29.2%)** exact rational-arithmetic foundation lemmas in `RatArith.lean`.
 - **Zero unbridged boolean checkers:** `checkDualMaxCert` is bridged by the universal theorem `thm5_checkDualMaxCert_sound` (proving global $1$-strong convexity of `evalDualMax cert` on $\mathbb{Q}^d$, global affine supports at all anchors, and the Fenchel lower bound) and instantiated on all 7 witnesses (`thm5_cert_n1_a1_sound` through `thm5_cert_n6_a1_sound`).
 - **Non-vacuity by explicit habitation:** `thm4_witnessB_satisfies_quad_bounds` inhabits `IsSmoothQuadBoundsLInf Q.one` universally on $\mathbb{Q}^2$.
 - **Scope boundary:** Infinite-dimensional real-analysis steps (Fenchel–Moreau biconjugation on Banach spaces, Jordan–von Neumann, Ball–Carlen–Lieb $\ell_p$ renorming, completeness in Theorem 2 sufficiency) are proved analytically in the manuscript; all algebraic, geometric, global-smoothness, martingale-soundness, and rational-certificate cores are formally checked in Lean 4.
@@ -99,12 +99,12 @@ banach-pep-lean4/
 │       ├── Norms.lean                  (7 domain theorems)
 │       ├── TwoPointExact.lean          (7 domain theorems — Theorem 1a)
 │       ├── HilbertRigidity.lean        (6 domain theorems — Theorem 1b)
-│       ├── MartingaleHierarchy.lean    (9 domain theorems — Theorems 2 & 3)
+│       ├── MartingaleHierarchy.lean    (12 domain theorems — Theorems 2 & 3)
 │       ├── NonconvexPhi.lean           (8 domain theorems — Theorem 4)
 │       ├── ConvexSDSeparation.lean     (29 domain theorems — Theorem 5)
 │       ├── NonconvexMinimax.lean       (10 domain theorems — Theorem 6)
 │       ├── MainTheorem.lean            (1 master capstone theorem)
-│       └── Audit.lean                  (exact-set 110/110 #print axioms audit)
+│       └── Audit.lean                  (exact-set 113/113 #print axioms audit)
 ├── data/
 │   ├── banach_pep_certificates.json    (exact zero-float rational witnesses)
 │   └── SHA256SUMS
