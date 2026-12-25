@@ -370,7 +370,8 @@ private theorem q_half_step_rearrange (lam el er ql qr d2 : Q) :
 theorem thm3_depth_m_tree_survival
     {E : Type} (mix : Q → E → E → E) (dist : E → E → Q)
     (s h0 : E → Q) (m : Nat)
-    (hs_lin : ∀ (lam : Q) (u v : E), Q.eqv (s (mix lam u v)) ((Q.one - lam) * s u + lam * s v))
+    (hs_lin : ∀ (lam : Q) (u v : E), Q.zero ≤ lam → lam ≤ Q.one →
+      Q.eqv (s (mix lam u v)) ((Q.one - lam) * s u + lam * s v))
     (hs_bounds : ∀ x : E, Q.zero ≤ s x ∧ s x ≤ Q.one)
     (hdist : ∀ u v : E, Q.zero ≤ dist u v ∧ dist u v ≤ s u + s v)
     (hleaf : ∀ g : E, Q.mk' ((m + 1 : Nat) : Int) 2 * s g ≤ h0 g)
@@ -444,7 +445,7 @@ theorem thm3_depth_m_tree_survival
     have hlhs_eq : Q.eqv
         (Q.mk' ((m + 1 - (1 + d) : Nat) : Int) 2 * s (mix lam (MartingaleTree.root mix l) (MartingaleTree.root mix r)))
         ((c - (khalf + Q.mk' 1 2)) * ((Q.one - lam) * s (MartingaleTree.root mix l) + lam * s (MartingaleTree.root mix r))) :=
-      q_mul_eqv_congr hcoeff_eq (hs_lin lam _ _)
+      q_mul_eqv_congr hcoeff_eq (hs_lin lam _ _ h0l h1l)
     exact Q.le_of_eqv_left hlhs_eq hcomb2
 
 /-- Arbitrary-dimension list vector operations for the explicit hypercube-face martingale family. -/
@@ -827,6 +828,314 @@ theorem thm3_hypercube_depth_m_plus_1_impossible (m : Nat)
   have hub : phi (MartingaleTree.root listMix (hypercubeFaceTree m)) ≤ Q.zero :=
     Q.le_of_eqv_right hub_eq (Q.le_trans htree (Q.add_le_add hval (Q.le_refl _)))
   exact Q.not_lt_of_le (Q.le_trans hlb_half hub) (by decide)
+
+/-! ### Concrete Non-Vacuous Instantiation of Depth-m Survival on the Hypercube-Face Cone -/
+
+private theorem q_zero_add_zero : Q.eqv Q.zero (Q.zero + Q.zero) := by decide
+private theorem q_zero_le_half : Q.zero ≤ Q.mk' 1 2 := by decide
+private theorem q_zero_le_one : Q.zero ≤ Q.one := by decide
+
+private theorem q_abs_nonneg_eqv {x : Q} (hx : Q.zero ≤ x) : Q.eqv (Q.abs x) x := by
+  have hxn : 0 ≤ x.num := by change 0 * (x.den : Int) ≤ x.num * 1 at hx; omega
+  unfold Q.eqv Q.abs
+  change (x.num.natAbs : Int) * (x.den : Int) = x.num * (x.den : Int)
+  have he : (x.num.natAbs : Int) = x.num := by omega
+  rw [he]
+
+private theorem q_abs_neg_eqv (x : Q) : Q.eqv (Q.abs (-x)) (Q.abs x) := by
+  unfold Q.eqv Q.abs
+  change ((-x.num).natAbs : Int) * (x.den : Int) = (x.num.natAbs : Int) * (x.den : Int)
+  rw [Int.natAbs_neg]
+
+private theorem q_abs_mul_nonneg_left {c x : Q} (hc : Q.zero ≤ c) :
+    Q.eqv (Q.abs (c * x)) (c * Q.abs x) := by
+  have hcn : 0 ≤ c.num := by change 0 * (c.den : Int) ≤ c.num * 1 at hc; omega
+  unfold Q.eqv Q.abs
+  change ((c.num * x.num).natAbs : Int) * ((c.den * x.den : Nat) : Int)
+       = (c.num * (x.num.natAbs : Int)) * ((c.den * x.den : Nat) : Int)
+  rw [Int.natAbs_mul, Int.natCast_mul]
+  have he : (c.num.natAbs : Int) = c.num := by omega
+  rw [he]
+
+private theorem listMix_length (lam : Q) (u v : List Q) (h : u.length = v.length) :
+    (listMix lam u v).length = u.length := by
+  induction u generalizing v with
+  | nil => rfl
+  | cons x xs ih =>
+    cases v with
+    | nil => simp at h
+    | cons y ys =>
+      simp only [List.length_cons, Nat.add_right_cancel_iff] at h
+      unfold listMix
+      simp only [List.length_cons, ih ys h]
+
+private theorem listLinf_mix_le (lam : Q) (h0 : Q.zero ≤ lam) (h1 : lam ≤ Q.one)
+    (u v : List Q) (a b : Q) (ha : Q.zero ≤ a) (hb : Q.zero ≤ b)
+    (hu : listLinf u ≤ a) (hv : listLinf v ≤ b) :
+    listLinf (listMix lam u v) ≤ (Q.one - lam) * a + lam * b := by
+  have homl : Q.zero ≤ Q.one - lam := Q.sub_nonneg_iff.mpr h1
+  have hrhs_nn : Q.zero ≤ (Q.one - lam) * a + lam * b :=
+    Q.le_of_eqv_left q_zero_add_zero
+      (Q.add_le_add (Q.mul_nonneg homl ha) (Q.mul_nonneg h0 hb))
+  induction u generalizing v with
+  | nil => exact hrhs_nn
+  | cons x xs ih =>
+    cases v with
+    | nil => exact hrhs_nn
+    | cons y ys =>
+      unfold listMix listLinf
+      apply Q.max_le
+      · have hx : Q.abs x ≤ a := Q.le_trans (Q.le_max_left _ _) hu
+        have hy : Q.abs y ≤ b := Q.le_trans (Q.le_max_left _ _) hv
+        have htri := Q.abs_add_le ((Q.one - lam) * x) (lam * y)
+        have hmul_eq := Q.add_eqv_congr (q_abs_mul_nonneg_left homl (x := x))
+                                        (q_abs_mul_nonneg_left h0 (x := y))
+        have hstep := Q.add_le_add (Q.mul_le_mul_of_nonneg_left homl hx)
+                                   (Q.mul_le_mul_of_nonneg_left h0 hy)
+        exact Q.le_trans (Q.le_of_eqv_right hmul_eq htri) hstep
+      · exact ih ys (Q.le_trans (Q.le_max_right _ _) hu) (Q.le_trans (Q.le_max_right _ _) hv)
+
+private theorem listLinf_sub_le_add (u v : List Q) :
+    listLinf (listSub u v) ≤ listLinf u + listLinf v := by
+  induction u generalizing v with
+  | nil =>
+    exact Q.le_of_eqv_left q_zero_add_zero
+      (Q.add_le_add (listLinf_nonneg []) (listLinf_nonneg v))
+  | cons x xs ih =>
+    cases v with
+    | nil =>
+      exact Q.le_of_eqv_left q_zero_add_zero
+        (Q.add_le_add (listLinf_nonneg (x :: xs)) (listLinf_nonneg []))
+    | cons y ys =>
+      unfold listSub listLinf
+      apply Q.max_le
+      · have htri : Q.abs (x - y) ≤ Q.abs x + Q.abs (-y) := Q.abs_add_le x (-y)
+        have hneg := Q.add_eqv_congr (Q.eqv_refl (Q.abs x)) (q_abs_neg_eqv y)
+        exact Q.le_trans (Q.le_of_eqv_right hneg htri)
+          (Q.add_le_add (Q.le_max_left _ _) (Q.le_max_left _ _))
+      · exact Q.le_trans (ih ys) (Q.add_le_add (Q.le_max_right _ _) (Q.le_max_right _ _))
+
+private theorem listLinf_le_one_of_sign (v : List Q)
+    (hv : ∀ x ∈ v, x = Q.one ∨ x = -Q.one) : listLinf v ≤ Q.one := by
+  induction v with
+  | nil => exact q_zero_le_one
+  | cons x xs ih =>
+    unfold listLinf
+    apply Q.max_le
+    · rcases hv x (List.Mem.head xs) with rfl | rfl <;> decide
+    · exact ih (fun y hy => hv y (List.Mem.tail x hy))
+
+/-- Truncated l_inf cone in Q^{m+2}: the exact convex hull of the hypercube-face dataset
+    {0} U ({1} x {+-1}^{m+1}) refuted at depth m+1 by `thm3_hypercube_depth_m_plus_1_impossible`.
+    Consists of all vectors (head, tail) in Q^{m+2} with 0 <= head <= 1 and ||tail||_inf <= head. -/
+structure HypercubeCone (m : Nat) where
+  head : Q
+  tail : List Q
+  hlen : tail.length = m + 1
+  h0 : Q.zero ≤ head
+  h1 : head ≤ Q.one
+  hcone : listLinf tail ≤ head
+
+def HypercubeCone.toList {m : Nat} (x : HypercubeCone m) : List Q := x.head :: x.tail
+
+/-- Convex combination on `HypercubeCone m`, agreeing definitionally with `listMix`
+    on `toList` whenever `0 <= lam <= 1`. -/
+def coneMix {m : Nat} (lam : Q) (u v : HypercubeCone m) : HypercubeCone m :=
+  if h : Q.zero ≤ lam ∧ lam ≤ Q.one then
+    { head := (Q.one - lam) * u.head + lam * v.head
+    , tail := listMix lam u.tail v.tail
+    , hlen := by rw [listMix_length lam u.tail v.tail (by rw [u.hlen, v.hlen]), u.hlen]
+    , h0 := Q.le_of_eqv_left q_zero_add_zero
+        (Q.add_le_add (Q.mul_nonneg (Q.sub_nonneg_iff.mpr h.2) u.h0) (Q.mul_nonneg h.1 v.h0))
+    , h1 := Q.le_of_eqv_right (q_mix_const lam Q.one)
+        (Q.add_le_add (Q.mul_le_mul_of_nonneg_left (Q.sub_nonneg_iff.mpr h.2) u.h1)
+                      (Q.mul_le_mul_of_nonneg_left h.1 v.h1))
+    , hcone := listLinf_mix_le lam h.1 h.2 u.tail v.tail u.head v.head u.h0 v.h0 u.hcone v.hcone }
+  else u
+
+/-- Dataset potential on `HypercubeCone m`: equals 0 at origin `coneOrigin m` and
+    `(m + 1)/2` on every hypercube-face vertex `(1, +-1, ..., +-1)`. -/
+def coneH0 (m : Nat) (x : HypercubeCone m) : Q :=
+  Q.mk' ((m + 1 : Nat) : Int) 2 * x.head
+
+/-- The origin `0 in Q^{m+2}` as an explicit inhabitant of `HypercubeCone m`. -/
+def coneOrigin (m : Nat) : HypercubeCone m where
+  head := Q.zero
+  tail := zeros (m + 1)
+  hlen := by
+    have hzlen : ∀ k, (zeros k).length = k := by
+      intro k; induction k with
+      | zero => rfl
+      | succ k ih => unfold zeros; simp [ih]
+    exact hzlen (m + 1)
+  h0 := Q.le_refl _
+  h1 := q_zero_le_one
+  hcone := Q.le_of_eqv (listLinf_zeros (m + 1))
+
+private def liftToHypercubeFace (m : Nat) :
+    (T : MartingaleTree (List Q)) →
+    MartingaleTree.allLeaves (fun v => v.length = m + 1 ∧ listLinf v ≤ Q.one) T →
+    MartingaleTree (HypercubeCone m)
+  | MartingaleTree.leaf v, hv =>
+      MartingaleTree.leaf
+        { head := Q.one, tail := v, hlen := hv.1,
+          h0 := q_zero_le_one, h1 := Q.le_refl _, hcone := hv.2 }
+  | MartingaleTree.split lam h0 h1 l r, ⟨hl, hr⟩ =>
+      MartingaleTree.split lam h0 h1 (liftToHypercubeFace m l hl) (liftToHypercubeFace m r hr)
+
+private theorem signTree_cone_leaves (m : Nat) :
+    MartingaleTree.allLeaves (fun v => v.length = m + 1 ∧ listLinf v ≤ Q.one) (signTree (m + 1)) := by
+  have hmono : ∀ (P Qp : List Q → Prop) (T : MartingaleTree (List Q)),
+      (∀ v, P v → Qp v) → MartingaleTree.allLeaves P T → MartingaleTree.allLeaves Qp T := by
+    intro P Qp T hPQ hT
+    induction T with
+    | leaf g => exact hPQ g hT
+    | split _ _ _ l r ihl ihr => exact ⟨ihl hT.1, ihr hT.2⟩
+  exact hmono _ _ _ (fun v hv => ⟨hv.1, listLinf_le_one_of_sign v hv.2⟩) (signTree_leaves_spec (m + 1))
+
+/-- Exact lift of `hypercubeFaceTree m` into `HypercubeCone m`, whose projection via
+    `HypercubeCone.toList` equals `hypercubeFaceTree m` definitionally! -/
+def hypercubeFaceConeTree (m : Nat) : MartingaleTree (HypercubeCone m) :=
+  liftToHypercubeFace m (signTree (m + 1)) (signTree_cone_leaves m)
+
+private theorem map_liftToHypercubeFace (m : Nat) (T : MartingaleTree (List Q))
+    (hT : MartingaleTree.allLeaves (fun v => v.length = m + 1 ∧ listLinf v ≤ Q.one) T) :
+    MartingaleTree.map HypercubeCone.toList (liftToHypercubeFace m T hT)
+      = MartingaleTree.map (fun v => Q.one :: v) T := by
+  induction T with
+  | leaf _ => rfl
+  | split _ _ _ l r ihl ihr =>
+    unfold liftToHypercubeFace MartingaleTree.map
+    rw [ihl hT.1, ihr hT.2]
+
+private theorem allLeaves_liftToHypercubeFace (m : Nat) (T : MartingaleTree (List Q))
+    (hT : MartingaleTree.allLeaves (fun v => v.length = m + 1 ∧ listLinf v ≤ Q.one) T) :
+    MartingaleTree.allLeaves
+      (fun v => v.head = Q.one ∧ Q.eqv (coneH0 m v) (Q.mk' ((m + 1 : Nat) : Int) 2))
+      (liftToHypercubeFace m T hT) := by
+  induction T with
+  | leaf v =>
+    refine ⟨rfl, ?_⟩
+    unfold coneH0 Q.eqv Q.one Q.mk'
+    change (((m + 1 : Nat) : Int) * 1) * 2 = ((m + 1 : Nat) : Int) * ((2 * 1 : Nat) : Int)
+    omega
+  | split _ _ _ l r ihl ihr => exact ⟨ihl hT.1, ihr hT.2⟩
+
+private theorem cone_root_toList {m : Nat} (T : MartingaleTree (HypercubeCone m)) :
+    (MartingaleTree.root coneMix T).toList
+      = MartingaleTree.root listMix (MartingaleTree.map HypercubeCone.toList T) := by
+  induction T with
+  | leaf _ => rfl
+  | split lam h0 h1 l r ihl ihr =>
+    unfold MartingaleTree.map MartingaleTree.root
+    have hmix : (coneMix lam (MartingaleTree.root coneMix l) (MartingaleTree.root coneMix r)).toList
+        = listMix lam (MartingaleTree.root coneMix l).toList (MartingaleTree.root coneMix r).toList := by
+      unfold coneMix
+      simp only [h0, h1, and_self, ↓reduceDIte, HypercubeCone.toList, listMix]
+    rw [hmix, ihl, ihr]
+
+private theorem cone_qv_toList {m : Nat} (T : MartingaleTree (HypercubeCone m)) :
+    MartingaleTree.expectedQuadVar coneMix (fun u v => listLinfDist u.toList v.toList) T
+      = MartingaleTree.expectedQuadVar listMix listLinfDist (MartingaleTree.map HypercubeCone.toList T) := by
+  induction T with
+  | leaf _ => rfl
+  | split lam _ _ l r ihl ihr =>
+    unfold MartingaleTree.map MartingaleTree.expectedQuadVar
+    rw [cone_root_toList l, cone_root_toList r, ihl, ihr]
+
+private theorem cone_linf_eqv_head {m : Nat} (x : HypercubeCone m) :
+    Q.eqv (listLinf x.toList) x.head := by
+  unfold HypercubeCone.toList listLinf
+  have habs := q_abs_nonneg_eqv x.h0
+  apply Q.eqv_of_le_antisymm
+  · exact Q.max_le (Q.le_of_eqv habs) x.hcone
+  · exact Q.le_of_eqv_left (Q.eqv_symm habs) (Q.le_max_left _ _)
+
+private theorem cone_dist_le_add {m : Nat} (u v : HypercubeCone m) :
+    listLinfDist u.toList v.toList ≤ u.head + v.head := by
+  unfold listLinfDist HypercubeCone.toList listSub listLinf
+  apply Q.max_le
+  · have htri : Q.abs (u.head - v.head) ≤ Q.abs u.head + Q.abs (-v.head) := Q.abs_add_le u.head (-v.head)
+    have h1 := Q.add_eqv_congr (q_abs_nonneg_eqv u.h0) (Q.eqv_trans (q_abs_neg_eqv v.head) (q_abs_nonneg_eqv v.h0))
+    exact Q.le_of_eqv_right h1 htri
+  · exact Q.le_trans (listLinf_sub_le_add u.tail v.tail) (Q.add_le_add u.hcone v.hcone)
+
+/-- THEOREM 3(a') — Explicit Non-Vacuity and Exact Dataset Membership in `HypercubeCone m`:
+    For EVERY m : Nat, `HypercubeCone m` contains BOTH:
+    (1) the origin `0 in Q^{m+2}` with `coneH0 m = 0`, and
+    (2) ALL `2^{m+1}` vertices of the exact hypercube-face tree `hypercubeFaceTree m`
+        (via `hypercubeFaceConeTree m`, projecting identically onto `hypercubeFaceTree m`),
+        each with `head = 1` and `coneH0 m = (m + 1)/2`. -/
+theorem thm3_hypercube_dataset_in_cone (m : Nat) :
+    (coneOrigin m).toList = zeros (m + 2)
+    ∧ Q.eqv (coneH0 m (coneOrigin m)) Q.zero
+    ∧ MartingaleTree.map HypercubeCone.toList (hypercubeFaceConeTree m) = hypercubeFaceTree m
+    ∧ MartingaleTree.allLeaves
+        (fun v => v.head = Q.one ∧ Q.eqv (coneH0 m v) (Q.mk' ((m + 1 : Nat) : Int) 2))
+        (hypercubeFaceConeTree m) := by
+  refine ⟨rfl, ?_, map_liftToHypercubeFace m (signTree (m + 1)) (signTree_cone_leaves m),
+          allLeaves_liftToHypercubeFace m (signTree (m + 1)) (signTree_cone_leaves m)⟩
+  unfold coneH0 coneOrigin Q.eqv Q.zero Q.mk'
+  change (((m + 1 : Nat) : Int) * 0) * 1 = 0 * ((2 * 1 : Nat) : Int)
+  omega
+
+/-- THEOREM 3(a'') — Concrete Instantiation of Depth-m Survival on the Hypercube-Face Cone:
+    For EVERY m : Nat and EVERY finite binary martingale tree `T` of depth `<= m` supported
+    in `HypercubeCone m` (in particular, EVERY depth `<= m` tree on the hypercube-face dataset
+    `{0} U ({1} x {+-1}^{m+1})`), instantiating `thm3_depth_m_tree_survival` concretely on
+    `HypercubeCone m` yields the exact origin-support C_m survival bound directly in the ambient
+    space `(List Q, listMix, listLinfDist)`:
+      `(1/2) * ||root(T_list)||_inf^2 <= E[coneH0 m (T)] - (1/2) * QV(T_list)`!
+    Combined with `thm3_hypercube_dataset_in_cone` and `thm3_hypercube_depth_m_plus_1_impossible`,
+    this proves non-vacuous separation on the EXACT SAME dataset for every depth `m : Nat`. -/
+theorem thm3_hypercube_cone_depth_m_survival (m : Nat)
+    (T : MartingaleTree (HypercubeCone m)) (hdepth : T.depth ≤ m) :
+    let T_list := MartingaleTree.map HypercubeCone.toList T
+    Q.mk' 1 2 * Q.sq (listLinf (MartingaleTree.root listMix T_list))
+      ≤ MartingaleTree.expectedVal (coneH0 m) T
+        - Q.mk' 1 2 * MartingaleTree.expectedQuadVar listMix listLinfDist T_list := by
+  have hsurv := thm3_depth_m_tree_survival
+    (mix := coneMix)
+    (dist := fun u v => listLinfDist u.toList v.toList)
+    (s := HypercubeCone.head)
+    (h0 := coneH0 m)
+    (m := m)
+    (hs_lin := fun lam u v h0l h1l => by
+      unfold coneMix
+      simp only [h0l, h1l, and_self, ↓reduceDIte]
+      exact Q.eqv_refl _)
+    (hs_bounds := fun x => ⟨x.h0, x.h1⟩)
+    (hdist := fun u v => ⟨listLinf_nonneg _, cone_dist_le_add u v⟩)
+    (hleaf := fun g => Q.le_refl _)
+    T hdepth
+  let r := MartingaleTree.root coneMix T
+  have hr_sq : Q.sq r.head ≤ r.head := by
+    have hmul := Q.mul_le_mul_of_nonneg_left r.h0 r.h1
+    have hone : Q.eqv (r.head * Q.one) r.head := by
+      unfold Q.eqv Q.one
+      change (r.head.num * 1) * (r.head.den : Int) = r.head.num * ((r.head.den * 1 : Nat) : Int)
+      simp only [Nat.mul_one, Int.mul_one]
+    exact Q.le_of_eqv_right hone hmul
+  have hcoeff : Q.mk' 1 2 ≤ Q.mk' ((m + 1 - T.depth : Nat) : Int) 2 := by
+    unfold Q.mk'
+    change (1 : Int) * 2 ≤ ((m + 1 - T.depth : Nat) : Int) * 2
+    omega
+  have hstep1 : Q.mk' 1 2 * Q.sq r.head ≤ Q.mk' ((m + 1 - T.depth : Nat) : Int) 2 * r.head :=
+    Q.le_trans (Q.mul_le_mul_of_nonneg_left q_zero_le_half hr_sq)
+               (Q.mul_le_mul_of_nonneg_right hcoeff r.h0)
+  have hroot_eq : (MartingaleTree.root coneMix T).toList
+      = MartingaleTree.root listMix (MartingaleTree.map HypercubeCone.toList T) :=
+    cone_root_toList T
+  have hqv_eq : MartingaleTree.expectedQuadVar coneMix (fun u v => listLinfDist u.toList v.toList) T
+      = MartingaleTree.expectedQuadVar listMix listLinfDist (MartingaleTree.map HypercubeCone.toList T) :=
+    cone_qv_toList T
+  have hnorm_eq : Q.eqv (Q.mk' 1 2 * Q.sq (listLinf (MartingaleTree.root listMix (MartingaleTree.map HypercubeCone.toList T))))
+                        (Q.mk' 1 2 * Q.sq r.head) := by
+    rw [← hroot_eq]
+    exact q_mul_eqv_congr (Q.eqv_refl _) (q_sq_eqv_congr (cone_linf_eqv_head r))
+  dsimp only
+  rw [← hqv_eq]
+  exact Q.le_of_eqv_left hnorm_eq (Q.le_trans hstep1 hsurv)
 
 /-! ### Exact Depth-2 vs Depth-1 Separation on Concrete Algorithm (N=1 SignGD-SD, Candidate A) -/
 

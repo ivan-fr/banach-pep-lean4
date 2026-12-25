@@ -21,11 +21,12 @@
        (b) Exact dual interpolation phi(g_s) == f*_s and global affine lower support
            forall g, f*_s + <x_s, g - g_s> <= phi(g) (i.e. x_s in dphi(g_s)) for every s;
        (c) Exact Fenchel conjugate lower bound f(x_N) >= <x_N, g_test> - phi(g_test) >= fn_lb!
-  5. Certified Explicit C^{1,1} Separation Instantiations for N = 1 (alpha = 1, 3/2) and N = 2..6 (alpha = 1):
-     - N=1, alpha=1:   46467/200000 = 0.232335 > 1/6 (1.394x Drori-Teboulle!)
-     - N=1, alpha=3/2: 82656218033/320119800000 > 1/4 = 2*(1/8) (2.065x Euclidean, and strictly > alpha=1!)
-     - N=2..5, alpha=1: strictly rising 1.620x, 1.772x, 1.883x, 1.943x;
-     - N=6, alpha=1:   > 2/26 = 2*(1/26) (2.015x Drori-Teboulle!) with Fejer norm ||x_6||_inf = 1053/500 > 2!
+  5. Certified Explicit Strict-Sign (Zero Tie-Breaking!) C^{1,1} Separation Instantiations
+     for N = 1 (alpha = 1, 3/2) and N = 2..6 (alpha = 1):
+     - N=1, alpha=1:   1394001197971/6000000000000 = 0.232334 > 1/6 (1.394x, exact 1.3940x Drori-Teboulle!)
+     - N=1, alpha=3/2: 9151174399583921/35441835000000000 = 0.258203 > 2.0656*(1/8) (2.066x Euclidean, strictly > alpha=1!)
+     - N=2..5, alpha=1: strictly rising 1.6246x, 1.7892x, 1.8883x, 1.9439x;
+     - N=6, alpha=1:   0.078378 > 2.0378*(1/26) (2.038x Drori-Teboulle!) with Fejer norm ||x_6||_inf = 2101021/1000000 > 2!
 -/
 import BanachPEP.MartingaleHierarchy
 
@@ -1010,7 +1011,8 @@ private theorem evalDualMaxList_getElem (xs gs ps : List (List Q)) (fstar : List
       5. STRICT NONZERO steepest-descent sign consistency (`g_{k,j} > 0` for `j <= k` and
          `g_{k,j} < 0` for `j > k`), eliminating ALL tie-breaking ambiguity under standard
          SignGD (`sign(0) = 0`) and full-rank invertible Spectral Muon (`msign(0) = 0`)! -/
-theorem thm5_checkDualMaxCert_sound (cert : DualMaxCert) (hcheck : checkDualMaxCert cert = true) :
+theorem thm5_checkDualMaxCert_sound (cert : DualMaxCert) :
+    checkDualMaxCert cert = true →
     let xs := buildTrajectory cert.dim cert.alpha cert.gs
     -- (1) Global 1-strong convexity of phi = evalDualMax cert w.r.t. l_1 on all length-d vectors
     (∀ (lam : Q) (u v : List Q),
@@ -1032,6 +1034,7 @@ theorem thm5_checkDualMaxCert_sound (cert : DualMaxCert) (hcheck : checkDualMaxC
           (hgk : k + 1 < cert.gs.length) (hgj : j < (cert.gs[k + 1]'hgk).length),
         if j ≤ k then Q.zero < (cert.gs[k + 1]'hgk)[j]'hgj
         else (cert.gs[k + 1]'hgk)[j]'hgj < Q.zero) := by
+  intro hcheck
   unfold checkDualMaxCert at hcheck
   dsimp only at hcheck
   -- Unpack boolean conjunctions
@@ -1285,23 +1288,23 @@ theorem cert_n6_a1_valid : checkDualMaxCert cert_n6_a1 = true := by decide
 
 /-- THEOREM 5(g) — Certified Breakdown of Drori-Teboulle 1/(4N+2), Over-Relaxation Failure,
     and Loss of Fejer Monotonicity (ALL under STRICTLY NONZERO gradients — zero tie-breaking!):
-    1. N=1, alpha=1:   1/6 < fn_lb (ratio > 1394/1000);
-    2. N=1, alpha=3/2: 2*(1/8) < fn_lb (ratio > 2065/1000), AND over-relaxation STRICTLY
-       worsens worst-case error compared to alpha=1 (cert_n1_a1.fn_lb < cert_n1_a32.fn_lb)!
+    1. N=1, alpha=1:   1/6 < fn_lb (ratio > 1.3940x);
+    2. N=1, alpha=3/2: 2.0656*(1/8) < fn_lb (ratio = 2.065621x, rounded 2.066x), AND over-relaxation
+       STRICTLY worsens worst-case error compared to alpha=1 (cert_n1_a1.fn_lb < cert_n1_a32.fn_lb)!
     3. N=2..5, alpha=1: strictly exceeds Drori-Teboulle 1/(4N+2) at every step;
-    4. N=6, alpha=1:   2*(1/26) < fn_lb (ratio > 2037/1000, exceeding 2.037x Drori-Teboulle!)
+    4. N=6, alpha=1:   2.0378*(1/26) < fn_lb (ratio = 2.037829x, rounded 2.038x Drori-Teboulle!)
        with Fejer norm growth ||x_6||_inf == 2101021/1000000 > 2! -/
 theorem thm5_drori_teboulle_and_overrelaxation_breakdown :
     Q.mk' 1 6 < cert_n1_a1.fn_lb
-    ∧ Q.mk' 1394 1000 * Q.mk' 1 6 < cert_n1_a1.fn_lb
-    ∧ Q.ofNat 2 * Q.mk' 1 8 < cert_n1_a32.fn_lb
+    ∧ Q.mk' 13940 10000 * Q.mk' 1 6 < cert_n1_a1.fn_lb
+    ∧ Q.mk' 20656 10000 * Q.mk' 1 8 < cert_n1_a32.fn_lb
     ∧ cert_n1_a1.fn_lb < cert_n1_a32.fn_lb
-    ∧ Q.mk' 1624 1000 * Q.mk' 1 10 < cert_n2_a1.fn_lb
-    ∧ Q.mk' 1789 1000 * Q.mk' 1 14 < cert_n3_a1.fn_lb
-    ∧ Q.mk' 1888 1000 * Q.mk' 1 18 < cert_n4_a1.fn_lb
-    ∧ Q.mk' 1943 1000 * Q.mk' 1 22 < cert_n5_a1.fn_lb
+    ∧ Q.mk' 16245 10000 * Q.mk' 1 10 < cert_n2_a1.fn_lb
+    ∧ Q.mk' 17892 10000 * Q.mk' 1 14 < cert_n3_a1.fn_lb
+    ∧ Q.mk' 18882 10000 * Q.mk' 1 18 < cert_n4_a1.fn_lb
+    ∧ Q.mk' 19438 10000 * Q.mk' 1 22 < cert_n5_a1.fn_lb
     ∧ Q.ofNat 2 * Q.mk' 1 26 < cert_n6_a1.fn_lb
-    ∧ Q.mk' 2037 1000 * Q.mk' 1 26 < cert_n6_a1.fn_lb := by
+    ∧ Q.mk' 20378 10000 * Q.mk' 1 26 < cert_n6_a1.fn_lb := by
   decide
 
 /-- Strict unique-maximum coordinate under the 45-degree l_inf <-> l_1 isometry for both N=1

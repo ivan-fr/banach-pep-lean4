@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 type: software
 title: "Banach-Norm Smooth Interpolation and Non-Euclidean Performance Estimation"
-version: "1.0.2"
+version: "1.0.3"
 date-released: "2026-12-25"
 license: MIT
 authors:
@@ -19,7 +19,7 @@ keywords:
   - "Lean 4"
   - "formal verification"
 abstract: >-
-  Foundational theory and pure-kernel Lean 4.37.0 formalization (114/114 audited public
-  theorems: 81 domain, 33 foundation) of smooth convex and nonconvex interpolation and
+  Foundational theory and pure-kernel Lean 4.37.0 formalization (117/117 audited public
+  theorems: 84 domain, 33 foundation) of smooth convex and nonconvex interpolation and
   Performance Estimation Problems in general Banach spaces (l_inf, l_1, spectral norm),
   independently cross-checked by zero-float Python and strict ISO C99 verifiers.

@@ -1,8 +1,8 @@
 # Banach-Norm Smooth Interpolation and Non-Euclidean Performance Estimation
 
 **Author:** Ivan Bešević (Independent Researcher)  
-**Version:** `1.0.2` (December 25, 2026)  
-**Preprint:** [paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf](paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf) (28 pages)
+**Version:** `1.0.3` (December 25, 2026)  
+**Preprint:** [paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf](paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf)
 
 ---
 
@@ -18,8 +18,8 @@ This repository accompanies the monograph *"Banach-Norm Smooth Interpolation and
 | **2** | **Exact Banach Smooth Convex Interpolation** | Finite-point $\mathcal{F}_{0,L}(E,\|\cdot\|)$-interpolability is equivalent to an infinite dyadic martingale strong-convexity hierarchy $\mathcal{C}_0 \supseteq \mathcal{C}_1 \supseteq \cdots \supseteq \mathcal{C}_\infty$, collapsing at depth $0$ iff $E$ is Hilbert. |
 | **3** | **Strict Infinitude & Depth-2 Refutation** | $\mathcal{C}_m \supsetneq \mathcal{C}_{m+1}$ holds strictly at every depth $m \ge 0$, yielding $\Theta(\log d)$ separation in $(\mathbb{R}^d,\ell_\infty)$ and $(\mathbb{R}^{d\times d},\|\cdot\|_{\mathrm{op}})$, exact zero-gap $\Theta(d)$ separation in $(\mathbb{R}^d,\ell_1)$, and concrete Depth-2 refutations (violations $1/512$ and $1/384$) of $N=1$ SignGD-SD Candidate A at $N=3, d=2$ while all Depth-1 edge inequalities hold. |
 | **4** | **Two-Sided Nonconvex Failure & $\Phi_{E,L}$** | Naive norm substitution in Taylor–Hendrickx–Glineur's nonconvex 2-point bound is **both unsound** (Witness A: $f_A(x,y) = \psi_{\mathrm{roof}}(x+y) + \frac{1}{4}(x^2-y^2)$, LHS $= 1/4 > 0 =$ naive RHS) and **loose** (universal Banach Schwarz obstruction $|\alpha| \le 1/2$, sharply attained by Witness B $f_B(x,y)=\frac{1}{2}xy$). The exact *Banach Midpoint Conjugate* $\Phi_{E,L}$ resolves both and collapses to the Euclidean formula iff $E$ is Hilbert. |
-| **5** | **Breakdown of Drori–Teboulle & Over-Relaxation** | Loss of Fejér monotonicity ($\|x_k - x^*\|_\infty$ growing to $2.101R$ at $N=6$) drives certified **strict-sign** (zero tie-breaking under `sign(0)=0` SignGD, full-rank `msign(0)=0` Muon, and unique-max Gauss–Southwell) $C^{1,1}$ dual-max lower bounds for convex $\ell_\infty$-, $\ell_1$-, and spectral-norm steepest descent to **$1.394\times$** Drori–Teboulle $\frac{1}{4N+2}$ at $N=1$, **$2.066\times$** at Euclidean-optimal over-relaxation $\alpha = 3/(2L)$ (where over-relaxation *strictly degrades* worst-case error), and **$2.038\times$** at $N=6$. |
-| **6** | **Nonconvex Exact 1D Rate & 2D/Matrix Jump** | Constant-step nonconvex SignGD has exact zero-gap 1D minimax rate $\sqrt{2L\Delta/(2N+1)}$, whereas in $d \ge 2$ (and $2\times 2$ matrices for Muon) for $N=1$, $f(x,y) = \frac{L}{4}(x^2+y^2)$ (and $f(X) = \frac{L}{4}\|X\|_F^2$) achieves $\sqrt{L\Delta}$ for **every** $\eta > 0$ (including strictly-positive-gradient perturbations with zero tie-breaking ambiguity), jumping by $\sqrt{3/2}$ to match the textbook upper bound with zero gap. |
+| **5** | **Breakdown of Drori–Teboulle & Over-Relaxation** | Loss of Fejér monotonicity ($\|x_k - x^*\|_\infty$ growing to $2.101R$ at $N=6$) drives certified **strict-sign** (zero tie-breaking under `sign(0)=0` SignGD and full-rank `msign(0)=0` Muon) $C^{1,1}$ dual-max lower bounds for convex $\ell_\infty$ (SignGD-SD) and spectral-norm (Muon-SD) steepest descent to **$1.394\times$** Drori–Teboulle $\frac{1}{4N+2}$ at $N=1$, **$2.066\times$** (exact $2.0656\times$) at Euclidean-optimal over-relaxation $\alpha = 3/(2L)$ (where over-relaxation *strictly degrades* worst-case error), and **$2.038\times$** (exact $2.0378\times$) at $N=6$; at $N=1$ ($d=2$), the $45^\circ$ isometry $(\mathbb{R}^2,\ell_\infty)\cong(\mathbb{R}^2,\ell_1)$ transfers both $N=1$ witnesses identically to unique-max Gauss–Southwell $\ell_1$ coordinate descent. |
+| **6** | **Nonconvex Exact 1D Rate & 2D/Matrix Jump** | Constant-step nonconvex SignGD has exact zero-gap 1D minimax rate $\sqrt{2L\Delta/(2N+1)}$, whereas in $d \ge 2$ (and $2\times 2$ matrices for Muon) for $N=1$, $f(x,y) = \frac{L}{4}(x^2+y^2)$ (and $f(X) = \frac{L}{4}\|X\|_F^2$) yields worst-case supremum $\sqrt{L\Delta}$ for **every** $\eta > 0$—attained exactly at $x_0 = (2\sqrt{\Delta/L}, 0)$ under the $\operatorname{sign}(0)=+1$ convention, and achieving $(1-\delta)\sqrt{L\Delta}$ for every $\delta \in (0,1)$ and every $\eta > 0$ under strictly positive gradients $x_0^{(\delta)} = \sqrt{\Delta/L}(2-\delta, \delta)$ (zero tie-breaking under `sign(0)=0` / `msign(0)=0`)—jumping by $\sqrt{3/2}$ to match the textbook upper bound with zero gap. |
 
 > **Honest scope note on Theorem 5:** The multi-step values for $N = 1,\dots,6$ in `data/banach_pep_certificates.json` are certified exact rational **lower bounds** realized by genuine globally $1$-smooth convex $C^{1,1}$ functions $f = (\max_r \phi_r)^* \in \mathcal{F}_{0,1}$; computing the exact global supremum of the infinite-depth Banach PEP for general $N \ge 1$ remains open (Section 10 of the paper).
 
@@ -44,13 +44,15 @@ Every witness below has **strictly nonzero iterate gradients** ($g_{k,j} > 0$ fo
 ## Pure-Kernel Lean 4.37.0 Verification Architecture
 
 - **Toolchain:** `leanprover/lean4:v4.37.0` with **zero Mathlib**, **zero `sorry`**, **zero `native_decide`**, **zero custom axioms**, and **zero compiler warnings**.
-- **Exact-set axiom audit (`lean/BanachPEP/Audit.lean`):** **114 / 114** declared public theorems audited (exact set equality `declared == audited`; only standard Lean axioms `propext`, `Quot.sound`, `Classical.choice`, with 5 zero-axiom theorems).
+- **Exact-set axiom audit (`lean/BanachPEP/Audit.lean`):** **117 / 117** declared public theorems audited (exact set equality `declared == audited`; only standard Lean axioms `propext`, `Quot.sound`, `Classical.choice`, with 5 zero-axiom theorems).
 - **Transparent foundation-vs-domain disclosure:**
-  - **81 / 114 (71.1%)** domain theorems across `Norms.lean` (7), `TwoPointExact.lean` (7), `HilbertRigidity.lean` (6), `MartingaleHierarchy.lean` (12), `NonconvexPhi.lean` (8), `ConvexSDSeparation.lean` (30), `NonconvexMinimax.lean` (10), and `MainTheorem.lean` (1).
-  - **33 / 114 (28.9%)** exact rational-arithmetic foundation lemmas in `RatArith.lean`.
-- **Zero unbridged boolean checkers:** `checkDualMaxCert` is bridged by the universal theorem `thm5_checkDualMaxCert_sound` (proving global $1$-strong convexity of `evalDualMax cert` on $\mathbb{Q}^d$, global affine supports at all anchors, the Fenchel lower bound, and **strictly nonzero gradient signs in every step and coordinate**) and instantiated on all 7 strict-sign witnesses (`thm5_cert_n1_a1_sound` through `thm5_cert_n6_a1_sound`), complemented by `thm5_n1_gauss_southwell_unique_max`.
-- **Non-vacuity by explicit habitation:** `thm4_witnessB_satisfies_quad_bounds` inhabits `IsSmoothQuadBoundsLInf Q.one` universally on $\mathbb{Q}^2$.
-- **Scope boundary:** Infinite-dimensional real-analysis steps (Fenchel–Moreau biconjugation on Banach spaces, Jordan–von Neumann, Ball–Carlen–Lieb $\ell_p$ renorming, completeness in Theorem 2 sufficiency) are proved analytically in the manuscript; all algebraic, geometric, global-smoothness, martingale-soundness, and rational-certificate cores are formally checked in Lean 4.
+  - **84 / 117 (71.8%)** domain theorems across `Norms.lean` (7), `TwoPointExact.lean` (7), `HilbertRigidity.lean` (6), `MartingaleHierarchy.lean` (14), `NonconvexPhi.lean` (9), `ConvexSDSeparation.lean` (30), `NonconvexMinimax.lean` (10), and `MainTheorem.lean` (1).
+  - **33 / 117 (28.2%)** exact rational-arithmetic foundation lemmas in `RatArith.lean`.
+- **Zero unbridged boolean checkers:** `checkDualMaxCert` is bridged by the universal theorem `thm5_checkDualMaxCert_sound` (proving global $1$-strong convexity of `evalDualMax cert` on $\mathbb{Q}^d$, global affine supports at all anchors, the Fenchel lower bound, and **strictly nonzero gradient signs in every step and coordinate**) and instantiated on all 7 strict-sign witnesses (`thm5_cert_n1_a1_sound` through `thm5_cert_n6_a1_sound`), complemented by `thm5_n1_gauss_southwell_unique_max` at $N=1$.
+- **Non-vacuity by explicit habitation:**
+  - `thm4_witnessA_satisfies_quad_bounds` and `thm4_witnessB_satisfies_quad_bounds` both prove `IsSmoothQuadBoundsLInf Q.one` universally on all of $\mathbb{Q}^2$ (formally linking both Witness A and Witness B to their gradients).
+  - `thm3_hypercube_dataset_in_cone` and `thm3_hypercube_cone_depth_m_survival` concretely inhabit and instantiate `thm3_depth_m_tree_survival` on the truncated hypercube-face cone `HypercubeCone m` containing both the origin and all $2^{m+1}$ vertices of `hypercubeFaceTree m` (the exact dataset refuted at depth $m+1$ by `thm3_hypercube_depth_m_plus_1_impossible`).
+- **Scope boundary:** Infinite-dimensional real-analysis steps (Fenchel–Moreau biconjugation on Banach spaces, Jordan–von Neumann, Ball–Carlen–Lieb $\ell_p$ renorming, completeness in Theorem 2 sufficiency), as well as the simplex-family ($\ell_\infty$/$\|\cdot\|_{\mathrm{op}}$, $\Theta(\log d)$) coordinate-support verification and shifted vertex-support $\psi_i,\psi_s \le h_m$ bounds in Theorem 3, are proved analytically in the manuscript (for the simplex family, Lean formalizes the universal SOS induction step `thm3_depth_m_tree_survival` and exact depth-$(m+1)$ drop arithmetic `thm3_depth_m_plus_1_exact_violation`); all algebraic, geometric, global-smoothness, hypercube-cone survival/refutation, Candidate A Depth-1/Depth-2, martingale-soundness, and rational-certificate cores are formally checked in Lean 4.
 
 ---
 
@@ -101,12 +103,12 @@ banach-pep-lean4/
 │       ├── Norms.lean                  (7 domain theorems)
 │       ├── TwoPointExact.lean          (7 domain theorems — Theorem 1a)
 │       ├── HilbertRigidity.lean        (6 domain theorems — Theorem 1b)
-│       ├── MartingaleHierarchy.lean    (12 domain theorems — Theorems 2 & 3)
-│       ├── NonconvexPhi.lean           (8 domain theorems — Theorem 4)
+│       ├── MartingaleHierarchy.lean    (14 domain theorems — Theorems 2 & 3)
+│       ├── NonconvexPhi.lean           (9 domain theorems — Theorem 4)
 │       ├── ConvexSDSeparation.lean     (30 domain theorems — Theorem 5)
 │       ├── NonconvexMinimax.lean       (10 domain theorems — Theorem 6)
 │       ├── MainTheorem.lean            (1 master capstone theorem)
-│       └── Audit.lean                  (exact-set 114/114 #print axioms audit)
+│       └── Audit.lean                  (exact-set 117/117 #print axioms audit)
 ├── data/
 │   ├── banach_pep_certificates.json    (exact zero-float rational witnesses)
 │   └── SHA256SUMS

@@ -891,6 +891,833 @@ theorem thm4_witnessA_globally_1_smooth (p q : Vec2) :
       exact Q.le_trans (Q.le_of_eqv_left (h0 _) (Q.add_le_add (Q.le_refl _) hnn)) hbound_sum_diff
     exact Q.le_of_eqv_left heq (Q.le_trans h1 h2)
 
+/-- Exact reflection symmetry of psiRoof around t = 1:
+    psiRoof(2 - u) == 1/4 - psiRoof(u) and dpsiRoof(2 - u) == dpsiRoof(u) for all u : Q! -/
+private theorem psiRoof_symm (u : Q) :
+    Q.eqv (psiRoof (Q.ofNat 2 - u)) (Q.mk' 1 4 - psiRoof u)
+    ∧ Q.eqv (dpsiRoof (Q.ofNat 2 - u)) (dpsiRoof u) := by
+  have h2u_le0 : (Q.ofNat 2 - u ≤ Q.zero) ↔ ¬ (u < Q.ofNat 2) := by
+    change (2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 0 * ((1 * u.den : Nat) : Int)
+        ↔ ¬ (u.num * 1 < 2 * (u.den : Int))
+    omega
+  have h2u_le1 : (Q.ofNat 2 - u ≤ Q.one) ↔ ¬ (u < Q.one) := by
+    change (2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 1 * ((1 * u.den : Nat) : Int)
+        ↔ ¬ (u.num * 1 < 1 * (u.den : Int))
+    omega
+  have h2u_le2 : (Q.ofNat 2 - u ≤ Q.ofNat 2) ↔ Q.zero ≤ u := by
+    change (2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 2 * ((1 * u.den : Nat) : Int)
+        ↔ 0 * (u.den : Int) ≤ u.num * 1
+    omega
+  constructor
+  · unfold psiRoof
+    by_cases hu0 : u ≤ Q.zero
+    · simp only [hu0, ↓reduceIte]
+      by_cases hu0_eq : u.num = 0
+      · have h20 : ¬ (Q.ofNat 2 - u ≤ Q.zero) := by
+          change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 0 * ((1 * u.den : Nat) : Int))
+          have := Q.den_pos_int u; omega
+        have h21 : ¬ (Q.ofNat 2 - u ≤ Q.one) := by
+          change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 1 * ((1 * u.den : Nat) : Int))
+          have := Q.den_pos_int u; omega
+        have h22 : Q.ofNat 2 - u ≤ Q.ofNat 2 := by
+          change (2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 2 * ((1 * u.den : Nat) : Int); omega
+        simp only [h20, h21, h22, ↓reduceIte]
+        unfold Q.eqv Q.zero Q.ofNat Q.sq Q.mk'
+        change ((1 * ((8 * (((1 * (1 * u.den)) * (1 * (1 * u.den)))) : Nat) : Int)
+                + (-(1 * ((2 * ((1 * u.den : Nat) : Int) + (-(2 * (u.den : Int) + (-u.num) * 1)) * 1)
+                          * (2 * ((1 * u.den : Nat) : Int) + (-(2 * (u.den : Int) + (-u.num) * 1)) * 1)))) * 4)
+               * ((4 * 1 : Nat) : Int))
+             = (1 * 1 + (-0) * 4) * ((4 * (8 * ((1 * (1 * u.den)) * (1 * (1 * u.den)))) : Nat) : Int)
+        rw [hu0_eq]; simp only [Nat.one_mul, Nat.mul_one, Int.natCast_mul,
+          show ((4 : Nat) : Int) = 4 from rfl, show ((8 : Nat) : Int) = 8 from rfl]; grind
+      · have h20 : ¬ (Q.ofNat 2 - u ≤ Q.zero) := by
+          change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 0 * ((1 * u.den : Nat) : Int))
+          change u.num * 1 ≤ 0 * (u.den : Int) at hu0; have := Q.den_pos_int u; omega
+        have h21 : ¬ (Q.ofNat 2 - u ≤ Q.one) := by
+          change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 1 * ((1 * u.den : Nat) : Int))
+          change u.num * 1 ≤ 0 * (u.den : Int) at hu0; have := Q.den_pos_int u; omega
+        have h22 : ¬ (Q.ofNat 2 - u ≤ Q.ofNat 2) := by
+          change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 2 * ((1 * u.den : Nat) : Int))
+          change u.num * 1 ≤ 0 * (u.den : Int) at hu0; omega
+        simp only [h20, h21, h22, ↓reduceIte]; decide
+    · simp only [hu0, ↓reduceIte]
+      have h22 : Q.ofNat 2 - u ≤ Q.ofNat 2 := h2u_le2.mpr (by
+        change ¬ (u.num * 1 ≤ 0 * (u.den : Int)) at hu0; change 0 * (u.den : Int) ≤ u.num * 1; omega)
+      by_cases hu1 : u ≤ Q.one
+      · simp only [hu1, ↓reduceIte]
+        have h20 : ¬ (Q.ofNat 2 - u ≤ Q.zero) := by
+          change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 0 * ((1 * u.den : Nat) : Int))
+          change u.num * 1 ≤ 1 * (u.den : Int) at hu1; have := Q.den_pos_int u; omega
+        by_cases hu1_eq : u.num = (u.den : Int)
+        · have h21 : Q.ofNat 2 - u ≤ Q.one := by
+            change (2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 1 * ((1 * u.den : Nat) : Int); omega
+          simp only [h20, h21, ↓reduceIte]
+          unfold Q.eqv Q.ofNat Q.sq Q.mk'
+          change (1 * ((2 * (u.den : Int) + (-u.num) * 1) * (2 * (u.den : Int) + (-u.num) * 1)))
+                 * ((4 * (8 * (u.den * u.den)) : Nat) : Int)
+               = (1 * ((8 * (u.den * u.den) : Nat) : Int) + (-(1 * (u.num * u.num))) * 4)
+                 * ((8 * ((1 * u.den) * (1 * u.den)) : Nat) : Int)
+          rw [hu1_eq]; simp only [Nat.one_mul, Int.natCast_mul,
+            show ((4 : Nat) : Int) = 4 from rfl, show ((8 : Nat) : Int) = 8 from rfl]; grind
+        · have h21 : ¬ (Q.ofNat 2 - u ≤ Q.one) := by
+            change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 1 * ((1 * u.den : Nat) : Int))
+            change u.num * 1 ≤ 1 * (u.den : Int) at hu1; omega
+          simp only [h20, h21, h22, ↓reduceIte]
+          unfold Q.eqv Q.ofNat Q.sq Q.mk'
+          change (1 * ((8 * ((1 * (1 * u.den)) * (1 * (1 * u.den))) : Nat) : Int)
+                  + (-(1 * ((2 * ((1 * u.den : Nat) : Int) + (-(2 * (u.den : Int) + (-u.num) * 1)) * 1)
+                            * (2 * ((1 * u.den : Nat) : Int) + (-(2 * (u.den : Int) + (-u.num) * 1)) * 1)))) * 4)
+                 * ((4 * (8 * (u.den * u.den)) : Nat) : Int)
+               = (1 * ((8 * (u.den * u.den) : Nat) : Int) + (-(1 * (u.num * u.num))) * 4)
+                 * ((4 * (8 * ((1 * (1 * u.den)) * (1 * (1 * u.den)))) : Nat) : Int)
+          simp only [Nat.one_mul, Int.natCast_mul, show ((4 : Nat) : Int) = 4 from rfl,
+            show ((8 : Nat) : Int) = 8 from rfl]; grind
+      · simp only [hu1, ↓reduceIte]
+        have h21 : Q.ofNat 2 - u ≤ Q.one := h2u_le1.mpr (by
+          change ¬ (u.num * 1 ≤ 1 * (u.den : Int)) at hu1; change ¬ (u.num * 1 < 1 * (u.den : Int)); omega)
+        by_cases hu2 : u ≤ Q.ofNat 2
+        · simp only [hu2, ↓reduceIte]
+          by_cases hu2_eq : u.num = 2 * (u.den : Int)
+          · have h20 : Q.ofNat 2 - u ≤ Q.zero := by
+              change (2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 0 * ((1 * u.den : Nat) : Int); omega
+            simp only [h20, ↓reduceIte]
+            unfold Q.eqv Q.zero Q.ofNat Q.sq Q.mk'
+            change 0 * ((4 * (4 * (8 * ((1 * u.den) * (1 * u.den)))) : Nat) : Int)
+                 = (1 * ((4 * (8 * ((1 * u.den) * (1 * u.den))) : Nat) : Int)
+                    + (-(1 * ((8 * ((1 * u.den) * (1 * u.den)) : Nat) : Int)
+                         + (-(1 * ((2 * (u.den : Int) + (-u.num) * 1) * (2 * (u.den : Int) + (-u.num) * 1)))) * 4)) * 4) * 1
+            rw [hu2_eq]; simp only [Nat.one_mul, Int.natCast_mul,
+              show ((4 : Nat) : Int) = 4 from rfl, show ((8 : Nat) : Int) = 8 from rfl]; grind
+          · have h20 : ¬ (Q.ofNat 2 - u ≤ Q.zero) := by
+              change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 0 * ((1 * u.den : Nat) : Int))
+              change u.num * 1 ≤ 2 * (u.den : Int) at hu2; omega
+            simp only [h20, h21, ↓reduceIte]
+            unfold Q.eqv Q.ofNat Q.sq Q.mk'
+            change (1 * ((2 * (u.den : Int) + (-u.num) * 1) * (2 * (u.den : Int) + (-u.num) * 1)))
+                   * ((4 * (4 * (8 * ((1 * u.den) * (1 * u.den)))) : Nat) : Int)
+                 = (1 * ((4 * (8 * ((1 * u.den) * (1 * u.den))) : Nat) : Int)
+                    + (-(1 * ((8 * ((1 * u.den) * (1 * u.den)) : Nat) : Int)
+                         + (-(1 * ((2 * (u.den : Int) + (-u.num) * 1) * (2 * (u.den : Int) + (-u.num) * 1)))) * 4)) * 4)
+                   * ((8 * ((1 * u.den) * (1 * u.den)) : Nat) : Int)
+            simp only [Nat.one_mul, Int.natCast_mul, show ((4 : Nat) : Int) = 4 from rfl,
+              show ((8 : Nat) : Int) = 8 from rfl]; grind
+        · simp only [hu2, ↓reduceIte]
+          have h20 : Q.ofNat 2 - u ≤ Q.zero := h2u_le0.mpr (by
+            change ¬ (u.num * 1 ≤ 2 * (u.den : Int)) at hu2; change ¬ (u.num * 1 < 2 * (u.den : Int)); omega)
+          simp only [h20, ↓reduceIte]; decide
+  · unfold dpsiRoof
+    by_cases hu0 : u ≤ Q.zero
+    · simp only [hu0, ↓reduceIte]
+      by_cases hu0_eq : u.num = 0
+      · have h20 : ¬ (Q.ofNat 2 - u ≤ Q.zero) := by
+          change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 0 * ((1 * u.den : Nat) : Int))
+          have := Q.den_pos_int u; omega
+        have h21 : ¬ (Q.ofNat 2 - u ≤ Q.one) := by
+          change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 1 * ((1 * u.den : Nat) : Int))
+          have := Q.den_pos_int u; omega
+        have h22 : Q.ofNat 2 - u ≤ Q.ofNat 2 := by
+          change (2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 2 * ((1 * u.den : Nat) : Int); omega
+        simp only [h20, h21, h22, ↓reduceIte]
+        unfold Q.eqv Q.zero Q.ofNat Q.mk'
+        change (1 * (2 * ((1 * u.den : Nat) : Int) + (-(2 * (u.den : Int) + (-u.num) * 1)) * 1)) * 1
+             = 0 * ((4 * (1 * (1 * u.den)) : Nat) : Int)
+        rw [hu0_eq]; simp only [Nat.one_mul, Int.natCast_mul]; grind
+      · have h20 : ¬ (Q.ofNat 2 - u ≤ Q.zero) := by
+          change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 0 * ((1 * u.den : Nat) : Int))
+          change u.num * 1 ≤ 0 * (u.den : Int) at hu0; have := Q.den_pos_int u; omega
+        have h21 : ¬ (Q.ofNat 2 - u ≤ Q.one) := by
+          change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 1 * ((1 * u.den : Nat) : Int))
+          change u.num * 1 ≤ 0 * (u.den : Int) at hu0; have := Q.den_pos_int u; omega
+        have h22 : ¬ (Q.ofNat 2 - u ≤ Q.ofNat 2) := by
+          change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 2 * ((1 * u.den : Nat) : Int))
+          change u.num * 1 ≤ 0 * (u.den : Int) at hu0; omega
+        simp only [h20, h21, h22, ↓reduceIte]; decide
+    · simp only [hu0, ↓reduceIte]
+      have h22 : Q.ofNat 2 - u ≤ Q.ofNat 2 := h2u_le2.mpr (by
+        change ¬ (u.num * 1 ≤ 0 * (u.den : Int)) at hu0; change 0 * (u.den : Int) ≤ u.num * 1; omega)
+      by_cases hu1 : u ≤ Q.one
+      · simp only [hu1, ↓reduceIte]
+        have h20 : ¬ (Q.ofNat 2 - u ≤ Q.zero) := by
+          change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 0 * ((1 * u.den : Nat) : Int))
+          change u.num * 1 ≤ 1 * (u.den : Int) at hu1; have := Q.den_pos_int u; omega
+        by_cases hu1_eq : u.num = (u.den : Int)
+        · have h21 : Q.ofNat 2 - u ≤ Q.one := by
+            change (2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 1 * ((1 * u.den : Nat) : Int); omega
+          simp only [h20, h21, ↓reduceIte]
+          unfold Q.eqv Q.ofNat Q.mk'
+          change (1 * (2 * (u.den : Int) + (-u.num) * 1)) * ((4 * u.den : Nat) : Int)
+               = (1 * u.num) * ((4 * (1 * u.den) : Nat) : Int)
+          rw [hu1_eq]; simp only [Nat.one_mul, Int.natCast_mul, show ((4 : Nat) : Int) = 4 from rfl]; grind
+        · have h21 : ¬ (Q.ofNat 2 - u ≤ Q.one) := by
+            change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 1 * ((1 * u.den : Nat) : Int))
+            change u.num * 1 ≤ 1 * (u.den : Int) at hu1; omega
+          simp only [h20, h21, h22, ↓reduceIte]
+          unfold Q.eqv Q.ofNat Q.mk'
+          change (1 * (2 * ((1 * u.den : Nat) : Int) + (-(2 * (u.den : Int) + (-u.num) * 1)) * 1)) * ((4 * u.den : Nat) : Int)
+               = (1 * u.num) * ((4 * (1 * (1 * u.den)) : Nat) : Int)
+          simp only [Nat.one_mul, Int.natCast_mul, show ((4 : Nat) : Int) = 4 from rfl]; grind
+      · simp only [hu1, ↓reduceIte]
+        have h21 : Q.ofNat 2 - u ≤ Q.one := h2u_le1.mpr (by
+          change ¬ (u.num * 1 ≤ 1 * (u.den : Int)) at hu1; change ¬ (u.num * 1 < 1 * (u.den : Int)); omega)
+        by_cases hu2 : u ≤ Q.ofNat 2
+        · simp only [hu2, ↓reduceIte]
+          by_cases hu2_eq : u.num = 2 * (u.den : Int)
+          · have h20 : Q.ofNat 2 - u ≤ Q.zero := by
+              change (2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 0 * ((1 * u.den : Nat) : Int); omega
+            simp only [h20, ↓reduceIte]
+            unfold Q.eqv Q.zero Q.ofNat Q.mk'
+            change 0 * ((4 * (1 * u.den) : Nat) : Int) = (1 * (2 * (u.den : Int) + (-u.num) * 1)) * 1
+            rw [hu2_eq]; grind
+          · have h20 : ¬ (Q.ofNat 2 - u ≤ Q.zero) := by
+              change ¬ ((2 * (u.den : Int) + (-u.num) * 1) * 1 ≤ 0 * ((1 * u.den : Nat) : Int))
+              change u.num * 1 ≤ 2 * (u.den : Int) at hu2; omega
+            simp only [h20, h21, ↓reduceIte]; exact Q.eqv_refl _
+        · simp only [hu2, ↓reduceIte]
+          have h20 : Q.ofNat 2 - u ≤ Q.zero := h2u_le0.mpr (by
+            change ¬ (u.num * 1 ≤ 2 * (u.den : Int)) at hu2; change ¬ (u.num * 1 < 2 * (u.den : Int)); omega)
+          simp only [h20, ↓reduceIte]; decide
+
+private theorem q0_le_18 : Q.zero ≤ Q.mk' 1 8 := by decide
+private theorem q0_le_14 : Q.zero ≤ Q.mk' 1 4 := by decide
+private theorem q0_le_12 : Q.zero ≤ Q.mk' 1 2 := by decide
+
+/-- Exact 1D Taylor-remainder quadratic smoothness bound for psiRoof:
+    For ALL s, t : Q, |psiRoof(t) - psiRoof(s) - dpsiRoof(s) * (t - s)| <= (1/8) * (t - s)^2! -/
+private theorem psiRoof_quad_bounds (s t : Q) :
+    Q.abs (psiRoof t - psiRoof s - dpsiRoof s * (t - s)) ≤ Q.mk' 1 8 * Q.sq (t - s) := by
+  have hle1 : ∀ u v : Q, u ≤ Q.one →
+      Q.abs (psiRoof v - psiRoof u - dpsiRoof u * (v - u)) ≤ Q.mk' 1 8 * Q.sq (v - u) := by
+    intro u v hu1
+    have hdu := Q.den_pos_int u; have hdv := Q.den_pos_int v
+    have h18_sq : ∀ x : Q, Q.zero ≤ Q.mk' 1 8 * Q.sq x := fun x => Q.mul_nonneg q0_le_18 (Q.sq_nonneg x)
+    apply Q.abs_le_of_bounds
+    · unfold psiRoof dpsiRoof
+      by_cases hu0 : u ≤ Q.zero
+      · simp only [hu0, ↓reduceIte]
+        have hu0i : u.num ≤ 0 := by change u.num * 1 ≤ 0 * (u.den : Int) at hu0; omega
+        have hrem_eq : ∀ y : Q, Q.eqv (y - Q.zero - Q.zero * (v - u)) y := fun y => by
+          unfold Q.eqv Q.zero
+          change ((y.num * 1 + (-0) * (y.den : Int)) * ((1 * (v.den * u.den) : Nat) : Int)
+                  + (-(0 * (v.num * (u.den : Int) + (-u.num) * (v.den : Int)))) * ((y.den * 1 : Nat) : Int))
+                 * (y.den : Int)
+               = y.num * (((y.den * 1) * (1 * (v.den * u.den)) : Nat) : Int)
+          simp only [Nat.one_mul, Nat.mul_one, Int.natCast_mul]; grind
+        apply Q.le_of_eqv_left (hrem_eq _)
+        by_cases hv0 : v ≤ Q.zero
+        · simp only [hv0, ↓reduceIte]; exact h18_sq _
+        · simp only [hv0, ↓reduceIte]
+          have hv0i : 0 < v.num := by change ¬ (v.num * 1 ≤ 0 * (v.den : Int)) at hv0; omega
+          have hv_le_vu : Q.sq v ≤ Q.sq (v - u) := by
+            unfold Q.sq
+            change (v.num * v.num) * (((v.den * u.den) * (v.den * u.den) : Nat) : Int)
+                 ≤ ((v.num * (u.den : Int) + (-u.num) * (v.den : Int))
+                    * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))) * ((v.den * v.den : Nat) : Int)
+            simp only [Int.natCast_mul]
+            have h1 : 0 ≤ (-u.num) * (v.den : Int) := Int.mul_nonneg (by omega) (Int.le_of_lt hdv)
+            have h2 : 0 ≤ v.num * (u.den : Int) := Int.mul_nonneg (by omega) (Int.le_of_lt hdu)
+            have h3 : (v.num * (u.den : Int)) * (v.num * (u.den : Int))
+                    ≤ (v.num * (u.den : Int) + (-u.num) * (v.den : Int))
+                      * (v.num * (u.den : Int) + (-u.num) * (v.den : Int)) := by
+              have hp : 0 ≤ (2 * (v.num * (u.den : Int)) + (-u.num) * (v.den : Int)) * ((-u.num) * (v.den : Int)) :=
+                Int.mul_nonneg (by omega) h1
+              grind
+            have h4 := Int.mul_le_mul_of_nonneg_right h3 (Int.le_of_lt (Int.mul_pos hdv hdv))
+            grind
+          by_cases hv1 : v ≤ Q.one
+          · simp only [hv1, ↓reduceIte]
+            exact Q.mul_le_mul_of_nonneg_left q0_le_18 hv_le_vu
+          · simp only [hv1, ↓reduceIte]
+            by_cases hv2 : v ≤ Q.ofNat 2
+            · simp only [hv2, ↓reduceIte]
+              have hmid : Q.mk' 1 4 - Q.mk' 1 8 * Q.sq (Q.ofNat 2 - v) ≤ Q.mk' 1 8 * Q.sq v := by
+                unfold Q.sq Q.ofNat Q.mk'
+                change (1 * ((8 * ((1 * v.den) * (1 * v.den)) : Nat) : Int)
+                        + (-(1 * ((2 * (v.den : Int) + (-v.num) * 1) * (2 * (v.den : Int) + (-v.num) * 1)))) * 4)
+                       * ((8 * (v.den * v.den) : Nat) : Int)
+                     ≤ (1 * (v.num * v.num)) * ((4 * (8 * ((1 * v.den) * (1 * v.den))) : Nat) : Int)
+                simp only [Nat.one_mul, Int.natCast_mul, show ((4 : Nat) : Int) = 4 from rfl,
+                  show ((8 : Nat) : Int) = 8 from rfl]
+                have hsq : 0 ≤ (v.num - (v.den : Int)) * (v.num - (v.den : Int)) := by
+                  rcases Int.le_total 0 (v.num - (v.den : Int)) with h | h
+                  · exact Int.mul_nonneg h h
+                  · have := Int.mul_nonneg (show 0 ≤ -(v.num - (v.den : Int)) by omega) (show 0 ≤ -(v.num - (v.den : Int)) by omega)
+                    rw [Int.neg_mul_neg] at this; exact this
+                have hp := Int.mul_nonneg hsq (Int.le_of_lt (Int.mul_pos hdv hdv))
+                grind
+              exact Q.le_trans hmid (Q.mul_le_mul_of_nonneg_left q0_le_18 hv_le_vu)
+            · simp only [hv2, ↓reduceIte]
+              have hv2i : 2 * (v.den : Int) < v.num := by change ¬ (v.num * 1 ≤ 2 * (v.den : Int)) at hv2; omega
+              have htop : Q.mk' 1 4 ≤ Q.mk' 1 8 * Q.sq v := by
+                unfold Q.sq Q.mk'
+                change 1 * ((8 * (v.den * v.den) : Nat) : Int) ≤ (1 * (v.num * v.num)) * 4
+                simp only [Int.natCast_mul, show ((8 : Nat) : Int) = 8 from rfl]
+                have hf : 0 ≤ (v.den : Int) * (v.den : Int) := Int.le_of_lt (Int.mul_pos hdv hdv)
+                have h1 : 4 * ((v.den : Int) * (v.den : Int)) ≤ v.num * v.num := by
+                  have := Int.mul_le_mul (show 2 * (v.den : Int) ≤ v.num by omega) (show 2 * (v.den : Int) ≤ v.num by omega)
+                    (by omega) (by omega)
+                  grind
+                omega
+              exact Q.le_trans htop (Q.mul_le_mul_of_nonneg_left q0_le_18 hv_le_vu)
+      · simp only [hu0, hu1, ↓reduceIte]
+        have hu0i : 0 < u.num := by change ¬ (u.num * 1 ≤ 0 * (u.den : Int)) at hu0; omega
+        have hu1i : u.num ≤ (u.den : Int) := by change u.num * 1 ≤ 1 * (u.den : Int) at hu1; omega
+        by_cases hv0 : v ≤ Q.zero
+        · simp only [hv0, ↓reduceIte]
+          -- (1/8)(v-u)^2 - (0 - (1/8)u^2 - (1/4)u(v-u)) == (1/8) v^2 >= 0!
+          have hdiff : Q.eqv
+              (Q.mk' 1 8 * Q.sq (v - u) - (Q.zero - Q.mk' 1 8 * Q.sq u - Q.mk' 1 4 * u * (v - u)))
+              (Q.mk' 1 8 * Q.sq v) := by
+            unfold Q.eqv Q.zero Q.sq Q.mk'
+            change ((1 * ((v.num * (u.den : Int) + (-u.num) * (v.den : Int)) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                    * (((1 * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den)) : Nat) : Int)
+                    + (-((0 * ((8 * (u.den * u.den) : Nat) : Int) + (-(1 * (u.num * u.num))) * 1)
+                         * (((4 * u.den) * (v.den * u.den) : Nat) : Int)
+                         + (-((1 * u.num) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                           * ((1 * (8 * (u.den * u.den)) : Nat) : Int)))
+                      * ((8 * ((v.den * u.den) * (v.den * u.den)) : Nat) : Int))
+                   * ((8 * (v.den * v.den) : Nat) : Int)
+                 = (1 * (v.num * v.num))
+                   * (((8 * ((v.den * u.den) * (v.den * u.den))) * ((1 * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den))) : Nat) : Int)
+            simp only [Nat.one_mul, Int.natCast_mul, show ((4 : Nat) : Int) = 4 from rfl,
+              show ((8 : Nat) : Int) = 8 from rfl]; grind
+          exact Q.sub_nonneg_iff.mp (Q.le_of_eqv_right (Q.eqv_symm hdiff) (h18_sq v))
+        · simp only [hv0, ↓reduceIte]
+          by_cases hv1 : v ≤ Q.one
+          · simp only [hv1, ↓reduceIte]
+            apply Q.le_of_eqv; unfold Q.eqv Q.sq Q.mk'
+            change (((1 * (v.num * v.num)) * ((8 * (u.den * u.den) : Nat) : Int)
+                     + (-(1 * (u.num * u.num))) * ((8 * (v.den * v.den) : Nat) : Int))
+                    * (((4 * u.den) * (v.den * u.den) : Nat) : Int)
+                    + (-((1 * u.num) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                      * (((8 * (v.den * v.den)) * (8 * (u.den * u.den)) : Nat) : Int))
+                   * ((8 * ((v.den * u.den) * (v.den * u.den)) : Nat) : Int)
+                 = (1 * ((v.num * (u.den : Int) + (-u.num) * (v.den : Int))
+                         * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                   * ((((8 * (v.den * v.den)) * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den)) : Nat) : Int)
+            simp only [Int.natCast_mul, show ((4 : Nat) : Int) = 4 from rfl,
+              show ((8 : Nat) : Int) = 8 from rfl]; grind
+          · simp only [hv1, ↓reduceIte]
+            by_cases hv2 : v ≤ Q.ofNat 2
+            · simp only [hv2, ↓reduceIte]
+              -- (1/8)(v-u)^2 - rem == (1/4)(v - 1)^2 >= 0!
+              have hdiff : Q.eqv
+                  (Q.mk' 1 8 * Q.sq (v - u)
+                   - ((Q.mk' 1 4 - Q.mk' 1 8 * Q.sq (Q.ofNat 2 - v)) - Q.mk' 1 8 * Q.sq u - Q.mk' 1 4 * u * (v - u)))
+                  (Q.mk' 1 4 * Q.sq (v - Q.one)) := by
+                unfold Q.eqv Q.one Q.ofNat Q.sq Q.mk'
+                change ((1 * ((v.num * (u.den : Int) + (-u.num) * (v.den : Int)) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                        * ((((4 * (8 * ((1 * v.den) * (1 * v.den)))) * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den)) : Nat) : Int)
+                        + (-(((1 * ((8 * ((1 * v.den) * (1 * v.den)) : Nat) : Int)
+                               + (-(1 * ((2 * (v.den : Int) + (-v.num) * 1) * (2 * (v.den : Int) + (-v.num) * 1)))) * 4)
+                              * ((8 * (u.den * u.den) : Nat) : Int)
+                              + (-(1 * (u.num * u.num))) * ((4 * (8 * ((1 * v.den) * (1 * v.den))) : Nat) : Int))
+                             * (((4 * u.den) * (v.den * u.den) : Nat) : Int)
+                             + (-((1 * u.num) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                               * (((4 * (8 * ((1 * v.den) * (1 * v.den)))) * (8 * (u.den * u.den)) : Nat) : Int)))
+                          * ((8 * ((v.den * u.den) * (v.den * u.den)) : Nat) : Int))
+                       * ((4 * ((v.den * 1) * (v.den * 1)) : Nat) : Int)
+                     = (1 * ((v.num * 1 + (-1) * (v.den : Int)) * (v.num * 1 + (-1) * (v.den : Int))))
+                       * (((8 * ((v.den * u.den) * (v.den * u.den)))
+                           * (((4 * (8 * ((1 * v.den) * (1 * v.den)))) * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den))) : Nat) : Int)
+                simp only [Nat.one_mul, Nat.mul_one, Int.natCast_mul, show ((4 : Nat) : Int) = 4 from rfl,
+                  show ((8 : Nat) : Int) = 8 from rfl]; grind
+              exact Q.sub_nonneg_iff.mp (Q.le_of_eqv_right (Q.eqv_symm hdiff)
+                (Q.mul_nonneg q0_le_14 (Q.sq_nonneg _)))
+            · simp only [hv2, ↓reduceIte]
+              have hv2_ge : Q.zero ≤ v - Q.ofNat 2 := Q.sub_nonneg_iff.mpr (Q.le_of_lt (by
+                change ¬ (v.num * 1 ≤ 2 * (v.den : Int)) at hv2
+                change 2 * (v.den : Int) < v.num * 1; omega))
+              have hv2_pos : Q.zero ≤ v + Q.ofNat 2 := by
+                change ¬ (v.num * 1 ≤ 2 * (v.den : Int)) at hv2
+                change 0 * ((v.den * 1 : Nat) : Int) ≤ (v.num * 1 + 2 * (v.den : Int)) * 1; omega
+              -- (1/8)(v-u)^2 - rem == (1/8)(v-2)(v+2) + 1/4 >= 0!
+              have hdiff : Q.eqv
+                  (Q.mk' 1 8 * Q.sq (v - u) - (Q.mk' 1 4 - Q.mk' 1 8 * Q.sq u - Q.mk' 1 4 * u * (v - u)))
+                  (Q.mk' 1 8 * (v - Q.ofNat 2) * (v + Q.ofNat 2) + Q.mk' 1 4) := by
+                unfold Q.eqv Q.ofNat Q.sq Q.mk'
+                change ((1 * ((v.num * (u.den : Int) + (-u.num) * (v.den : Int)) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                        * (((4 * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den)) : Nat) : Int)
+                        + (-((1 * ((8 * (u.den * u.den) : Nat) : Int) + (-(1 * (u.num * u.num))) * 4)
+                             * (((4 * u.den) * (v.den * u.den) : Nat) : Int)
+                             + (-((1 * u.num) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                               * ((4 * (8 * (u.den * u.den)) : Nat) : Int)))
+                          * ((8 * ((v.den * u.den) * (v.den * u.den)) : Nat) : Int))
+                       * ((((8 * (v.den * 1)) * (v.den * 1)) * 4 : Nat) : Int)
+                     = ((1 * (v.num * 1 + (-2) * (v.den : Int)) * (v.num * 1 + 2 * (v.den : Int))) * 4
+                        + 1 * (((8 * (v.den * 1)) * (v.den * 1) : Nat) : Int))
+                       * (((8 * ((v.den * u.den) * (v.den * u.den))) * ((4 * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den))) : Nat) : Int)
+                simp only [Nat.mul_one, Int.natCast_mul, show ((4 : Nat) : Int) = 4 from rfl,
+                  show ((8 : Nat) : Int) = 8 from rfl]; grind
+              have hrhs_nn : Q.zero ≤ Q.mk' 1 8 * (v - Q.ofNat 2) * (v + Q.ofNat 2) + Q.mk' 1 4 :=
+                Q.le_of_eqv_left (by decide : Q.eqv Q.zero (Q.zero + Q.zero))
+                  (Q.add_le_add (Q.mul_nonneg (Q.mul_nonneg q0_le_18 hv2_ge) hv2_pos) q0_le_14)
+              exact Q.sub_nonneg_iff.mp (Q.le_of_eqv_right (Q.eqv_symm hdiff) hrhs_nn)
+    · -- Lower bound: -(psiRoof v - psiRoof u - dpsiRoof u * (v - u)) <= (1/8) * (v - u)^2
+      unfold psiRoof dpsiRoof
+      by_cases hu0 : u ≤ Q.zero
+      · simp only [hu0, ↓reduceIte]
+        have hrem_eq : ∀ y : Q, Q.eqv (-(y - Q.zero - Q.zero * (v - u))) (-y) := fun y => by
+          unfold Q.eqv Q.zero
+          change (-((y.num * 1 + (-0) * (y.den : Int)) * ((1 * (v.den * u.den) : Nat) : Int)
+                    + (-(0 * (v.num * (u.den : Int) + (-u.num) * (v.den : Int)))) * ((y.den * 1 : Nat) : Int)))
+                 * (y.den : Int)
+               = (-y.num) * (((y.den * 1) * (1 * (v.den * u.den)) : Nat) : Int)
+          simp only [Nat.one_mul, Nat.mul_one, Int.natCast_mul]; grind
+        apply Q.le_of_eqv_left (hrem_eq _)
+        have hy_nn : Q.zero ≤ (if v ≤ Q.zero then Q.zero else if v ≤ Q.one then Q.mk' 1 8 * Q.sq v
+            else if v ≤ Q.ofNat 2 then Q.mk' 1 4 - Q.mk' 1 8 * Q.sq (Q.ofNat 2 - v) else Q.mk' 1 4) := by
+          split
+          · exact Q.le_refl _
+          · split
+            · exact h18_sq _
+            · rename_i hv1
+              split
+              · rename_i hv2
+                -- 1/4 - (1/8)(2-v)^2 >= 0 since 1 < v <= 2 => 0 <= 2-v < 1 => (2-v)^2 < 1 <= 2
+                have hv1i : (v.den : Int) < v.num := by change ¬ (v.num * 1 ≤ 1 * (v.den : Int)) at hv1; omega
+                have hv2i : v.num ≤ 2 * (v.den : Int) := by change v.num * 1 ≤ 2 * (v.den : Int) at hv2; omega
+                unfold Q.zero Q.ofNat Q.sq Q.mk'
+                change 0 * ((4 * (8 * ((1 * v.den) * (1 * v.den))) : Nat) : Int)
+                     ≤ (1 * ((8 * ((1 * v.den) * (1 * v.den)) : Nat) : Int)
+                        + (-(1 * ((2 * (v.den : Int) + (-v.num) * 1) * (2 * (v.den : Int) + (-v.num) * 1)))) * 4) * 1
+                simp only [Nat.one_mul, Int.natCast_mul, show ((8 : Nat) : Int) = 8 from rfl]
+                have h2v : (2 * (v.den : Int) - v.num) * (2 * (v.den : Int) - v.num) ≤ (v.den : Int) * (v.den : Int) :=
+                  Int.mul_le_mul (by omega) (by omega) (by omega) (by omega)
+                grind
+              · exact q0_le_14
+        have hneg_le0 : -(if v ≤ Q.zero then Q.zero else if v ≤ Q.one then Q.mk' 1 8 * Q.sq v
+            else if v ≤ Q.ofNat 2 then Q.mk' 1 4 - Q.mk' 1 8 * Q.sq (Q.ofNat 2 - v) else Q.mk' 1 4) ≤ Q.zero := by
+          exact Q.le_of_eqv_right (by decide : Q.eqv (-Q.zero) Q.zero) (Q.neg_le_neg hy_nn)
+        exact Q.le_trans hneg_le0 (h18_sq _)
+      · simp only [hu0, hu1, ↓reduceIte]
+        have hu0q : Q.zero ≤ u := Q.le_of_lt (by
+          change ¬ (u.num * 1 ≤ 0 * (u.den : Int)) at hu0; change 0 * (u.den : Int) < u.num * 1; omega)
+        have h1mu : Q.zero ≤ Q.one - u := Q.sub_nonneg_iff.mpr hu1
+        by_cases hv0 : v ≤ Q.zero
+        · simp only [hv0, ↓reduceIte]
+          have hmv : Q.zero ≤ -v := Q.le_of_eqv_left (by decide : Q.eqv Q.zero (-Q.zero)) (Q.neg_le_neg hv0)
+          -- (1/8)(v-u)^2 - (-(0 - (1/8)u^2 - (1/4)u(v-u))) == (1/8)v^2 + (1/2)u(-v) + (1/4)u^2 >= 0!
+          have hdiff : Q.eqv
+              (Q.mk' 1 8 * Q.sq (v - u) - (-(Q.zero - Q.mk' 1 8 * Q.sq u - Q.mk' 1 4 * u * (v - u))))
+              (Q.mk' 1 8 * Q.sq v + Q.mk' 1 2 * u * (-v) + Q.mk' 1 4 * Q.sq u) := by
+            unfold Q.eqv Q.zero Q.sq Q.mk'
+            change ((1 * ((v.num * (u.den : Int) + (-u.num) * (v.den : Int)) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                    * (((1 * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den)) : Nat) : Int)
+                    + (-(-((0 * ((8 * (u.den * u.den) : Nat) : Int) + (-(1 * (u.num * u.num))) * 1)
+                           * (((4 * u.den) * (v.den * u.den) : Nat) : Int)
+                           + (-((1 * u.num) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                             * ((1 * (8 * (u.den * u.den)) : Nat) : Int))))
+                      * ((8 * ((v.den * u.den) * (v.den * u.den)) : Nat) : Int))
+                   * ((((8 * (v.den * v.den)) * ((2 * u.den) * v.den)) * (4 * (u.den * u.den)) : Nat) : Int)
+                 = (((1 * (v.num * v.num)) * (((2 * u.den) * v.den : Nat) : Int)
+                     + (1 * u.num * (-v.num)) * ((8 * (v.den * v.den) : Nat) : Int))
+                    * ((4 * (u.den * u.den) : Nat) : Int)
+                    + (1 * (u.num * u.num)) * (((8 * (v.den * v.den)) * ((2 * u.den) * v.den) : Nat) : Int))
+                   * (((8 * ((v.den * u.den) * (v.den * u.den))) * ((1 * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den))) : Nat) : Int)
+            simp only [Nat.one_mul, Int.natCast_mul, show ((2 : Nat) : Int) = 2 from rfl,
+              show ((4 : Nat) : Int) = 4 from rfl, show ((8 : Nat) : Int) = 8 from rfl]; grind
+          have hrhs_nn : Q.zero ≤ Q.mk' 1 8 * Q.sq v + Q.mk' 1 2 * u * (-v) + Q.mk' 1 4 * Q.sq u := by
+            have h12 : Q.zero ≤ Q.mk' 1 8 * Q.sq v + Q.mk' 1 2 * u * (-v) :=
+              Q.le_of_eqv_left (by decide : Q.eqv Q.zero (Q.zero + Q.zero))
+                (Q.add_le_add (h18_sq v) (Q.mul_nonneg (Q.mul_nonneg q0_le_12 hu0q) hmv))
+            exact Q.le_of_eqv_left (by decide : Q.eqv Q.zero (Q.zero + Q.zero))
+              (Q.add_le_add h12 (Q.mul_nonneg q0_le_14 (Q.sq_nonneg u)))
+          exact Q.sub_nonneg_iff.mp (Q.le_of_eqv_right (Q.eqv_symm hdiff) hrhs_nn)
+        · simp only [hv0, ↓reduceIte]
+          by_cases hv1 : v ≤ Q.one
+          · simp only [hv1, ↓reduceIte]
+            -- rem == +(1/8)(v-u)^2 >= 0 => -rem <= +(1/8)(v-u)^2!
+            have heq : Q.eqv (Q.mk' 1 8 * Q.sq v - Q.mk' 1 8 * Q.sq u - Q.mk' 1 4 * u * (v - u)) (Q.mk' 1 8 * Q.sq (v - u)) := by
+              unfold Q.eqv Q.sq Q.mk'
+              change (((1 * (v.num * v.num)) * ((8 * (u.den * u.den) : Nat) : Int)
+                       + (-(1 * (u.num * u.num))) * ((8 * (v.den * v.den) : Nat) : Int))
+                      * (((4 * u.den) * (v.den * u.den) : Nat) : Int)
+                      + (-((1 * u.num) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                        * (((8 * (v.den * v.den)) * (8 * (u.den * u.den)) : Nat) : Int))
+                     * ((8 * ((v.den * u.den) * (v.den * u.den)) : Nat) : Int)
+                   = (1 * ((v.num * (u.den : Int) + (-u.num) * (v.den : Int))
+                           * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                     * ((((8 * (v.den * v.den)) * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den)) : Nat) : Int)
+              simp only [Int.natCast_mul, show ((4 : Nat) : Int) = 4 from rfl,
+                show ((8 : Nat) : Int) = 8 from rfl]; grind
+            have hneg_eq : Q.eqv (-(Q.mk' 1 8 * Q.sq v - Q.mk' 1 8 * Q.sq u - Q.mk' 1 4 * u * (v - u))) (-(Q.mk' 1 8 * Q.sq (v - u))) := by
+              let A := Q.mk' 1 8 * Q.sq v - Q.mk' 1 8 * Q.sq u - Q.mk' 1 4 * u * (v - u)
+              let B := Q.mk' 1 8 * Q.sq (v - u)
+              unfold Q.eqv at heq ⊢; change (-A.num) * (B.den : Int) = (-B.num) * (A.den : Int); grind
+            exact Q.le_of_eqv_left hneg_eq (Q.le_trans (Q.le_of_eqv_right (by decide : Q.eqv (-Q.zero) Q.zero) (Q.neg_le_neg (h18_sq _))) (h18_sq _))
+          · simp only [hv1, ↓reduceIte]
+            have hvm1 : Q.zero ≤ v - Q.one := Q.sub_nonneg_iff.mpr (Q.le_of_lt (by
+              change ¬ (v.num * 1 ≤ 1 * (v.den : Int)) at hv1; change 1 * (v.den : Int) < v.num * 1; omega))
+            by_cases hv2 : v ≤ Q.ofNat 2
+            · simp only [hv2, ↓reduceIte]
+              -- (1/8)(v-u)^2 - (-rem) == (1/4)(1-u)^2 + (1/2)(1-u)(v-1) >= 0!
+              have hdiff : Q.eqv
+                  (Q.mk' 1 8 * Q.sq (v - u)
+                   - (-((Q.mk' 1 4 - Q.mk' 1 8 * Q.sq (Q.ofNat 2 - v)) - Q.mk' 1 8 * Q.sq u - Q.mk' 1 4 * u * (v - u))))
+                  (Q.mk' 1 4 * Q.sq (Q.one - u) + Q.mk' 1 2 * (Q.one - u) * (v - Q.one)) := by
+                unfold Q.eqv Q.one Q.ofNat Q.sq Q.mk'
+                change ((1 * ((v.num * (u.den : Int) + (-u.num) * (v.den : Int)) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                        * ((((4 * (8 * ((1 * v.den) * (1 * v.den)))) * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den)) : Nat) : Int)
+                        + (-(-(((1 * ((8 * ((1 * v.den) * (1 * v.den)) : Nat) : Int)
+                                + (-(1 * ((2 * (v.den : Int) + (-v.num) * 1) * (2 * (v.den : Int) + (-v.num) * 1)))) * 4)
+                               * ((8 * (u.den * u.den) : Nat) : Int)
+                               + (-(1 * (u.num * u.num))) * ((4 * (8 * ((1 * v.den) * (1 * v.den))) : Nat) : Int))
+                              * (((4 * u.den) * (v.den * u.den) : Nat) : Int)
+                              + (-((1 * u.num) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                                * (((4 * (8 * ((1 * v.den) * (1 * v.den)))) * (8 * (u.den * u.den)) : Nat) : Int))))
+                          * ((8 * ((v.den * u.den) * (v.den * u.den)) : Nat) : Int))
+                       * (((4 * ((1 * u.den) * (1 * u.den))) * ((2 * (1 * u.den)) * (v.den * 1)) : Nat) : Int)
+                     = ((1 * ((1 * (u.den : Int) + (-u.num) * 1) * (1 * (u.den : Int) + (-u.num) * 1)))
+                        * (((2 * (1 * u.den)) * (v.den * 1) : Nat) : Int)
+                        + (1 * (1 * (u.den : Int) + (-u.num) * 1) * (v.num * 1 + (-1) * (v.den : Int)))
+                        * ((4 * ((1 * u.den) * (1 * u.den)) : Nat) : Int))
+                       * (((8 * ((v.den * u.den) * (v.den * u.den)))
+                           * (((4 * (8 * ((1 * v.den) * (1 * v.den)))) * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den))) : Nat) : Int)
+                simp only [Nat.one_mul, Nat.mul_one, Int.natCast_mul, show ((2 : Nat) : Int) = 2 from rfl,
+                  show ((4 : Nat) : Int) = 4 from rfl, show ((8 : Nat) : Int) = 8 from rfl]; grind
+              have hrhs_nn : Q.zero ≤ Q.mk' 1 4 * Q.sq (Q.one - u) + Q.mk' 1 2 * (Q.one - u) * (v - Q.one) :=
+                Q.le_of_eqv_left (by decide : Q.eqv Q.zero (Q.zero + Q.zero))
+                  (Q.add_le_add (Q.mul_nonneg q0_le_14 (Q.sq_nonneg _))
+                                (Q.mul_nonneg (Q.mul_nonneg q0_le_12 h1mu) hvm1))
+              exact Q.sub_nonneg_iff.mp (Q.le_of_eqv_right (Q.eqv_symm hdiff) hrhs_nn)
+            · simp only [hv2, ↓reduceIte]
+              -- (1/8)(v-u)^2 - (-rem) == (1/8)(v - 2u)^2 + (1/4)(1 - u)(1 + u) >= 0!
+              have h1pu : Q.zero ≤ Q.one + u :=
+                Q.le_of_eqv_left (by decide : Q.eqv Q.zero (Q.zero + Q.zero))
+                  (Q.add_le_add (show Q.zero ≤ Q.one by decide) hu0q)
+              have hdiff : Q.eqv
+                  (Q.mk' 1 8 * Q.sq (v - u) - (-(Q.mk' 1 4 - Q.mk' 1 8 * Q.sq u - Q.mk' 1 4 * u * (v - u))))
+                  (Q.mk' 1 8 * Q.sq (v - Q.ofNat 2 * u) + Q.mk' 1 4 * (Q.one - u) * (Q.one + u)) := by
+                unfold Q.eqv Q.one Q.ofNat Q.sq Q.mk'
+                change ((1 * ((v.num * (u.den : Int) + (-u.num) * (v.den : Int)) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                        * (((4 * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den)) : Nat) : Int)
+                        + (-(-((1 * ((8 * (u.den * u.den) : Nat) : Int) + (-(1 * (u.num * u.num))) * 4)
+                               * (((4 * u.den) * (v.den * u.den) : Nat) : Int)
+                               + (-((1 * u.num) * (v.num * (u.den : Int) + (-u.num) * (v.den : Int))))
+                                 * ((4 * (8 * (u.den * u.den)) : Nat) : Int))))
+                          * ((8 * ((v.den * u.den) * (v.den * u.den)) : Nat) : Int))
+                       * (((8 * ((v.den * (1 * u.den)) * (v.den * (1 * u.den)))) * ((4 * (1 * u.den)) * (1 * u.den)) : Nat) : Int)
+                     = ((1 * ((v.num * ((1 * u.den : Nat) : Int) + (-(2 * u.num)) * (v.den : Int))
+                              * (v.num * ((1 * u.den : Nat) : Int) + (-(2 * u.num)) * (v.den : Int))))
+                        * (((4 * (1 * u.den)) * (1 * u.den) : Nat) : Int)
+                        + (1 * (1 * (u.den : Int) + (-u.num) * 1) * (1 * (u.den : Int) + u.num * 1))
+                        * ((8 * ((v.den * (1 * u.den)) * (v.den * (1 * u.den))) : Nat) : Int))
+                       * (((8 * ((v.den * u.den) * (v.den * u.den))) * ((4 * (8 * (u.den * u.den))) * ((4 * u.den) * (v.den * u.den))) : Nat) : Int)
+                simp only [Nat.one_mul, Int.natCast_mul, show ((4 : Nat) : Int) = 4 from rfl,
+                  show ((8 : Nat) : Int) = 8 from rfl]; grind
+              have hrhs_nn : Q.zero ≤ Q.mk' 1 8 * Q.sq (v - Q.ofNat 2 * u) + Q.mk' 1 4 * (Q.one - u) * (Q.one + u) :=
+                Q.le_of_eqv_left (by decide : Q.eqv Q.zero (Q.zero + Q.zero))
+                  (Q.add_le_add (h18_sq _) (Q.mul_nonneg (Q.mul_nonneg q0_le_14 h1mu) h1pu))
+              exact Q.sub_nonneg_iff.mp (Q.le_of_eqv_right (Q.eqv_symm hdiff) hrhs_nn)
+  by_cases hs1 : s ≤ Q.one
+  · exact hle1 s t hs1
+  · -- Use reflection symmetry s' = 2 - s <= 1, t' = 2 - t!
+    have hs' : Q.ofNat 2 - s ≤ Q.one := by
+      change ¬ (s.num * 1 ≤ 1 * (s.den : Int)) at hs1
+      change (2 * (s.den : Int) + (-s.num) * 1) * 1 ≤ 1 * ((1 * s.den : Nat) : Int); omega
+    have hsym := hle1 (Q.ofNat 2 - s) (Q.ofNat 2 - t) hs'
+    have hps := psiRoof_symm s
+    have hpt := psiRoof_symm t
+    have hrem_sym : Q.eqv
+        (psiRoof (Q.ofNat 2 - t) - psiRoof (Q.ofNat 2 - s) - dpsiRoof (Q.ofNat 2 - s) * ((Q.ofNat 2 - t) - (Q.ofNat 2 - s)))
+        (-(psiRoof t - psiRoof s - dpsiRoof s * (t - s))) := by
+      let pt' := psiRoof (Q.ofNat 2 - t); let ps' := psiRoof (Q.ofNat 2 - s)
+      let dps' := dpsiRoof (Q.ofNat 2 - s)
+      let pt := psiRoof t; let ps := psiRoof s; let dps := dpsiRoof s
+      have h1 : Q.eqv (pt' - ps') (ps - pt) := by
+        have h1a : Q.eqv (pt' - ps') ((Q.mk' 1 4 - pt) - (Q.mk' 1 4 - ps)) := by
+          let a := Q.mk' 1 4 - pt; let b := Q.mk' 1 4 - ps
+          have ea := hpt.1; have eb := hps.1
+          unfold Q.eqv at ea eb ⊢
+          change (pt'.num * (ps'.den : Int) + (-ps'.num) * (pt'.den : Int)) * ((a.den * b.den : Nat) : Int)
+               = (a.num * (b.den : Int) + (-b.num) * (a.den : Int)) * ((pt'.den * ps'.den : Nat) : Int)
+          simp only [Int.natCast_mul]; grind
+        have h1b : Q.eqv ((Q.mk' 1 4 - pt) - (Q.mk' 1 4 - ps)) (ps - pt) := by
+          unfold Q.eqv Q.mk'
+          change ((1 * (pt.den : Int) + (-pt.num) * 4) * ((4 * ps.den : Nat) : Int)
+                  + (-(1 * (ps.den : Int) + (-ps.num) * 4)) * ((4 * pt.den : Nat) : Int))
+                 * ((ps.den * pt.den : Nat) : Int)
+               = (ps.num * (pt.den : Int) + (-pt.num) * (ps.den : Int))
+                 * (((4 * pt.den) * (4 * ps.den) : Nat) : Int)
+          simp only [Int.natCast_mul, show ((4 : Nat) : Int) = 4 from rfl]; grind
+        exact Q.eqv_trans h1a h1b
+      have h2 : Q.eqv (dps' * ((Q.ofNat 2 - t) - (Q.ofNat 2 - s))) (-(dps * (t - s))) := by
+        have hd_eq : Q.eqv ((Q.ofNat 2 - t) - (Q.ofNat 2 - s)) (s - t) := by
+          unfold Q.eqv Q.ofNat
+          change ((2 * (t.den : Int) + (-t.num) * 1) * ((1 * s.den : Nat) : Int)
+                  + (-(2 * (s.den : Int) + (-s.num) * 1)) * ((1 * t.den : Nat) : Int))
+                 * ((s.den * t.den : Nat) : Int)
+               = (s.num * (t.den : Int) + (-t.num) * (s.den : Int))
+                 * (((1 * t.den) * (1 * s.den) : Nat) : Int)
+          simp only [Nat.one_mul, Int.natCast_mul]; grind
+        let d' := (Q.ofNat 2 - t) - (Q.ofNat 2 - s)
+        have hdp := hps.2
+        unfold Q.eqv at hdp hd_eq ⊢
+        change (dps'.num * d'.num) * ((dps.den * (t.den * s.den) : Nat) : Int)
+             = (-(dps.num * (t.num * (s.den : Int) + (-s.num) * (t.den : Int)))) * ((dps'.den * d'.den : Nat) : Int)
+        change d'.num * ((s.den * t.den : Nat) : Int) = (s.num * (t.den : Int) + (-t.num) * (s.den : Int)) * (d'.den : Int) at hd_eq
+        simp only [Int.natCast_mul] at hd_eq ⊢; grind
+      let X := pt' - ps'; let Y := dps' * ((Q.ofNat 2 - t) - (Q.ofNat 2 - s))
+      let Z := dps * (t - s)
+      unfold Q.eqv at h1 h2 ⊢
+      change (X.num * (Y.den : Int) + (-Y.num) * (X.den : Int)) * (((pt.den * ps.den) * Z.den : Nat) : Int)
+           = (-((pt.num * (ps.den : Int) + (-ps.num) * (pt.den : Int)) * (Z.den : Int)
+                + (-Z.num) * ((pt.den * ps.den : Nat) : Int)))
+             * ((X.den * Y.den : Nat) : Int)
+      change X.num * ((ps.den * pt.den : Nat) : Int) = (ps.num * (pt.den : Int) + (-pt.num) * (ps.den : Int)) * (X.den : Int) at h1
+      change Y.num * (Z.den : Int) = (-Z.num) * (Y.den : Int) at h2
+      simp only [Int.natCast_mul] at h1 h2 ⊢; grind
+    have habs_neg : ∀ x : Q, Q.eqv (Q.abs (-x)) (Q.abs x) := fun x => by
+      unfold Q.eqv Q.abs; change ((-x.num).natAbs : Int) * (x.den : Int) = (x.num.natAbs : Int) * (x.den : Int)
+      rw [Int.natAbs_neg]
+    have hlhs : Q.eqv (Q.abs (psiRoof t - psiRoof s - dpsiRoof s * (t - s)))
+                      (Q.abs (psiRoof (Q.ofNat 2 - t) - psiRoof (Q.ofNat 2 - s) - dpsiRoof (Q.ofNat 2 - s) * ((Q.ofNat 2 - t) - (Q.ofNat 2 - s)))) :=
+      Q.eqv_trans (Q.eqv_symm (habs_neg _)) (Q.abs_eqv_congr (Q.eqv_symm hrem_sym))
+    have hrhs : Q.eqv (Q.mk' 1 8 * Q.sq ((Q.ofNat 2 - t) - (Q.ofNat 2 - s))) (Q.mk' 1 8 * Q.sq (t - s)) := by
+      unfold Q.eqv Q.sq Q.ofNat Q.mk'
+      change (1 * (((2 * (t.den : Int) + (-t.num) * 1) * ((1 * s.den : Nat) : Int)
+                    + (-(2 * (s.den : Int) + (-s.num) * 1)) * ((1 * t.den : Nat) : Int))
+                   * ((2 * (t.den : Int) + (-t.num) * 1) * ((1 * s.den : Nat) : Int)
+                    + (-(2 * (s.den : Int) + (-s.num) * 1)) * ((1 * t.den : Nat) : Int))))
+             * ((8 * ((t.den * s.den) * (t.den * s.den)) : Nat) : Int)
+           = (1 * ((t.num * (s.den : Int) + (-s.num) * (t.den : Int))
+                   * (t.num * (s.den : Int) + (-s.num) * (t.den : Int))))
+             * ((8 * (((1 * t.den) * (1 * s.den)) * ((1 * t.den) * (1 * s.den))) : Nat) : Int)
+      simp only [Nat.one_mul, Int.natCast_mul, show ((8 : Nat) : Int) = 8 from rfl]; grind
+    exact Q.le_of_eqv_left hlhs (Q.le_of_eqv_right hrhs hsym)
+
+/-- THEOREM 4(b') — Universal Quadratic Smoothness Bounds Linking `fWitnessA` and `gradWitnessA`:
+    Witness A (`f_A(x,y) = psiRoof(x+y) + (1/4)(x^2 - y^2)`) UNIVERSALLY satisfies
+    `IsSmoothQuadBoundsLInf Q.one fWitnessA gradWitnessA` on ALL of Q^2, formally bridging
+    the function values `fWitnessA` to its gradient `gradWitnessA` (and directly inhabiting
+    the hypothesis of `thm4_banach_midpoint_conjugate_sound`)! -/
+theorem thm4_witnessA_satisfies_quad_bounds :
+    IsSmoothQuadBoundsLInf Q.one fWitnessA gradWitnessA := by
+  have hrem_split : ∀ x z : Vec2,
+      Q.eqv (fWitnessA z - (fWitnessA x + Vec2.dot (gradWitnessA x) (Vec2.sub z x)))
+            ((psiRoof (z.x + z.y) - psiRoof (x.x + x.y) - dpsiRoof (x.x + x.y) * ((z.x + z.y) - (x.x + x.y)))
+             + Q.mk' 1 4 * (Q.sq (z.x - x.x) - Q.sq (z.y - x.y))) := by
+    intro x z
+    let s := x.x + x.y; let t := z.x + z.y
+    let ps := psiRoof s; let pt := psiRoof t; let dp := dpsiRoof s
+    let dx := z.x - x.x; let dy := z.y - x.y
+    have hts : Q.eqv (t - s) (dx + dy) := by
+      unfold t s dx dy Q.eqv
+      change ((z.x.num * (z.y.den : Int) + z.y.num * (z.x.den : Int)) * ((x.x.den * x.y.den : Nat) : Int)
+              + (-(x.x.num * (x.y.den : Int) + x.y.num * (x.x.den : Int))) * ((z.x.den * z.y.den : Nat) : Int))
+             * (((z.x.den * x.x.den) * (z.y.den * x.y.den) : Nat) : Int)
+           = ((z.x.num * (x.x.den : Int) + (-x.x.num) * (z.x.den : Int)) * ((z.y.den * x.y.den : Nat) : Int)
+              + (z.y.num * (x.y.den : Int) + (-x.y.num) * (z.y.den : Int)) * ((z.x.den * x.x.den : Nat) : Int))
+             * (((z.x.den * z.y.den) * (x.x.den * x.y.den) : Nat) : Int)
+      simp only [Int.natCast_mul]; grind
+    have hq_quad : Q.eqv
+        (Q.mk' 1 4 * (Q.sq z.x - Q.sq z.y) - (Q.mk' 1 4 * (Q.sq x.x - Q.sq x.y)
+         + (Q.mk' 1 2 * x.x * dx - Q.mk' 1 2 * x.y * dy)))
+        (Q.mk' 1 4 * (Q.sq dx - Q.sq dy)) := by
+      unfold dx dy Q.eqv Q.sq Q.mk'
+      change ((1 * ((z.x.num * z.x.num) * ((z.y.den * z.y.den : Nat) : Int) + (-(z.y.num * z.y.num)) * ((z.x.den * z.x.den : Nat) : Int)))
+              * (((4 * ((x.x.den * x.x.den) * (x.y.den * x.y.den)))
+                  * (((2 * x.x.den) * (z.x.den * x.x.den)) * ((2 * x.y.den) * (z.y.den * x.y.den))) : Nat) : Int)
+              + (-((1 * ((x.x.num * x.x.num) * ((x.y.den * x.y.den : Nat) : Int) + (-(x.y.num * x.y.num)) * ((x.x.den * x.x.den : Nat) : Int)))
+                   * ((((2 * x.x.den) * (z.x.den * x.x.den)) * ((2 * x.y.den) * (z.y.den * x.y.den)) : Nat) : Int)
+                   + ((1 * x.x.num * (z.x.num * (x.x.den : Int) + (-x.x.num) * (z.x.den : Int)))
+                      * (((2 * x.y.den) * (z.y.den * x.y.den) : Nat) : Int)
+                      + (-(1 * x.y.num * (z.y.num * (x.y.den : Int) + (-x.y.num) * (z.y.den : Int))))
+                      * (((2 * x.x.den) * (z.x.den * x.x.den) : Nat) : Int))
+                     * ((4 * ((x.x.den * x.x.den) * (x.y.den * x.y.den)) : Nat) : Int)))
+                * ((4 * ((z.x.den * z.x.den) * (z.y.den * z.y.den)) : Nat) : Int))
+             * ((4 * (((z.x.den * x.x.den) * (z.x.den * x.x.den)) * ((z.y.den * x.y.den) * (z.y.den * x.y.den))) : Nat) : Int)
+           = (1 * (((z.x.num * (x.x.den : Int) + (-x.x.num) * (z.x.den : Int))
+                    * (z.x.num * (x.x.den : Int) + (-x.x.num) * (z.x.den : Int)))
+                   * (((z.y.den * x.y.den) * (z.y.den * x.y.den) : Nat) : Int)
+                   + (-((z.y.num * (x.y.den : Int) + (-x.y.num) * (z.y.den : Int))
+                        * (z.y.num * (x.y.den : Int) + (-x.y.num) * (z.y.den : Int))))
+                   * (((z.x.den * x.x.den) * (z.x.den * x.x.den) : Nat) : Int)))
+             * (((4 * ((z.x.den * z.x.den) * (z.y.den * z.y.den)))
+                 * ((4 * ((x.x.den * x.x.den) * (x.y.den * x.y.den)))
+                    * (((2 * x.x.den) * (z.x.den * x.x.den)) * ((2 * x.y.den) * (z.y.den * x.y.den)))) : Nat) : Int)
+      simp only [Int.natCast_mul, show ((2 : Nat) : Int) = 2 from rfl, show ((4 : Nat) : Int) = 4 from rfl]; grind
+    have hdot_split : Q.eqv (Vec2.dot (gradWitnessA x) (Vec2.sub z x))
+                            (dp * (t - s) + (Q.mk' 1 2 * x.x * dx - Q.mk' 1 2 * x.y * dy)) := by
+      have h1 : Q.eqv (Vec2.dot (gradWitnessA x) (Vec2.sub z x))
+                      (dp * (dx + dy) + (Q.mk' 1 2 * x.x * dx - Q.mk' 1 2 * x.y * dy)) := by
+        unfold Vec2.dot gradWitnessA Vec2.sub Q.eqv
+        change (((dp.num * ((2 * x.x.den : Nat) : Int) + (1 * x.x.num) * (dp.den : Int)) * dx.num
+                 * (((dp.den * (2 * x.y.den)) * dy.den : Nat) : Int)
+                 + (dp.num * ((2 * x.y.den : Nat) : Int) + (-(1 * x.y.num)) * (dp.den : Int)) * dy.num
+                 * (((dp.den * (2 * x.x.den)) * dx.den : Nat) : Int))
+                * (((dp.den * (dx.den * dy.den)) * (((2 * x.x.den) * dx.den) * ((2 * x.y.den) * dy.den)) : Nat) : Int))
+             = ((dp.num * (dx.num * (dy.den : Int) + dy.num * (dx.den : Int))
+                 * ((((2 * x.x.den) * dx.den) * ((2 * x.y.den) * dy.den) : Nat) : Int)
+                 + ((1 * x.x.num * dx.num) * (((2 * x.y.den) * dy.den : Nat) : Int)
+                    + (-(1 * x.y.num * dy.num)) * (((2 * x.x.den) * dx.den : Nat) : Int))
+                   * ((dp.den * (dx.den * dy.den) : Nat) : Int))
+                * ((((dp.den * (2 * x.x.den)) * dx.den) * ((dp.den * (2 * x.y.den)) * dy.den) : Nat) : Int))
+        simp only [Int.natCast_mul, show ((2 : Nat) : Int) = 2 from rfl]; grind
+      have h2 : Q.eqv (dp * (dx + dy)) (dp * (t - s)) := by
+        let a := dx + dy; let b := t - s
+        unfold Q.eqv at hts ⊢
+        change (dp.num * a.num) * ((dp.den * b.den : Nat) : Int) = (dp.num * b.num) * ((dp.den * a.den : Nat) : Int)
+        simp only [Int.natCast_mul]; grind
+      exact Q.eqv_trans h1 (Q.add_eqv_congr h2 (Q.eqv_refl _))
+    let qz := Q.mk' 1 4 * (Q.sq z.x - Q.sq z.y)
+    let qx := Q.mk' 1 4 * (Q.sq x.x - Q.sq x.y)
+    let qd := Q.mk' 1 2 * x.x * dx - Q.mk' 1 2 * x.y * dy
+    let qrem := Q.mk' 1 4 * (Q.sq dx - Q.sq dy)
+    let dts := dp * (t - s)
+    let D := Vec2.dot (gradWitnessA x) (Vec2.sub z x)
+    have hL : Q.eqv ((pt + qz) - ((ps + qx) + D)) ((pt + qz) - ((ps + qx) + (dts + qd))) := by
+      let A := pt + qz; let B := ps + qx; let E := dts + qd
+      unfold Q.eqv at hdot_split ⊢
+      change (A.num * ((B.den * D.den : Nat) : Int) + (-(B.num * (D.den : Int) + D.num * (B.den : Int))) * (A.den : Int))
+             * ((A.den * (B.den * E.den) : Nat) : Int)
+           = (A.num * ((B.den * E.den : Nat) : Int) + (-(B.num * (E.den : Int) + E.num * (B.den : Int))) * (A.den : Int))
+             * ((A.den * (B.den * D.den) : Nat) : Int)
+      simp only [Int.natCast_mul]; grind
+    have hM : Q.eqv ((pt + qz) - ((ps + qx) + (dts + qd))) ((pt - ps - dts) + (qz - (qx + qd))) := by
+      unfold Q.eqv
+      change ((pt.num * (qz.den : Int) + qz.num * (pt.den : Int)) * (((ps.den * qx.den) * (dts.den * qd.den) : Nat) : Int)
+              + (-((ps.num * (qx.den : Int) + qx.num * (ps.den : Int)) * ((dts.den * qd.den : Nat) : Int)
+                   + (dts.num * (qd.den : Int) + qd.num * (dts.den : Int)) * ((ps.den * qx.den : Nat) : Int)))
+                * ((pt.den * qz.den : Nat) : Int))
+             * ((((pt.den * ps.den) * dts.den) * (qz.den * (qx.den * qd.den)) : Nat) : Int)
+           = (((pt.num * (ps.den : Int) + (-ps.num) * (pt.den : Int)) * (dts.den : Int)
+               + (-dts.num) * ((pt.den * ps.den : Nat) : Int))
+              * ((qz.den * (qx.den * qd.den) : Nat) : Int)
+              + (qz.num * ((qx.den * qd.den : Nat) : Int)
+                 + (-(qx.num * (qd.den : Int) + qd.num * (qx.den : Int))) * (qz.den : Int))
+                * (((pt.den * ps.den) * dts.den : Nat) : Int))
+             * (((pt.den * qz.den) * ((ps.den * qx.den) * (dts.den * qd.den)) : Nat) : Int)
+      simp only [Int.natCast_mul]; grind
+    exact Q.eqv_trans hL (Q.eqv_trans hM (Q.add_eqv_congr (Q.eqv_refl _) hq_quad))
+  have hhalf_one : ∀ a : Q, Q.eqv (Q.mk' 1 2 * Q.one * a) (Q.mk' 1 2 * a) := by
+    intro a; unfold Q.eqv Q.one
+    change (1 * 1 * a.num) * ((2 * a.den : Nat) : Int) = (1 * a.num) * (((2 * 1) * a.den : Nat) : Int)
+    simp only [Int.natCast_mul, show ((2 : Nat) : Int) = 2 from rfl]; grind
+  have hsq_le : ∀ a b : Q, Q.abs a ≤ b → Q.sq a ≤ Q.sq b := by
+    intro a b h
+    have hb : Q.zero ≤ b := Q.le_trans (Q.abs_nonneg a) h
+    have ha : Q.eqv (Q.sq (Q.abs a)) (Q.sq a) := by
+      unfold Q.eqv Q.sq Q.abs
+      change ((a.num.natAbs : Int) * (a.num.natAbs : Int)) * ((a.den * a.den : Nat) : Int)
+           = (a.num * a.num) * ((a.den * a.den : Nat) : Int)
+      have hn : (a.num.natAbs : Int) * (a.num.natAbs : Int) = a.num * a.num := by
+        rcases Int.le_total 0 a.num with h1 | h1
+        · have e : (a.num.natAbs : Int) = a.num := by omega
+          rw [e]
+        · have e : (a.num.natAbs : Int) = -a.num := by omega
+          rw [e, Int.neg_mul_neg]
+      rw [hn]
+    exact Q.le_of_eqv_left (Q.eqv_symm ha)
+      (Q.le_trans (Q.mul_le_mul_of_nonneg_left (Q.abs_nonneg a) h) (Q.mul_le_mul_of_nonneg_right h hb))
+  constructor
+  · intro x z
+    let dx := z.x - x.x; let dy := z.y - x.y; let M := Vec2.linf (Vec2.sub z x)
+    have hpsi := Q.le_trans (Q.le_abs_self _) (psiRoof_quad_bounds (x.x + x.y) (z.x + z.y))
+    have hsq_ts : Q.eqv (Q.mk' 1 8 * Q.sq ((z.x + z.y) - (x.x + x.y))) (Q.mk' 1 8 * Q.sq (dx + dy)) := by
+      unfold dx dy Q.eqv Q.sq Q.mk'
+      change (1 * (((z.x.num * (z.y.den : Int) + z.y.num * (z.x.den : Int)) * ((x.x.den * x.y.den : Nat) : Int)
+                    + (-(x.x.num * (x.y.den : Int) + x.y.num * (x.x.den : Int))) * ((z.x.den * z.y.den : Nat) : Int))
+                   * ((z.x.num * (z.y.den : Int) + z.y.num * (z.x.den : Int)) * ((x.x.den * x.y.den : Nat) : Int)
+                    + (-(x.x.num * (x.y.den : Int) + x.y.num * (x.x.den : Int))) * ((z.x.den * z.y.den : Nat) : Int))))
+             * ((8 * (((z.x.den * x.x.den) * (z.y.den * x.y.den)) * ((z.x.den * x.x.den) * (z.y.den * x.y.den))) : Nat) : Int)
+           = (1 * (((z.x.num * (x.x.den : Int) + (-x.x.num) * (z.x.den : Int)) * ((z.y.den * x.y.den : Nat) : Int)
+                    + (z.y.num * (x.y.den : Int) + (-x.y.num) * (z.y.den : Int)) * ((z.x.den * x.x.den : Nat) : Int))
+                   * ((z.x.num * (x.x.den : Int) + (-x.x.num) * (z.x.den : Int)) * ((z.y.den * x.y.den : Nat) : Int)
+                    + (z.y.num * (x.y.den : Int) + (-x.y.num) * (z.y.den : Int)) * ((z.x.den * x.x.den : Nat) : Int))))
+             * ((8 * (((z.x.den * z.y.den) * (x.x.den * x.y.den)) * ((z.x.den * z.y.den) * (x.x.den * x.y.den))) : Nat) : Int)
+      simp only [Int.natCast_mul, show ((8 : Nat) : Int) = 8 from rfl]; grind
+    have hpsi' := Q.le_of_eqv_right hsq_ts hpsi
+    -- Key 1-line identity: (1/8)(dx+dy)^2 + (1/4)(dx^2 - dy^2) <= (1/2) dx^2 <= (1/2) M^2!
+    have halg : Q.mk' 1 8 * Q.sq (dx + dy) + Q.mk' 1 4 * (Q.sq dx - Q.sq dy) ≤ Q.mk' 1 2 * Q.sq dx := by
+      unfold Q.sq Q.mk'
+      change ((1 * ((dx.num * (dy.den : Int) + dy.num * (dx.den : Int)) * (dx.num * (dy.den : Int) + dy.num * (dx.den : Int))))
+              * ((4 * ((dx.den * dx.den) * (dy.den * dy.den)) : Nat) : Int)
+              + (1 * ((dx.num * dx.num) * ((dy.den * dy.den : Nat) : Int) + (-(dy.num * dy.num)) * ((dx.den * dx.den : Nat) : Int)))
+              * ((8 * ((dx.den * dy.den) * (dx.den * dy.den)) : Nat) : Int))
+             * ((2 * (dx.den * dx.den) : Nat) : Int)
+           ≤ (1 * (dx.num * dx.num))
+             * (((8 * ((dx.den * dy.den) * (dx.den * dy.den))) * (4 * ((dx.den * dx.den) * (dy.den * dy.den))) : Nat) : Int)
+      simp only [Int.natCast_mul, show ((2 : Nat) : Int) = 2 from rfl, show ((4 : Nat) : Int) = 4 from rfl,
+        show ((8 : Nat) : Int) = 8 from rfl]
+      have hsq : 0 ≤ (dx.num * (dy.den : Int) - dy.num * (dx.den : Int)) * (dx.num * (dy.den : Int) - dy.num * (dx.den : Int)) := by
+        rcases Int.le_total 0 (dx.num * (dy.den : Int) - dy.num * (dx.den : Int)) with h | h
+        · exact Int.mul_nonneg h h
+        · have := Int.mul_nonneg (show 0 ≤ -(dx.num * (dy.den : Int) - dy.num * (dx.den : Int)) by omega)
+                                 (show 0 ≤ -(dx.num * (dy.den : Int) - dy.num * (dx.den : Int)) by omega)
+          rw [Int.neg_mul_neg] at this; exact this
+      have hdxp := Q.den_pos_int dx; have hdyp := Q.den_pos_int dy
+      have hp := Int.mul_nonneg hsq
+        (Int.le_of_lt (Int.mul_pos (Int.mul_pos (Int.mul_pos hdxp hdxp) (Int.mul_pos hdxp hdxp))
+                                   (Int.mul_pos hdyp hdyp)))
+      grind
+    have hM2 : Q.mk' 1 2 * Q.sq dx ≤ Q.mk' 1 2 * Q.one * Q.sq M :=
+      Q.le_of_eqv_right (Q.eqv_symm (hhalf_one _))
+        (Q.mul_le_mul_of_nonneg_left (by decide) (hsq_le dx M (Q.le_max_left _ _)))
+    have hrem_le := Q.le_of_eqv_left (hrem_split x z)
+      (Q.le_trans (Q.add_le_add hpsi' (Q.le_refl _)) (Q.le_trans halg hM2))
+    let A := fWitnessA z
+    let B := fWitnessA x + Vec2.dot (gradWitnessA x) (Vec2.sub z x)
+    let C := Q.mk' 1 2 * Q.one * Q.sq M
+    change (A.num * (B.den : Int) + (-B.num) * (A.den : Int)) * (C.den : Int) ≤ C.num * ((A.den * B.den : Nat) : Int) at hrem_le
+    change A.num * ((B.den * C.den : Nat) : Int) ≤ (B.num * (C.den : Int) + C.num * (B.den : Int)) * (A.den : Int)
+    simp only [Int.natCast_mul] at hrem_le ⊢; grind
+  · intro x z
+    let dx := z.x - x.x; let dy := z.y - x.y; let M := Vec2.linf (Vec2.sub z x)
+    have hpsi := Q.le_trans (Q.neg_le_abs_self _) (psiRoof_quad_bounds (x.x + x.y) (z.x + z.y))
+    have hsq_ts : Q.eqv (Q.mk' 1 8 * Q.sq ((z.x + z.y) - (x.x + x.y))) (Q.mk' 1 8 * Q.sq (dx + dy)) := by
+      unfold dx dy Q.eqv Q.sq Q.mk'
+      change (1 * (((z.x.num * (z.y.den : Int) + z.y.num * (z.x.den : Int)) * ((x.x.den * x.y.den : Nat) : Int)
+                    + (-(x.x.num * (x.y.den : Int) + x.y.num * (x.x.den : Int))) * ((z.x.den * z.y.den : Nat) : Int))
+                   * ((z.x.num * (z.y.den : Int) + z.y.num * (z.x.den : Int)) * ((x.x.den * x.y.den : Nat) : Int)
+                    + (-(x.x.num * (x.y.den : Int) + x.y.num * (x.x.den : Int))) * ((z.x.den * z.y.den : Nat) : Int))))
+             * ((8 * (((z.x.den * x.x.den) * (z.y.den * x.y.den)) * ((z.x.den * x.x.den) * (z.y.den * x.y.den))) : Nat) : Int)
+           = (1 * (((z.x.num * (x.x.den : Int) + (-x.x.num) * (z.x.den : Int)) * ((z.y.den * x.y.den : Nat) : Int)
+                    + (z.y.num * (x.y.den : Int) + (-x.y.num) * (z.y.den : Int)) * ((z.x.den * x.x.den : Nat) : Int))
+                   * ((z.x.num * (x.x.den : Int) + (-x.x.num) * (z.x.den : Int)) * ((z.y.den * x.y.den : Nat) : Int)
+                    + (z.y.num * (x.y.den : Int) + (-x.y.num) * (z.y.den : Int)) * ((z.x.den * x.x.den : Nat) : Int))))
+             * ((8 * (((z.x.den * z.y.den) * (x.x.den * x.y.den)) * ((z.x.den * z.y.den) * (x.x.den * x.y.den))) : Nat) : Int)
+      simp only [Int.natCast_mul, show ((8 : Nat) : Int) = 8 from rfl]; grind
+    have hpsi_lo : -(Q.mk' 1 8 * Q.sq (dx + dy)) ≤ psiRoof (z.x + z.y) - psiRoof (x.x + x.y) - dpsiRoof (x.x + x.y) * ((z.x + z.y) - (x.x + x.y)) := by
+      have h1 := Q.neg_le_neg (Q.le_of_eqv_right hsq_ts hpsi)
+      have hnn : ∀ a : Q, Q.eqv (-(-a)) a := fun a => by
+        unfold Q.eqv; change (-(-a.num)) * (a.den : Int) = a.num * (a.den : Int); rw [Int.neg_neg]
+      exact Q.le_of_eqv_right (hnn _) h1
+    -- Key 1-line identity: -(1/2) dy^2 <= -(1/8)(dx+dy)^2 + (1/4)(dx^2 - dy^2)!
+    have halg : -(Q.mk' 1 2 * Q.sq dy) ≤ -(Q.mk' 1 8 * Q.sq (dx + dy)) + Q.mk' 1 4 * (Q.sq dx - Q.sq dy) := by
+      unfold Q.sq Q.mk'
+      change (-(1 * (dy.num * dy.num)))
+             * (((8 * ((dx.den * dy.den) * (dx.den * dy.den))) * (4 * ((dx.den * dx.den) * (dy.den * dy.den))) : Nat) : Int)
+           ≤ ((-(1 * ((dx.num * (dy.den : Int) + dy.num * (dx.den : Int)) * (dx.num * (dy.den : Int) + dy.num * (dx.den : Int)))))
+              * ((4 * ((dx.den * dx.den) * (dy.den * dy.den)) : Nat) : Int)
+              + (1 * ((dx.num * dx.num) * ((dy.den * dy.den : Nat) : Int) + (-(dy.num * dy.num)) * ((dx.den * dx.den : Nat) : Int)))
+              * ((8 * ((dx.den * dy.den) * (dx.den * dy.den)) : Nat) : Int))
+             * ((2 * (dy.den * dy.den) : Nat) : Int)
+      simp only [Int.natCast_mul, show ((2 : Nat) : Int) = 2 from rfl, show ((4 : Nat) : Int) = 4 from rfl,
+        show ((8 : Nat) : Int) = 8 from rfl]
+      have hsq : 0 ≤ (dx.num * (dy.den : Int) - dy.num * (dx.den : Int)) * (dx.num * (dy.den : Int) - dy.num * (dx.den : Int)) := by
+        rcases Int.le_total 0 (dx.num * (dy.den : Int) - dy.num * (dx.den : Int)) with h | h
+        · exact Int.mul_nonneg h h
+        · have := Int.mul_nonneg (show 0 ≤ -(dx.num * (dy.den : Int) - dy.num * (dx.den : Int)) by omega)
+                                 (show 0 ≤ -(dx.num * (dy.den : Int) - dy.num * (dx.den : Int)) by omega)
+          rw [Int.neg_mul_neg] at this; exact this
+      have hdxp := Q.den_pos_int dx; have hdyp := Q.den_pos_int dy
+      have hp := Int.mul_nonneg hsq
+        (Int.le_of_lt (Int.mul_pos (Int.mul_pos hdxp hdxp)
+                                   (Int.mul_pos (Int.mul_pos hdyp hdyp) (Int.mul_pos hdyp hdyp))))
+      grind
+    have hM2 : -(Q.mk' 1 2 * Q.one * Q.sq M) ≤ -(Q.mk' 1 2 * Q.sq dy) :=
+      Q.neg_le_neg (Q.le_of_eqv_right (Q.eqv_symm (hhalf_one _))
+        (Q.mul_le_mul_of_nonneg_left (by decide) (hsq_le dy M (Q.le_max_right _ _))))
+    have hrem_ge := Q.le_of_eqv_right (Q.eqv_symm (hrem_split x z))
+      (Q.le_trans hM2 (Q.le_trans halg (Q.add_le_add hpsi_lo (Q.le_refl _))))
+    let A := fWitnessA z
+    let B := fWitnessA x + Vec2.dot (gradWitnessA x) (Vec2.sub z x)
+    let C := Q.mk' 1 2 * Q.one * Q.sq M
+    change (-C.num) * ((A.den * B.den : Nat) : Int) ≤ (A.num * (B.den : Int) + (-B.num) * (A.den : Int)) * (C.den : Int) at hrem_ge
+    change (B.num * (C.den : Int) + (-C.num) * (B.den : Int)) * (A.den : Int) ≤ A.num * ((B.den * C.den : Nat) : Int)
+    simp only [Int.natCast_mul] at hrem_ge ⊢; grind
+
 /-- THEOREM 4(c) — Witness A Strictly Refutes the Naive Euclidean Nonconvex Interpolation Bound:
     At p1 = (0, 0), p2 = (1, 1), fWitnessA gives LHS = 1/4 > 0 = (1/4)||p2-p1||_inf^2 - (1/4)||g2-g1||_1^2! -/
 theorem thm4_witnessA_refutes_euclidean_bound :

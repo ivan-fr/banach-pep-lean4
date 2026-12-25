@@ -1,7 +1,7 @@
 /-
   BanachPEP/Audit.lean
-  Complete exact-set axiom audit covering ALL 114 public theorems
-  declared in BanachPEP (foundation: 33, domain: 81).
+  Complete exact-set axiom audit covering ALL 117 public theorems
+  declared in BanachPEP (foundation: 33, domain: 84).
 -/
 import BanachPEP.MainTheorem
 
@@ -49,6 +49,8 @@ import BanachPEP.MainTheorem
 #print axioms BanachPEP.MartingaleHierarchy.thm3_depth_m_tree_survival
 #print axioms BanachPEP.MartingaleHierarchy.thm3_hypercube_tree_spec
 #print axioms BanachPEP.MartingaleHierarchy.thm3_hypercube_depth_m_plus_1_impossible
+#print axioms BanachPEP.MartingaleHierarchy.thm3_hypercube_dataset_in_cone
+#print axioms BanachPEP.MartingaleHierarchy.thm3_hypercube_cone_depth_m_survival
 #print axioms BanachPEP.MartingaleHierarchy.candA_all_pairwise_cocoercive
 #print axioms BanachPEP.MartingaleHierarchy.thm3_candA_depth2_impossible_dyadic
 #print axioms BanachPEP.MartingaleHierarchy.thm3_candA_depth2_impossible_stronger
@@ -67,6 +69,7 @@ import BanachPEP.MainTheorem
 #print axioms BanachPEP.NonconvexPhi.thm4_banach_midpoint_conjugate_sound
 #print axioms BanachPEP.NonconvexPhi.dpsiRoof_lipschitz
 #print axioms BanachPEP.NonconvexPhi.thm4_witnessA_globally_1_smooth
+#print axioms BanachPEP.NonconvexPhi.thm4_witnessA_satisfies_quad_bounds
 #print axioms BanachPEP.NonconvexPhi.thm4_witnessA_refutes_euclidean_bound
 #print axioms BanachPEP.NonconvexPhi.thm4_banach_schwarz_obstruction
 #print axioms BanachPEP.NonconvexPhi.thm4_witnessB_globally_1_smooth
