@@ -5,8 +5,8 @@
 [![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0%20pure--kernel%20(117%2F117)-brightgreen)](lean/BanachPEP/Audit.lean)
 
 **Author:** Ivan Bešević (Independent Researcher)  
-**Version:** `1.0.3` (December 25, 2026)  
-**Preprint:** [paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf](paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf) (29 pages)  
+**Version:** `1.0.4` (December 25, 2026)  
+**Preprint:** [paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf](paper/Banach_Norm_Smooth_Interpolation_PEP_Lean4.pdf)  
 **Zenodo DOI:** [`10.5281/zenodo.25624115`](https://doi.org/10.5281/zenodo.25624115) (Concept DOI: [`10.5281/zenodo.25624114`](https://doi.org/10.5281/zenodo.25624114))  
 **HexagonMath:** `hexagon:2612.07690` ([hexagonmath.org/abs/2612.07690](https://hexagonmath.org/abs/2612.07690))
 
@@ -14,18 +14,18 @@
 
 ## Overview
 
-This repository accompanies the monograph *"Banach-Norm Smooth Interpolation and Non-Euclidean Performance Estimation"*, which establishes an exact theory of smooth convex and nonconvex interpolation and Performance Estimation Problems (PEPs) in general normed spaces $(E, \|\cdot\|)$—covering non-differentiable geometries such as coordinatewise SignGD ($\ell_\infty$), Gauss–Southwell coordinate descent ($\ell_1$), and spectral-norm matrix optimization (Muon, $\|\cdot\|_{\mathrm{op}}$).
+This repository accompanies the monograph *"Banach-Norm Smooth Interpolation and Non-Euclidean Performance Estimation"*, which develops a foundational theory of smooth convex and nonconvex interpolation and Performance Estimation Problems (PEPs) in normed and Banach spaces $(E, \|\cdot\|)$—covering non-differentiable geometries such as coordinatewise SignGD ($\ell_\infty$), Gauss–Southwell coordinate descent ($\ell_1$), and spectral-norm matrix optimization (Muon, $\|\cdot\|_{\mathrm{op}}$).
 
 ### Six Core Theorems
 
 | # | Theorem | Core Result |
 |---|---|---|
-| **1** | **Hilbertian Rigidity ($N=2$ vs. $N=3$)** | Pairwise Banach co-coercivity is exact for $N=2$ points in *every* normed space, yet exact for $N=3$ **if and only if** $(E,\|\cdot\|)$ is a Hilbert space. |
-| **2** | **Exact Banach Smooth Convex Interpolation** | Finite-point $\mathcal{F}_{0,L}(E,\|\cdot\|)$-interpolability is equivalent to an infinite dyadic martingale strong-convexity hierarchy $\mathcal{C}_0 \supseteq \mathcal{C}_1 \supseteq \cdots \supseteq \mathcal{C}_\infty$, collapsing at depth $0$ iff $E$ is Hilbert. |
+| **1** | **Hilbertian Rigidity ($N=2$ vs. $N=3$)** | Pairwise Banach co-coercivity is exact for $N=2$ points in *every* normed space, yet sufficient for $N=3$ **if and only if** $\|\cdot\|$ is induced by an inner product (equivalently, $(E,\|\cdot\|)$ is a Hilbert space when $E$ is complete). |
+| **2** | **Exact Banach Smooth Convex Interpolation** | In every finite-dimensional normed or reflexive Banach space $(E,\|\cdot\|)$, finite-point $\mathcal{F}_{0,L}(E,\|\cdot\|)$-interpolability is equivalent to an infinite dyadic martingale strong-convexity hierarchy $\mathcal{C}_0 \supseteq \mathcal{C}_1 \supseteq \cdots \supseteq \mathcal{C}_\infty$ (necessity in arbitrary normed spaces), collapsing at depth $0$ iff $E$ is a Hilbert space. |
 | **3** | **Strict Infinitude & Depth-2 Refutation** | $\mathcal{C}_m \supsetneq \mathcal{C}_{m+1}$ holds strictly at every depth $m \ge 0$, yielding $\Theta(\log d)$ separation in $(\mathbb{R}^d,\ell_\infty)$ and $(\mathbb{R}^{d\times d},\|\cdot\|_{\mathrm{op}})$, exact zero-gap $\Theta(d)$ separation in $(\mathbb{R}^d,\ell_1)$, and concrete Depth-2 refutations (violations $1/512$ and $1/384$) of $N=1$ SignGD-SD Candidate A at $N=3, d=2$ while all Depth-1 edge inequalities hold. |
-| **4** | **Two-Sided Nonconvex Failure & $\Phi_{E,L}$** | Naive norm substitution in Taylor–Hendrickx–Glineur's nonconvex 2-point bound is **both unsound** (Witness A: $f_A(x,y) = \psi_{\mathrm{roof}}(x+y) + \frac{1}{4}(x^2-y^2)$, LHS $= 1/4 > 0 =$ naive RHS) and **loose** (universal Banach Schwarz obstruction $|\alpha| \le 1/2$, sharply attained by Witness B $f_B(x,y)=\frac{1}{2}xy$). The exact *Banach Midpoint Conjugate* $\Phi_{E,L}$ resolves both and collapses to the Euclidean formula iff $E$ is Hilbert. |
+| **4** | **Two-Sided Nonconvex Failure & $\Phi_{E,L}$** | Naive norm substitution in Taylor–Hendrickx–Glineur's nonconvex 2-point bound is **both unsound** (Witness A: $f_A(x,y) = \psi_{\mathrm{roof}}(x+y) + \frac{1}{4}(x^2-y^2)$, LHS $= 1/4 > 0 =$ naive RHS) and **loose** (universal Banach Schwarz obstruction $|\alpha| \le 1/2$, sharply attained by Witness B $f_B(x,y)=\frac{1}{2}xy$). The *Banach Midpoint Conjugate* $\Phi_{E,L}$—the infimal formulation, for the linear modulus, of condition $(mg^{1,\omega})$ in Azagra & Mudarra (`arXiv:1912.13317`)—provides a universal **necessary** condition with a concave Fenchel dual, resolves both defects tightly, and collapses to the Euclidean formula iff $E$ is a Hilbert space. |
 | **5** | **Breakdown of Drori–Teboulle & Over-Relaxation** | Loss of Fejér monotonicity ($\|x_k - x^*\|_\infty$ growing to $2.101R$ at $N=6$) drives certified **strict-sign** (zero tie-breaking under `sign(0)=0` SignGD and full-rank `msign(0)=0` Muon) $C^{1,1}$ dual-max lower bounds for convex $\ell_\infty$ (SignGD-SD) and spectral-norm (Muon-SD) steepest descent to **$1.394\times$** Drori–Teboulle $\frac{1}{4N+2}$ at $N=1$, **$2.066\times$** (exact $2.0656\times$) at Euclidean-optimal over-relaxation $\alpha = 3/(2L)$ (where over-relaxation *strictly degrades* worst-case error), and **$2.038\times$** (exact $2.0378\times$) at $N=6$; at $N=1$ ($d=2$), the $45^\circ$ isometry $(\mathbb{R}^2,\ell_\infty)\cong(\mathbb{R}^2,\ell_1)$ transfers both $N=1$ witnesses identically to unique-max Gauss–Southwell $\ell_1$ coordinate descent. |
-| **6** | **Nonconvex Exact 1D Rate & 2D/Matrix Jump** | Constant-step nonconvex SignGD has exact zero-gap 1D minimax rate $\sqrt{2L\Delta/(2N+1)}$, whereas in $d \ge 2$ (and $2\times 2$ matrices for Muon) for $N=1$, $f(x,y) = \frac{L}{4}(x^2+y^2)$ (and $f(X) = \frac{L}{4}\|X\|_F^2$) yields worst-case supremum $\sqrt{L\Delta}$ for **every** $\eta > 0$—attained exactly at $x_0 = (2\sqrt{\Delta/L}, 0)$ under the $\operatorname{sign}(0)=+1$ convention, and achieving $(1-\delta)\sqrt{L\Delta}$ for every $\delta \in (0,1)$ and every $\eta > 0$ under strictly positive gradients $x_0^{(\delta)} = \sqrt{\Delta/L}(2-\delta, \delta)$ (zero tie-breaking under `sign(0)=0` / `msign(0)=0`)—jumping by $\sqrt{3/2}$ to match the textbook upper bound with zero gap. |
+| **6** | **Nonconvex Exact 1D Rate & 2D/Matrix Jump** | Constant-step nonconvex SignGD has exact zero-gap 1D minimax rate $\sqrt{2L\Delta/(2N+1)}$, whereas in $d \ge 2$ (and $2\times 2$ matrices for Muon) for $N=1$, $f(x,y) = \frac{L}{4}(x^2+y^2)$ (and $f(X) = \frac{L}{4}\|X\|_F^2$) establishes the step-size-independent **lower bound** $\ge \sqrt{L\Delta}$ for **every** $\eta > 0$—attained at $x_0 = (2\sqrt{\Delta/L}, 0)$ under $\operatorname{sign}(0)=+1$, and achieving $(1-\delta)\sqrt{L\Delta}$ for every $\delta \in (0,1)$ under strictly positive gradients $x_0^{(\delta)} = \sqrt{\Delta/L}(2-\delta, \delta)$ (zero tie-breaking under `sign(0)=0` / `msign(0)=0`)—and optimizing over $\eta > 0$ yields exact minimax equality $\sqrt{L\Delta}$, jumping by $\sqrt{3/2}$ over 1D to match the textbook upper bound with zero gap. |
 
 > **Honest scope note on Theorem 5:** The multi-step values for $N = 1,\dots,6$ in `data/banach_pep_certificates.json` are certified exact rational **lower bounds** realized by genuine globally $1$-smooth convex $C^{1,1}$ functions $f = (\max_r \phi_r)^* \in \mathcal{F}_{0,1}$; computing the exact global supremum of the infinite-depth Banach PEP for general $N \ge 1$ remains open (Section 10 of the paper).
 
@@ -148,7 +148,7 @@ banach-pep-lean4/
   title        = {Banach-Norm Smooth Interpolation and Non-Euclidean Performance Estimation},
   year         = {2026},
   month        = dec,
-  version      = {1.0.3},
+  version      = {1.0.4},
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.25624115},
   url          = {https://doi.org/10.5281/zenodo.25624115},

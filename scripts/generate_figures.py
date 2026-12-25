@@ -176,7 +176,7 @@ def make_fig2(cert: dict) -> None:
     phi_vals = np.array([exact_phi_linf_1(np.array([1.0, 1.0]), np.array([t, -t])) for t in ts])
     eucl_vals = 0.25 * (1.0 ** 2) - 0.25 * ((2.0 * ts) ** 2)  # ||d||_inf = 1, ||v||_1 = 2t
 
-    ax1.plot(ts, phi_vals, "-", color="#2166ac", label=r"Exact Banach $\Phi_{\ell_\infty, 1}((1,1),(t,-t))$")
+    ax1.plot(ts, phi_vals, "-", color="#2166ac", label=r"Banach Midpoint Conjugate $\Phi_{\ell_\infty, 1}((1,1),(t,-t))$")
     ax1.plot(ts, eucl_vals, "--", color="#b2182b", label=r"Naive Euclidean $\frac{1}{4}\|d\|_\infty^2 - \frac{1}{4}\|v\|_1^2$")
     ax1.fill_between(ts, eucl_vals, phi_vals, where=(phi_vals > eucl_vals), color="#fddbc7", alpha=0.65,
                      label="Unsound gap (naive bound violated)")
@@ -199,7 +199,7 @@ def make_fig2(cert: dict) -> None:
     phi_b = np.array([exact_phi_linf_1(np.array([1.0, 0.0]), np.array([0.0, a])) for a in alphas])
     eucl_b = 0.25 * (1.0 - alphas ** 2)
 
-    ax2.plot(alphas, phi_b, "-", color="#2166ac", label=r"Exact Banach $\Phi_{\ell_\infty, 1}((1,0),(0,\alpha))$")
+    ax2.plot(alphas, phi_b, "-", color="#2166ac", label=r"Banach Midpoint Conjugate $\Phi_{\ell_\infty, 1}((1,0),(0,\alpha))$")
     ax2.plot(alphas, eucl_b, "--", color="#b2182b", label=r"Naive Euclidean $\frac{1}{4}(1 - \alpha^2)$")
     ax2.axhline(0.0, color="#111111", linewidth=1.1)
     ax2.fill_between(alphas, phi_b, 0.0, where=(phi_b < 0.0) & (eucl_b >= 0.0),
@@ -363,7 +363,7 @@ def make_fig4(cert: dict) -> None:
     m_1d_opt = math.sqrt(2.0 / 3.0)
 
     ax1.plot(etas, m_tb_eta, ":", color="#666666", linewidth=1.6, label=r"Textbook descent UB $\sqrt{2\eta^2+2}-\eta$")
-    ax1.plot(etas, m_2d_quad, "-", color="#b2182b", linewidth=2.1, label=r"2D / $2\times 2$ Muon witness $\frac{1}{4}(x^2+y^2)$ ($=1$ $\forall\eta>0$)")
+    ax1.plot(etas, m_2d_quad, "-", color="#b2182b", linewidth=2.1, label=r"2D / $2\times 2$ witness LB $\frac{1}{4}(x^2+y^2)$ ($\geq 1$ $\forall\eta>0$)")
     ax1.plot(etas, m_1d_exact, "-", color="#2166ac", linewidth=1.9, label=r"1D exact minimax (V-sawtooth $\vee$ oscillator)")
     ax1.scatter([eta_1d_opt], [m_1d_opt], color="#2166ac", edgecolor="#000000", s=55, zorder=6)
     ax1.scatter([1.0], [1.0], color="#b2182b", edgecolor="#000000", s=55, zorder=6)
