@@ -2,15 +2,15 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 type: software
 title: "Banach-Norm Smooth Interpolation and Non-Euclidean Performance Estimation"
-version: "1.0.4"
-date-released: "2026-12-25"
-doi: "10.5281/zenodo.25630673"
+version: "1.0.5"
+date-released: "2026-12-26"
+doi: "10.5281/zenodo.25653005"
 repository-code: "https://github.com/ivan-fr/banach-pep-lean4"
-url: "https://doi.org/10.5281/zenodo.25630673"
+url: "https://doi.org/10.5281/zenodo.25653005"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25630673"
-    description: "Zenodo archive (Version 1.0.4)"
+    value: "10.5281/zenodo.25653005"
+    description: "Zenodo archive (Version 1.0.5)"
   - type: doi
     value: "10.5281/zenodo.25624114"
     description: "Zenodo concept DOI (all versions)"
